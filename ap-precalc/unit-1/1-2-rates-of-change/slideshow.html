@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 1.2 – Rates of Change</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=STIX+Two+Text:ital,wght@0,500;1,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d1221;--bg2:#131a2e;--panel:#171f37;--panel2:#1d2643;--line:rgba(255,255,255,.09);
+  --ink:#eef1f8;--muted:#98a3c4;--curve:#5aa9ff;--secant:#ff9f43;--tangent:#2ee6a6;
+  --a:#ff6b9a;--b:#ffd166;--accent:#9b8cff;--grid:rgba(255,255,255,.06);--axis:rgba(255,255,255,.42);
+  --shadow:0 20px 50px rgba(0,0,0,.35);
+}
+:root[data-theme="light"]{--bg:#f6f4ee;--bg2:#ece9df;--panel:#ffffff;--panel2:#f3f1ea;--line:rgba(0,0,0,.12);
+  --ink:#1a2134;--muted:#5b6581;--curve:#1A62BE;--secant:#B34700;--tangent:#047857;
+  --a:#B8245A;--b:#8A6100;--accent:#5a46d6;--grid:rgba(0,0,0,.08);--axis:rgba(0,0,0,.5);
+  --shadow:0 14px 34px rgba(0,0,0,.08);}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--bg:#f6f4ee;--bg2:#ece9df;--panel:#ffffff;--panel2:#f3f1ea;--line:rgba(0,0,0,.12);
+  --ink:#1a2134;--muted:#5b6581;--curve:#1A62BE;--secant:#B34700;--tangent:#047857;
+  --a:#B8245A;--b:#8A6100;--accent:#5a46d6;--grid:rgba(0,0,0,.08);--axis:rgba(0,0,0,.5);
+  --shadow:0 14px 34px rgba(0,0,0,.08);}}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+body{transition:background .4s,color .4s}
+#deck{position:fixed;inset:0}
+.slide{position:absolute;inset:0;padding:clamp(16px,3vw,44px) clamp(16px,4vw,60px) 84px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:translateX(70px);overflow-y:auto;overflow-x:hidden;
+  transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s linear .7s}
+.slide.past{transform:translateX(-70px)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.wrap{max-width:1300px;width:100%;margin:auto;position:relative;z-index:1}
+h1,h2,h3{font-family:'Space Grotesk',Inter,sans-serif;margin:0;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.1vw,44px);margin-bottom:.35em;line-height:1.1}
+h3{font-size:clamp(18px,1.6vw,24px);margin-bottom:.4em}
+.kicker{color:var(--accent);text-transform:uppercase;letter-spacing:.16em;font-size:clamp(11px,1vw,14px);font-weight:700;margin-bottom:.6em}
+p,li{font-size:clamp(15px,1.4vw,21px);line-height:1.5;margin:.35em 0}
+.muted{color:var(--muted)}
+.m{font-family:'STIX Two Text','Cambria Math',Georgia,serif;font-style:italic;font-size:1.08em}
+.mn{font-family:'STIX Two Text','Cambria Math',Georgia,serif;font-size:1.08em}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .25em;line-height:1.25}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em .08em}
+.frac>span:last-child{padding:.08em .3em 0}
+.eq{font-family:'STIX Two Text','Cambria Math',Georgia,serif;font-size:clamp(19px,1.9vw,29px);line-height:1.9}
+.big-eq{font-size:clamp(24px,3vw,46px)}
+.ca{color:var(--a)}.cb{color:var(--b)}.cs{color:var(--secant)}.ct{color:var(--tangent)}.cc{color:var(--curve)}.cx{color:var(--accent)}
+b,strong{font-weight:700}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(16px,3vw,44px);align-items:center}
+.split.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.tri{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr) minmax(0,1fr);gap:clamp(12px,2vw,28px);align-items:start}
+@media (max-width:900px){.split,.split.even,.tri{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(12px,1.5vw,22px);box-shadow:var(--shadow)}
+.plotbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:var(--shadow)}
+.callout{border-left:4px solid var(--tangent);background:var(--panel2);padding:10px 16px;border-radius:0 12px 12px 0;margin-top:.6em}
+.callout.s{border-color:var(--secant)}.callout.x{border-color:var(--accent)}
+.step-list>div{margin:.45em 0}
+[data-step]{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+[data-step].show{opacity:1;transform:none}
+.num{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.8em;margin-right:.45em;vertical-align:.1em}
+
+/* plots */
+svg.plot{width:100%;height:auto;max-height:100%;display:block;touch-action:none;user-select:none;-webkit-user-select:none}
+.plot .gl{stroke:var(--grid);stroke-width:1}
+.plot .ax{stroke:var(--axis);stroke-width:1.6}
+.plot .tk{fill:var(--muted);font:500 12px Inter,sans-serif}
+.plot .axl{fill:var(--muted);font:italic 600 14px 'STIX Two Text',Georgia,serif}
+.plot line,.plot circle,.plot text,.plot path,.plot rect,.plot g{transition:opacity .45s ease}
+.plot .curve{fill:none;stroke:var(--curve);stroke-width:3.2;stroke-linecap:round;stroke-linejoin:round}
+.plot .curve.thin{stroke-width:2;opacity:.5}
+.plot .secant{stroke:var(--secant);stroke-width:2.6}
+.plot .tangent{stroke:var(--tangent);stroke-width:2.6;stroke-dasharray:9 6}
+.plot .guide{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:4 4}
+.plot .run{stroke:var(--a);stroke-width:3}
+.plot .rise{stroke:var(--b);stroke-width:3}
+.plot .pt{stroke:var(--panel);stroke-width:2.5}
+.plot .pt.a{fill:var(--a)}.plot .pt.b{fill:var(--b)}.plot .pt.c{fill:var(--curve)}.plot .pt.t{fill:var(--tangent)}.plot .pt.s{fill:var(--secant)}
+.plot .pt.drag{cursor:grab}
+.plot .hit{fill:transparent;stroke:none;cursor:grab}
+.plot .lbl{font:700 14px Inter,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:5px;stroke-linejoin:round}
+.plot .lbl.la{fill:var(--a)}.plot .lbl.lb{fill:var(--b)}.plot .lbl.ls{fill:var(--secant)}.plot .lbl.lt{fill:var(--tangent)}.plot .lbl.lm{fill:var(--muted);font-weight:600}
+.plot .pulse{fill:none;stroke:var(--tangent);stroke-width:2;animation:pulse 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pulse{0%{transform:scale(.6);opacity:1}100%{transform:scale(2.4);opacity:0}}
+
+/* controls */
+.controls{display:grid;gap:12px}
+.ctl{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;font-size:clamp(14px,1.2vw,18px)}
+.ctl label{font-weight:600;min-width:2.2em}
+.ctl output{font-family:'JetBrains Mono',monospace;font-weight:700;min-width:5ch;text-align:right}
+input[type=range]{width:100%;accent-color:var(--accent);height:28px;cursor:pointer}
+input[type=range].ra{accent-color:var(--a)} input[type=range].rb{accent-color:var(--b)} input[type=range].rs{accent-color:var(--secant)}
+select,.btn{font:600 clamp(14px,1.15vw,17px) Inter,sans-serif;color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+select{width:100%}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:#fff;border-color:transparent}
+.btn.on{background:var(--accent);color:#fff}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips button{min-width:3em}
+.chips button.ca{background:var(--a);color:#111;border-color:transparent}
+.chips button.cb{background:var(--b);color:#111;border-color:transparent}
+.warn{color:var(--secant);font-weight:600}
+
+/* table */
+table.data{border-collapse:separate;border-spacing:0;width:100%;font-size:clamp(15px,1.35vw,20px);font-variant-numeric:tabular-nums}
+table.data th,table.data td{padding:5px 12px;text-align:center;border-bottom:1px solid var(--line)}
+table.data th{color:var(--muted);font-weight:600;font-size:.85em;text-transform:uppercase;letter-spacing:.06em}
+table.data tr{transition:background .35s,color .35s}
+table.data tr.ra td{background:color-mix(in srgb,var(--a) 22%,transparent)}
+table.data tr.rb td{background:color-mix(in srgb,var(--b) 24%,transparent)}
+table.pick tbody tr{cursor:pointer}
+table.pick tbody tr:hover td{outline:1px dashed var(--accent);outline-offset:-3px}
+table.data td.hot{color:var(--tangent);font-weight:700}
+table.data.calc td:first-child{font-family:'JetBrains Mono',monospace}
+.tbl-wrap{overflow-x:auto}
+
+/* calculator screen */
+.lcd{background:linear-gradient(170deg,#c9ddb8,#a9c596);color:#1b2716;font-family:'JetBrains Mono',monospace;font-size:clamp(13px,1.15vw,17px);border-radius:10px;padding:12px 14px;
+  box-shadow:inset 0 3px 10px rgba(0,0,0,.35),0 0 0 10px #262b37,0 0 0 12px #444c5e,var(--shadow);min-height:180px;margin:12px}
+.lcd .ln{white-space:pre;overflow:hidden}
+.lcd .res{text-align:right;font-weight:700}
+.lcd .cur::after{content:'▮';animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* hero & dividers */
+.hero-bg{position:absolute;inset:0;opacity:.7;pointer-events:none}
+.hero-bg svg{width:100%;height:100%}
+.hero{text-align:left}
+.hero h1{font-size:clamp(40px,6.6vw,96px);line-height:1;margin:.1em 0 .25em}
+.hero .lead{font-size:clamp(18px,2vw,28px);color:var(--muted)}
+.grad{background:linear-gradient(90deg,var(--secant),var(--tangent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.divider{text-align:center}
+.divider .big{font-family:'Space Grotesk';font-size:clamp(80px,14vw,200px);font-weight:700;line-height:.9;background:linear-gradient(135deg,var(--accent),var(--tangent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.slide.active .divider .big{animation:rise .9s cubic-bezier(.2,.9,.2,1.2) both}
+.divider h2{font-size:clamp(30px,4vw,60px)}
+.icons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,24px);margin-top:28px;text-align:left}
+@media (max-width:700px){.icons{grid-template-columns:1fr}}
+.icons .card{opacity:0}
+.slide.active .icons .card{animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.slide.active .icons .card:nth-child(2){animation-delay:.15s}
+.slide.active .icons .card:nth-child(3){animation-delay:.3s}
+.slide.active .icons .card:nth-child(4){animation-delay:.45s}
+@keyframes rise{from{opacity:0;transform:translateY(30px) scale(.96)}to{opacity:1;transform:none}}
+.icons .card .ic{font-size:30px;margin-bottom:6px}
+
+/* stories */
+.scene{width:100%;height:auto;display:block}
+.scene text{font-family:Inter,sans-serif}
+.flash{animation:flash .5s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.badge{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:clamp(12px,1vw,15px)}
+.badge.t{color:var(--tangent);border-color:var(--tangent)}
+.readout{font-family:'JetBrains Mono',monospace;font-weight:700}
+
+/* peek */
+.peek-eq{text-align:center;padding:24px 10px}
+.lim{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin-right:.15em}
+.lim small{font-size:.45em;font-style:italic}
+.part{border-radius:12px;padding:2px 8px;transition:background .5s,box-shadow .5s}
+.part.on-t{background:color-mix(in srgb,var(--tangent) 18%,transparent);box-shadow:0 0 0 2px var(--tangent)}
+.part.on-s{background:color-mix(in srgb,var(--secant) 18%,transparent);box-shadow:0 0 0 2px var(--secant)}
+.part.on-x{background:color-mix(in srgb,var(--accent) 18%,transparent);box-shadow:0 0 0 2px var(--accent)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+@media (max-width:860px){.three{grid-template-columns:1fr}}
+.three .card{border-top:4px solid var(--line)}
+
+/* chrome */
+#progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--tangent));z-index:20;transition:width .5s}
+#nav{position:fixed;right:14px;bottom:12px;display:flex;gap:6px;align-items:center;z-index:20;background:color-mix(in srgb,var(--panel) 88%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:6px}
+#nav button{background:transparent;border:0;color:var(--ink);font:600 15px Inter;padding:8px 11px;border-radius:9px;cursor:pointer}
+#nav button:hover{background:var(--panel2)}
+#nav .count{font:600 13px 'JetBrains Mono';color:var(--muted);min-width:4.5em;text-align:center}
+#nav .dots{display:flex;gap:4px;margin:0 4px}
+#nav .dots i{width:7px;height:7px;border-radius:50%;background:var(--line);transition:background .3s}
+#nav .dots i.on{background:var(--accent)}
+#hint{position:fixed;left:16px;bottom:18px;font-size:12px;color:var(--muted);z-index:20}
+@media (max-width:700px){#hint{display:none}}
+#menu{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(10px);z-index:30;display:none;overflow:auto;padding:40px 20px}
+#menu.open{display:block}
+#menu .grid{max-width:1000px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+#menu button{text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px;font:600 15px Inter;cursor:pointer}
+#menu button:hover,#menu button.cur{border-color:var(--accent)}
+#menu button span{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+/* ===== Accessibility resize (matches the AP Physics style guide) =====
+   Fixed 1920 x 1080 canvas scaled to the window; titles ~76px, body 42-48px, nothing under 40px. */
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic}
+:root{--onaccent:#0d1221}
+:root[data-theme="light"]{--onaccent:#fff}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--onaccent:#fff}}
+html,body{font-family:"Atkinson Hyperlegible",Inter,system-ui,sans-serif}
+#deck{inset:auto;position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%);transform-origin:center}
+.slide{padding:44px 90px 116px;overflow:hidden}
+.wrap{max-width:1740px}
+h2{font-size:76px;line-height:1.08}
+h3{font-size:46px}
+.kicker{font-size:40px;letter-spacing:0;text-transform:none}
+p,li{font-size:44px;line-height:1.35}
+.eq{font-size:50px;line-height:1.6}
+.split{gap:60px}
+.card{padding:20px 28px;border-radius:22px}
+.callout{border-left-width:8px;padding:14px 26px;margin-top:22px}
+.num{font-size:40px;color:var(--onaccent)}
+.btn.primary,.btn.on{color:var(--onaccent)}
+.hero h1{font-size:150px}
+.hero .lead{font-size:56px}
+.divider .big{font-size:240px}
+.divider h2{font-size:90px}
+.icons{gap:30px}
+.icons .card .ic{font-size:60px}
+.plot .tk{font:500 30px "Atkinson Hyperlegible",Inter,sans-serif}
+.plot .axl{font:italic 600 28px 'STIX Two Text',Georgia,serif}
+.plot .lbl{font:700 32px "Atkinson Hyperlegible",Inter,sans-serif;stroke-width:8px}
+.ctl{font-size:42px;gap:20px}
+.ctl output{font-size:40px;min-width:6ch}
+input[type=range]{height:48px}
+select,.btn{font:600 40px "Atkinson Hyperlegible",Inter,sans-serif;padding:6px 20px;border-radius:14px}
+.controls{gap:16px}
+table.data{font-size:42px}
+table.data th{font-size:40px;letter-spacing:0;text-transform:none}
+table.data th,table.data td{padding:4px 18px}
+.lcd{font-size:34px;min-height:0}
+.badge{font-size:40px;padding:4px 18px}
+.readout{font-size:42px}
+#hint{display:none}
+#nav{gap:6px;padding:8px}
+#nav button{font:600 22px "Atkinson Hyperlegible",Inter,sans-serif;min-width:48px;min-height:48px}
+#nav .count{font:600 20px 'JetBrains Mono',monospace;color:var(--ink)}
+#nav .dots i{width:9px;height:9px}
+#menu .grid{max-width:1300px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+#menu button{font:600 22px "Atkinson Hyperlegible",Inter,sans-serif;padding:16px}
+#menu button span{font-size:18px}
+/* per-slide layout */
+.split{grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)}
+.step-list>div{margin:.25em 0}
+.step-list.eq{font-size:44px;line-height:1.5}
+#s-meaning h2{font-size:70px}
+#s-meaning .callout,#s-rule .callout{margin-top:12px}
+#s-rule [data-step="5"] p{margin:.2em 0}
+#s-graph[data-cur="5"] .step-list,#s-graph[data-cur="5"] .muted{display:none}
+#s-graph .chips{gap:12px}
+#s-graph .chips .btn{font-size:40px}
+#s-table h2{font-size:64px}
+.tcols{display:grid;grid-template-columns:minmax(0,.48fr) minmax(0,1fr) minmax(0,.9fr);gap:40px;align-items:start;margin-top:10px}
+#tableCalc{font-size:44px;line-height:1.5}
+#s-table[data-cur="6"] [data-step="5"]{display:none}
+#s-calc h2{font-size:66px}
+#s-calc .lcd{font-size:30px;padding:10px 16px}
+#s-calc table.data td,#s-calc table.data th{padding:2px 14px}
+#s-calc[data-cur="6"] [data-step="5"].callout{display:none}
+#s-calc .callout .eq{font-size:44px}
+#labMath{font-size:44px}
+#s-lab .lcd{font-size:30px;min-height:0}
+#s-lab .row{gap:12px}
+.chk{font-size:40px;font-weight:600;cursor:pointer;gap:10px}
+.chk input{width:36px;height:36px}
+#s-ball h2{font-size:64px}
+#s-ball .tri{grid-template-columns:minmax(0,.55fr) minmax(0,.9fr) minmax(0,1fr);gap:30px}
+#s-ball[data-cur="2"] .callout.x,#s-ball[data-cur="3"] .callout.x,#s-ball[data-cur="4"] .callout.x,#s-ball[data-cur="5"] .callout.x,#s-ball[data-cur="6"] .callout.x{display:none}
+#s-ball table.data td,#s-ball table.data th{padding:2px 10px}
+#ballReplay{font-size:40px}
+#s-car h2{font-size:66px}
+#s-car .split{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#carMath{font-size:44px}
+#speedoTxt{font-size:56px}
+#s-zoom[data-cur="4"] [data-step="3"],#s-zoom[data-cur="5"] [data-step="3"]{display:none}
+#s-zoom .callout{margin-top:14px}
+#s-together .split{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}
+#togetherH{font-size:40px}
+.big-eq{font-size:84px}
+.lim small{font-size:.5em}
+#peekH{font-size:44px}
+.three{gap:28px}
+.three .card{border-top-width:8px}
+#s-calc .lcd{font-size:36px}
+.peek-eq{padding:10px}
+#s-calc:not([data-cur="6"]) .callout.s{display:none}
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide" id="s-title" data-title="Title">
+  <div class="hero-bg" id="heroPlot"></div>
+  <div class="wrap hero">
+    <div class="kicker">AP Precalculus · Topic 1.2</div>
+    <h1>From <span class="cs">Average</span><br>to <span class="ct">Instantaneous</span></h1>
+    <p class="lead">How fast is something changing… <em>right now?</em></p>
+    <p class="muted" style="margin-top:2em">Press <b>→</b> or <b>Space</b> to begin</p>
+  </div>
+</section>
+
+<!-- 2 MEANING -->
+<section class="slide" id="s-meaning" data-title="What is average rate of change?" data-steps="5">
+  <div class="wrap split">
+    <div>
+      <div class="kicker">The big idea</div>
+      <h2>Average rate of change</h2>
+      <div class="card eq" style="text-align:center">
+        <div style="font-size:1.15em">
+          <span class="frac"><span><span class="cb">f(b)</span> − <span class="ca">f(a)</span></span><span><span class="cb">b</span> − <span class="ca">a</span></span></span>
+          =
+          <span class="frac" style="font-family:Inter;font-size:.7em"><span>change in output</span><span>change in input</span></span>
+        </div>
+      </div>
+      <div class="step-list" style="margin-top:14px">
+        <div data-step="1"><p><span class="num">1</span>Pick two points on the graph: <span class="ca">(1, 1)</span> and <span class="cb">(3, 9)</span>.</p></div>
+        <div data-step="2"><p><span class="num">2</span><b class="ca">Run</b> — how far <span class="m">x</span> moves: 3 − 1 = <b>2</b></p></div>
+        <div data-step="3"><p><span class="num">3</span><b class="cb">Rise</b> — how far <span class="m">y</span> moves: 9 − 1 = <b>8</b></p></div>
+        <div data-step="4"><p><span class="num">4</span>Rise ÷ run = <span class="frac"><span>8</span><span>2</span></span> = <b>4</b></p></div>
+        <div data-step="5" class="callout s"><p><b>Average rate of change = slope of the <span class="cs">secant line</span></b> through both points.</p></div>
+      </div>
+    </div>
+    <div class="plotbox" id="plotMeaning"></div>
+  </div>
+</section>
+
+<!-- 3 PART 1 -->
+<section class="slide" id="s-part1" data-title="Part 1: Three ways to find it">
+  <div class="wrap divider">
+    <div class="big">01</div>
+    <h2>Three ways to find it</h2>
+    <p class="muted">Same idea every time: change in output ÷ change in input.</p>
+    <div class="icons">
+      <div class="card"><div class="ic">ƒ</div><h3>From a rule</h3><p class="muted">Plug in both endpoints.</p></div>
+      <div class="card"><div class="ic">📈</div><h3>From a graph</h3><p class="muted">Read the points, count rise and run.</p></div>
+      <div class="card"><div class="ic">▦</div><h3>From a table</h3><p class="muted">Pick two rows, subtract, divide.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 4 RULE -->
+<section class="slide" id="s-rule" data-title="From a function rule" data-steps="6">
+  <div class="wrap split">
+    <div>
+      <div class="kicker">Way 1 · From a function rule</div>
+      <h2><span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>² − 4<span class="m">x</span> + 5 on [1, 4]</h2>
+      <div class="step-list eq">
+        <div data-step="1"><span class="num">1</span>Right end: <span class="cb">f(4)</span> = (4)² − 4(4) + 5 = <b class="cb">5</b></div>
+        <div data-step="2"><span class="num">2</span>Left end: <span class="ca">f(1)</span> = (1)² − 4(1) + 5 = <b class="ca">2</b></div>
+        <div data-step="3"><span class="num">3</span>Plug in:
+          <span class="frac"><span><span class="cb">f(4)</span> − <span class="ca">f(1)</span></span><span>4 − 1</span></span> =
+          <span class="frac"><span><span class="cb">5</span> − <span class="ca">2</span></span><span>4 − 1</span></span></div>
+        <div data-step="4"><span class="num">4</span>Simplify: <span class="frac"><span>3</span><span>3</span></span> = <b class="cs" style="font-size:1.3em">1</b></div>
+      </div>
+      <div data-step="5"><p><b>Meaning:</b> on average, <span class="m">f</span> goes up 1 unit for every 1 unit <span class="m">x</span> goes up.</p></div>
+      <div data-step="6" class="callout"><p><b>Notice:</b> <span class="m">f</span> dipped <i>down</i> to 1 first. The average only sees the two ends.</p></div>
+    </div>
+    <div class="plotbox" id="plotRule"></div>
+  </div>
+</section>
+
+<!-- 5 RULE TRY -->
+<section class="slide" id="s-rule-try" data-title="Try it: any function, any interval">
+  <div class="wrap split">
+    <div>
+      <div class="kicker">Your turn</div>
+      <h2>Pick a function. Drag the points.</h2>
+      <div class="controls card">
+        <select id="tryFn" aria-label="Function"></select>
+        <div class="ctl"><label class="ca m">a</label><input type="range" id="tryA" class="ra" step="0.1"><output id="tryAo"></output></div>
+        <div class="ctl"><label class="cb m">b</label><input type="range" id="tryB" class="rb" step="0.1"><output id="tryBo"></output></div>
+      </div>
+      <div class="card eq" id="tryMath" style="margin-top:14px;line-height:2"></div>
+    </div>
+    <div class="plotbox" id="plotTry"></div>
+  </div>
+</section>
+
+<!-- 6 GRAPH -->
+<section class="slide" id="s-graph" data-title="From a graph" data-steps="5">
+  <div class="wrap split">
+    <div>
+      <div class="kicker">Way 2 · From a graph</div>
+      <h2>Average rate of change of <span class="m">g</span> on [1, 7]</h2>
+      <p class="muted">No formula this time. Just the graph.</p>
+      <div class="step-list">
+        <div data-step="1"><p><span class="num">1</span>Go up from <span class="m">x</span> = 1 to the curve, then across: <b class="ca">g(1) = 1</b></p></div>
+        <div data-step="2"><p><span class="num">2</span>Go up from <span class="m">x</span> = 7 to the curve, then across: <b class="cb">g(7) = 10</b></p></div>
+        <div data-step="3"><p><span class="num">3</span>Count it out: <b class="ca">run = 6</b>, <b class="cb">rise = 9</b></p></div>
+        <div data-step="4"><p class="eq"><span class="num">4</span><span class="frac"><span>10 − 1</span><span>7 − 1</span></span> = <span class="frac"><span>9</span><span>6</span></span> = <span class="frac"><span>3</span><span>2</span></span> = <b class="cs">1.5</b></p></div>
+      </div>
+      <div data-step="5" class="card">
+        <p style="margin-top:0"><b>Your turn:</b> tap two points where the curve hits a grid corner.</p>
+        <div class="row chips" id="graphChips"></div>
+        <p class="eq" id="graphOut" style="margin-bottom:0"></p>
+      </div>
+    </div>
+    <div class="plotbox" id="plotGraph"></div>
+  </div>
+</section>
+
+<!-- 7 TABLE -->
+<section class="slide" id="s-table" data-title="From a table" data-steps="6">
+  <div class="wrap">
+    <div class="kicker">Way 3 · From a table</div>
+    <h2>A cup of coffee cools. Find the average rate of change of <span class="m">T</span> on [5, 20].</h2>
+    <div class="tcols">
+      <div class="card tbl-wrap" style="padding:6px 8px">
+        <table class="data" id="coffeeTable">
+          <thead><tr><th><span class="m" style="text-transform:none">t</span> (minutes)</th><th><span class="m" style="text-transform:none">T</span> (°F)</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div>
+      <div id="tableCalc" class="eq" style="margin-top:6px;line-height:1.7">
+        <div data-step="3"><span class="ca">Δ</span>input: 20 − 5 = 15 min<br><span class="cb">Δ</span>output: 108 − 152 = −44 °F</div>
+        <div data-step="4"><span class="frac"><span>108 − 152</span><span>20 − 5</span></span> = <span class="frac"><span>−44</span><span>15</span></span> ≈ <b class="cs">−2.93 °F/min</b></div>
+      </div>
+      <div data-step="5" class="callout"><p>From minute 5 to 20, the coffee cooled about <b>2.93 °F per minute</b> on average. Units: <i>output units per input unit</i>.</p></div>
+      <div data-step="6" class="callout x"><p><b>Your turn:</b> tap any two rows of the table.</p><p class="eq" id="tablePick" style="margin:0"></p></div>
+      </div>
+    <div class="plotbox" id="plotTable"></div>
+  </div>
+</section>
+
+<!-- 8 PART 2 -->
+<section class="slide" id="s-part2" data-title="Part 2: Shrink the interval">
+  <div class="wrap divider">
+    <div class="big">02</div>
+    <h2>Shrink the interval</h2>
+    <p class="muted" style="max-width:780px;margin:auto">What happens when the two points get closer… and closer… and closer?</p>
+  </div>
+</section>
+
+<!-- 9 CALC -->
+<section class="slide" id="s-calc" data-title="Calculator investigation" data-steps="6">
+  <div class="wrap">
+    <div class="kicker">Calculator investigation</div>
+    <h2>How fast is <span class="m">f</span>(<span class="m">x</span>) = <span class="m">x</span>² changing at exactly <span class="m">x</span> = 3?</h2>
+    <div class="split">
+    <div>
+      <div class="lcd" id="calcLcd"></div>
+      <div class="tbl-wrap">
+      <table class="data calc">
+        <thead><tr><th>h</th><th>on [3, 3 + h]</th><th>on [3 − h, 3]</th></tr></thead>
+        <tbody>
+          <tr data-step="1"><td>1</td><td>7</td><td>5</td></tr>
+          <tr data-step="2"><td>0.1</td><td>6.1</td><td>5.9</td></tr>
+          <tr data-step="3"><td>0.01</td><td>6.01</td><td>5.99</td></tr>
+          <tr data-step="4"><td>0.001</td><td class="hot">6.001</td><td class="hot">5.999</td></tr>
+        </tbody>
+      </table>
+      </div>
+    </div>
+    <div>
+      <div class="plotbox" id="plotCalc" style="max-height:380px;display:flex;justify-content:center"></div>
+      <div data-step="5" class="callout"><p>Both sides squeeze toward <b class="ct">6</b>. <b>Prediction:</b> at the instant <span class="m">x</span> = 3, <span class="m">f</span> is changing at a rate of <b class="ct">6</b>.</p></div>
+      <div data-step="6" class="callout s"><p><b>Why not just use h = 0?</b> <span class="eq"><span class="frac"><span>f(3) − f(3)</span><span>3 − 3</span></span> = <span class="frac"><span>0</span><span>0</span></span></span> Dividing by zero is undefined, so we <i>sneak up</i> on it instead.</p></div>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- 10 LAB -->
+<section class="slide" id="s-lab" data-title="Calculator lab">
+  <div class="wrap split">
+    <div>
+      <div class="kicker">Calculator lab</div>
+      <h2>Shrink h yourself</h2>
+      <div class="controls card">
+        <select id="labFn" aria-label="Function"></select>
+        <div class="ctl"><label class="ca m">a</label><input type="range" id="labA" class="ra" step="0.1"><output id="labAo"></output></div>
+        <div class="ctl"><label class="cs m">h</label><input type="range" id="labH" class="rs" min="-5" max="0" step="0.01"><output id="labHo"></output></div>
+        <div class="row">
+          <button class="btn primary" id="labDiv">h ÷ 10</button>
+          <button class="btn" id="labReset">Reset h = 1</button>
+          <button class="btn" id="labSide">Approach from the right →</button>
+          <label class="row chk"><input type="checkbox" id="labTan"> Show target line</label>
+        </div>
+      </div>
+      <div class="card eq" id="labMath" style="margin-top:12px;"></div>
+    </div>
+    <div>
+      <div class="plotbox" id="plotLab"></div>
+      <div class="lcd" id="labLcd" style="min-height:120px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 PART 3 -->
+<section class="slide" id="s-part3" data-title="Part 3: Three stories, one big idea">
+  <div class="wrap divider">
+    <div class="big">03</div>
+    <h2>Three stories, one big idea</h2>
+    <div class="icons">
+      <div class="card"><div class="ic">⚾</div><h3>The dropped ball</h3><p class="muted">How fast is it falling at exactly 2 seconds?</p></div>
+      <div class="card"><div class="ic">📷</div><h3>The speed cameras</h3><p class="muted">What happens when two cameras get really close?</p></div>
+      <div class="card"><div class="ic">🔍</div><h3>The infinite zoom</h3><p class="muted">Zoom in on a curve until it turns straight.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 12 BALL -->
+<section class="slide" id="s-ball" data-title="Story 1: The dropped ball" data-steps="6">
+  <div class="wrap">
+    <div class="kicker">Story 1 · The dropped ball</div>
+    <h2>A ball drops from a 100 ft roof. How fast is it falling at <span style="white-space:nowrap"><i>exactly</i> <span class="m">t</span> = 2 s?</span></h2>
+    <div class="tri">
+      <div class="card" style="padding:8px">
+        <svg class="scene" id="ballScene" viewBox="0 -30 380 490"></svg>
+        <div class="row" style="justify-content:center"><button class="btn" id="ballReplay">▶ Replay drop</button></div>
+      </div>
+      <div class="plotbox" id="plotBall"></div>
+      <div>
+        <p class="eq" style="margin-top:0"><span class="m">h</span>(<span class="m">t</span>) = 100 − 16<span class="m">t</span>²</p>
+        <div data-step="1" class="callout x"><p>A photo at <span class="m">t</span> = 2 shows <b>where</b> it is (36 ft up), but not <b>how fast</b> it's going.</p></div>
+        <div data-step="2" class="tbl-wrap">
+          <table class="data" style="margin-top:8px">
+            <thead><tr><th>interval</th><th>avg vel. (ft/s)</th></tr></thead>
+            <tbody>
+              <tr data-step="2"><td>[2, 2.5]</td><td>−72</td></tr>
+              <tr data-step="3"><td>[2, 2.1]</td><td>−65.6</td></tr>
+              <tr data-step="4"><td>[2, 2.01]</td><td>−64.16</td></tr>
+              <tr data-step="5"><td>[2, 2.001]</td><td class="hot">−64.016</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div data-step="6" class="callout"><p>At <span class="m">t</span> = 2 it falls at <b class="ct">64 ft/s</b>. Negative: the height is going <i>down</i>.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 CAR -->
+<section class="slide" id="s-car" data-title="Story 2: The speed cameras" data-steps="5">
+  <div class="wrap">
+    <div class="kicker">Story 2 · The speed cameras</div>
+    <h2>Two cameras time a car: <span class="m">d</span>(<span class="m">t</span>) = <span class="m">t</span>² + 10<span class="m">t</span> meters</h2>
+    <p class="muted" style="margin-top:0">They give the <b>average</b> speed between them. Camera 1 sees the car at <span class="m">t</span> = 5 s.</p>
+    <div class="card" style="padding:8px"><svg class="scene" id="carScene" viewBox="0 0 900 205" style="max-height:230px"></svg></div>
+    <div class="split" style="margin-top:14px;align-items:start">
+      <div class="card">
+        <div class="ctl"><label>Gap</label><input type="range" id="carGap" class="rs" min="-3" max="0.699" step="0.001"><output id="carGapo"></output></div>
+        <p class="eq" id="carMath" style="margin:.3em 0 0;"></p>
+      </div>
+      <div>
+      <div class="card" style="display:flex;gap:16px;align-items:center">
+        <svg class="scene" id="speedo" viewBox="0 0 220 140" style="max-width:330px"></svg>
+        <div><p style="margin:0" class="muted">Speedometer</p><p class="readout" style="margin:0" id="speedoTxt">0 m/s</p><p class="muted" style="margin:0">at this instant</p></div>
+      </div>
+        <div data-step="5" class="callout" style="margin-top:16px"><p>Closer cameras: average → <b class="ct">20 m/s</b>, the speedometer at Camera 1.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 ZOOM -->
+<section class="slide" id="s-zoom" data-title="Story 3: The infinite zoom" data-steps="5">
+  <div class="wrap split">
+    <div>
+      <div class="kicker">Story 3 · The infinite zoom</div>
+      <h2>How steep is <span class="m">f</span>(<span class="m">x</span>) = 2<sup class="m">x</sup> at the point (1, 2)?</h2>
+      <p class="muted">A curve has no rise over run… unless we zoom in.</p>
+      <div class="card">
+        <div class="ctl"><label>Zoom</label><input type="range" id="zoomR" min="0" max="3" step="0.01"><output id="zoomO"></output></div>
+        <p style="margin-bottom:0">Slope of what you can see: <span class="readout cs" id="zoomSlope"></span></p>
+      </div>
+      <div data-step="3" class="callout x"><p>At ×1000 the curve is basically a <b>straight line</b>.</p></div>
+      <div data-step="4" class="callout s"><p>Measure that line's rise over run: about <b class="cs">1.386</b>.</p></div>
+      <div data-step="5" class="callout"><p><b>Locally linear:</b> zoom in far enough on a smooth curve and it looks straight. The slope of that line is the <b class="ct">instantaneous rate of change</b>.</p></div>
+    </div>
+    <div style="position:relative">
+      <div class="plotbox" id="plotZoom"></div>
+      <span class="badge" id="zoomBadge" style="position:absolute;top:16px;right:16px">×1</span>
+    </div>
+  </div>
+</section>
+
+<!-- 15 TOGETHER -->
+<section class="slide" id="s-together" data-title="Putting it together" data-steps="5">
+  <div class="wrap">
+    <div class="kicker">Putting it together</div>
+    <h2>Every story was the same move</h2>
+    <div class="split">
+    <div>
+      <div class="step-list">
+        <div data-step="1"><p><span class="num">1</span>Start at <span class="ca">(<span class="m">a</span>, <span class="m">f</span>(<span class="m">a</span>))</span>. Step over by a little bit, <span class="m">h</span>.</p></div>
+        <div data-step="2"><p><span class="num">2</span>The rise is <span class="cb"><span class="m">f</span>(<span class="m">a</span> + <span class="m">h</span>) − <span class="m">f</span>(<span class="m">a</span>)</span>.</p></div>
+        <div data-step="3"><p><span class="num">3</span>Average rate on [<span class="m">a</span>, <span class="m">a</span> + <span class="m">h</span>] = <span class="frac"><span><span class="m">f</span>(<span class="m">a</span> + <span class="m">h</span>) − <span class="m">f</span>(<span class="m">a</span>)</span><span><span class="m">h</span></span></span></p></div>
+        <div data-step="4"><p><span class="num">4</span>Now let <span class="m">h</span> shrink toward 0. The <b class="cs">secant</b> swings into the <b class="ct">tangent</b>.</p></div>
+      </div>
+      <div data-step="5" class="callout"><p><b>Instantaneous rate of change</b> = what the average rate approaches as the interval shrinks to nothing.</p></div>
+    </div>
+    <div>
+      <div class="plotbox" id="plotTogether"></div>
+      <p class="readout" style="text-align:center" id="togetherH"></p>
+    </div>
+  </div>
+  </div>
+</section>
+
+<!-- 16 PEEK -->
+<section class="slide" id="s-peek" data-title="Sneak peek: calculus" data-steps="3">
+  <div class="wrap">
+    <div class="kicker">Sneak peek</div>
+    <h2>Next year in calculus, this gets a name</h2>
+    <div class="card peek-eq">
+      <div class="eq big-eq">
+        <span class="part" id="pk3"><span class="m">f</span> ′(<span class="m">a</span>)</span> =
+        <span class="part" id="pk1"><span class="lim">lim<small>h → 0</small></span></span>
+        <span class="part" id="pk2"><span class="frac"><span><span class="m">f</span>(<span class="m">a</span> + <span class="m">h</span>) − <span class="m">f</span>(<span class="m">a</span>)</span><span><span class="m">h</span></span></span></span>
+      </div>
+      <p class="readout muted" id="peekH" style="margin:0">h = 0.1</p>
+    </div>
+    <div class="three" style="margin-top:18px">
+      <div class="card" data-step="1" style="border-top-color:var(--secant)"><h3 class="cs">The fraction</h3><p>Average rate of change on [<span class="m">a</span>, <span class="m">a</span> + <span class="m">h</span>]. You already know this one!</p></div>
+      <div class="card" data-step="2" style="border-top-color:var(--tangent)"><h3 class="ct">“lim, h → 0”</h3><p>Let <span class="m">h</span> get as close to 0 as you like — without ever being 0. That's the shrinking-interval table.</p></div>
+      <div class="card" data-step="3" style="border-top-color:var(--accent)"><h3 class="cx">f ′(a)</h3><p>Read “f prime of a.” It's the <b>derivative</b>: the instantaneous rate of change at <span class="m">a</span>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 SUMMARY -->
+<section class="slide" id="s-summary" data-title="Summary">
+  <div class="wrap">
+    <div class="kicker">Summary</div>
+    <h2>What to remember</h2>
+    <div class="icons" style="grid-template-columns:repeat(auto-fit,minmax(230px,1fr))">
+      <div class="card"><h3 class="cs">Average rate</h3><p class="eq" style="margin:0"><span class="frac"><span>f(b) − f(a)</span><span>b − a</span></span></p><p class="muted">= slope of the secant line</p></div>
+      <div class="card"><h3>Three sources</h3><p>Rule: plug in.<br>Graph: read points.<br>Table: pick rows.</p></div>
+      <div class="card"><h3 class="cx">Shrink it</h3><p>Average rates on smaller and smaller intervals close in on one number.</p></div>
+      <div class="card"><h3 class="ct">Instantaneous rate</h3><p>That number: the slope of the tangent line, how fast things change <i>right now</i>.</p></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div id="hint">→ / Space next &nbsp;·&nbsp; ← back &nbsp;·&nbsp; O slide list &nbsp;·&nbsp; T theme &nbsp;·&nbsp; F full screen</div>
+<div id="nav">
+  <button id="bMenu" title="Slide list (O)">☰</button>
+  <button id="bPrev" title="Back (←)">←</button>
+  <span class="dots" id="dots"></span>
+  <span class="count" id="count"></span>
+  <button id="bNext" title="Next (→)">→</button>
+  <button id="bTheme" title="Light/dark (T)">◐</button>
+  <button id="bFull" title="Full screen (F)">⛶</button>
+</div>
+<div id="menu"><div class="grid" id="menuGrid"></div></div>
+
+<script>
+/* ============ helpers ============ */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function S(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function fmt(v,d=3){if(!isFinite(v))return '—';let s=String(+v.toFixed(d));if(s==='-0')s='0';return s.replace('-','−');}
+const P=(x,d=3)=>x<0?`(${fmt(x,d)})`:fmt(x,d);
+const frac=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const ease=t=>t<.5?4*t*t*t:1-Math.pow(-2*t+2,3)/2;
+class Anim{constructor(v,apply){this.v=v;this.apply=apply;this.raf=0;apply(v);}
+  to(t,dur=800){cancelAnimationFrame(this.raf);if(dur<=0||this.v===t){this.v=t;this.apply(t);return;}const f=this.v,t0=performance.now();
+    const tick=now=>{const p=Math.min(1,(now-t0)/dur);this.v=f+(t-f)*ease(p);this.apply(this.v);if(p<1)this.raf=requestAnimationFrame(tick);};this.raf=requestAnimationFrame(tick);}}
+function niceStep(raw){const p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return (m<1.5?1:m<3?2:m<7?5:10)*p;}
+const op=(it,on)=>{it.el.style.opacity=on?1:0;};
+const slope=(f,x)=>(f(x+1e-6)-f(x-1e-6))/2e-6;
+
+/* ============ Plot engine ============ */
+let clipN=0;
+class Plot{
+  constructor(host,o){
+    this.o=Object.assign({W:640,H:440,l:64,r:14,t:14,b:46,xmin:-1,xmax:5,ymin:-1,ymax:10,ticks:true,axes:true,xlabel:'x',ylabel:'y',aspect:null},o);
+    const {W,H}=this.o; host.innerHTML='';
+    this.svg=S('svg',{viewBox:`0 0 ${W} ${H}`,class:'plot'},host);
+    if(this.o.aspect)this.svg.setAttribute('preserveAspectRatio',this.o.aspect);
+    const id='clip'+(++clipN);
+    S('rect',{x:this.o.l,y:this.o.t,width:this.pw,height:this.ph},S('clipPath',{id},S('defs',{},this.svg)));
+    this.gGrid=S('g',{},this.svg);
+    this.gMain=S('g',{'clip-path':`url(#${id})`},this.svg);
+    this.gTop=S('g',{},this.svg);
+    this.items=[];this.curves=[];this.drawGrid();
+  }
+  get pw(){return this.o.W-this.o.l-this.o.r} get ph(){return this.o.H-this.o.t-this.o.b}
+  sx(x){return this.o.l+(x-this.o.xmin)/(this.o.xmax-this.o.xmin)*this.pw}
+  sy(y){return this.o.t+(this.o.ymax-y)/(this.o.ymax-this.o.ymin)*this.ph}
+  ix(px){return this.o.xmin+(px-this.o.l)/this.pw*(this.o.xmax-this.o.xmin)}
+  toData(e){const pt=this.svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(this.svg.getScreenCTM().inverse());return this.ix(p.x);}
+  setWindow(xmin,xmax,ymin,ymax){Object.assign(this.o,{xmin,xmax,ymin,ymax});this.drawGrid();this.curves.forEach(c=>this._draw(c));this.items.forEach(i=>i.upd());}
+  drawGrid(){
+    const o=this.o,g=this.gGrid;g.innerHTML='';
+    const xs=o.xstep||niceStep((o.xmax-o.xmin)/8),ys=o.ystep||niceStep((o.ymax-o.ymin)/7);
+    const dx=Math.max(0,Math.ceil(-Math.log10(xs)-1e-9)),dy=Math.max(0,Math.ceil(-Math.log10(ys)-1e-9));
+    for(let k=Math.ceil(o.xmin/xs-1e-9);k*xs<=o.xmax+1e-9;k++){const x=k*xs,X=this.sx(x);
+      S('line',{x1:X,x2:X,y1:o.t,y2:o.H-o.b,class:'gl'},g);
+      if(o.ticks&&X>o.l+8&&X<o.W-o.r-8){const t=S('text',{x:X,y:o.H-o.b+36,'text-anchor':'middle',class:'tk'},g);t.textContent=x.toFixed(dx).replace('-','−');}}
+    for(let k=Math.ceil(o.ymin/ys-1e-9);k*ys<=o.ymax+1e-9;k++){const y=k*ys,Y=this.sy(y);
+      S('line',{x1:o.l,x2:o.W-o.r,y1:Y,y2:Y,class:'gl'},g);
+      if(o.ticks&&Y>o.t+6&&Y<o.H-o.b-4&&(!o.yl||Math.abs(y/o.yl-Math.round(y/o.yl))<1e-9)){const t=S('text',{x:o.l-10,y:Y+10,'text-anchor':'end',class:'tk'},g);t.textContent=y.toFixed(dy).replace('-','−');}}
+    if(o.axes){
+      if(o.ymin<=0&&o.ymax>=0)S('line',{x1:o.l,x2:o.W-o.r,y1:this.sy(0),y2:this.sy(0),class:'ax'},g);
+      if(o.xmin<=0&&o.xmax>=0)S('line',{y1:o.t,y2:o.H-o.b,x1:this.sx(0),x2:this.sx(0),class:'ax'},g);
+    }
+    if(o.ticks){const a=S('text',{x:o.W-o.r-6,y:o.H-o.b-12,'text-anchor':'end',class:'axl'},g);a.textContent=o.xlabel;
+      const b=S('text',{x:o.l+10,y:o.t+28,class:'axl'},g);b.textContent=o.ylabel;}
+  }
+  curve(f,cls='curve',dom){const c={f,dom,path:S('path',{class:cls},this.gMain)};this.curves.push(c);this._draw(c);return c;}
+  _draw(c){const o=this.o,N=600;let d='',pen=false;const lo=c.dom?Math.max(o.xmin,c.dom[0]):o.xmin,hi=c.dom?Math.min(o.xmax,c.dom[1]):o.xmax;
+    for(let i=0;i<=N;i++){const x=lo+(hi-lo)*i/N,y=c.f(x),Y=this.sy(y);if(!isFinite(y)||Math.abs(Y)>1e5){pen=false;continue;}
+      d+=(pen?'L':'M')+this.sx(x).toFixed(2)+' '+Y.toFixed(2);pen=true;}
+    c.path.setAttribute('d',d||'M0 0');}
+  setCurve(c,f,dom){c.f=f;c.dom=dom;this._draw(c);}
+  drawIn(el,dur=1300){let L;try{L=el.getTotalLength();}catch(e){return;}if(!L)return;
+    el.style.transition='none';el.style.strokeDasharray=L;el.style.strokeDashoffset=L;el.getBoundingClientRect();
+    el.style.transition=`stroke-dashoffset ${dur}ms cubic-bezier(.4,0,.2,1), opacity .45s`;el.style.strokeDashoffset=0;
+    clearTimeout(el._t);el._t=setTimeout(()=>{el.style.strokeDasharray='';el.style.strokeDashoffset='';el.style.transition='';},dur+50);}
+  point(cls='c',r=7){const it={x:0,y:0,el:S('circle',{r,class:'pt '+cls},this.gTop)};
+    it.upd=()=>{it.el.setAttribute('cx',this.sx(it.x));it.el.setAttribute('cy',this.sy(it.y));};
+    it.set=(x,y)=>{it.x=x;it.y=y;it.upd();return it;};this.items.push(it);return it;}
+  seg(cls){const it={a:[0,0,0,0],el:S('line',{class:cls},this.gMain)};
+    it.upd=()=>{const[a,b,c,d]=it.a;it.el.setAttribute('x1',this.sx(a));it.el.setAttribute('y1',this.sy(b));it.el.setAttribute('x2',this.sx(c));it.el.setAttribute('y2',this.sy(d));};
+    it.set=(a,b,c,d)=>{it.a=[a,b,c,d];it.upd();return it;};this.items.push(it);return it;}
+  lineThrough(cls){const it={a:[0,0,1,1],el:S('line',{class:cls},this.gMain)};
+    it.upd=()=>{const[x1,y1,x2,y2]=it.a,o=this.o,span=o.xmax-o.xmin;let X1,Y1,X2,Y2;
+      if(Math.abs(x2-x1)<1e-12){X1=X2=x1;Y1=o.ymin-1e3;Y2=o.ymax+1e3;}else{const m=(y2-y1)/(x2-x1);X1=o.xmin-span;X2=o.xmax+span;Y1=y1+m*(X1-x1);Y2=y1+m*(X2-x1);}
+      const c=v=>Math.max(-1e5,Math.min(1e5,v));
+      it.el.setAttribute('x1',c(this.sx(X1)));it.el.setAttribute('y1',c(this.sy(Y1)));it.el.setAttribute('x2',c(this.sx(X2)));it.el.setAttribute('y2',c(this.sy(Y2)));};
+    it.set=(a,b,c,d)=>{it.a=[a,b,c,d];it.upd();return it;};this.items.push(it);return it;}
+  label(cls=''){const it={el:S('text',{class:'lbl '+cls},this.gTop),x:0,y:0,dx:0,dy:0};
+    it.upd=()=>{it.el.setAttribute('x',this.sx(it.x)+it.dx);it.el.setAttribute('y',this.sy(it.y)+it.dy);};
+    it.set=(x,y,txt,dx=0,dy=0,anchor='middle')=>{Object.assign(it,{x,y,dx,dy});it.el.textContent=txt;it.el.setAttribute('text-anchor',anchor);it.upd();return it;};
+    this.items.push(it);return it;}
+}
+function makeGuide(pl,x,y,x0=0,y0=0){const v=pl.seg('guide'),h=pl.seg('guide');
+  const g={x,y,p:0,set(p){g.p=p;const p1=Math.min(1,p*2),p2=Math.max(0,p*2-1);v.set(g.x,y0,g.x,y0+(g.y-y0)*p1);h.set(g.x,g.y,g.x+(x0-g.x)*p2,g.y);v.el.style.opacity=p>0?1:0;h.el.style.opacity=p>.5?1:0;}};
+  g.anim=new Anim(0,p=>g.set(p));g.move=(nx,ny)=>{g.x=nx;g.y=ny;g.set(g.p);};return g;}
+function makeTri(pl){const run=pl.seg('run'),rise=pl.seg('rise'),lr=pl.label('la'),ls=pl.label('lb');
+  const t={x1:0,y1:0,x2:1,y2:1,p:0,dig:3,rt:null,st:null,set(p){t.p=p;const p1=Math.min(1,p*2),p2=Math.max(0,p*2-1);
+    run.set(t.x1,t.y1,t.x1+(t.x2-t.x1)*p1,t.y1);rise.set(t.x2,t.y1,t.x2,t.y1+(t.y2-t.y1)*p2);
+    run.el.style.opacity=p>0?1:0;rise.el.style.opacity=p>.5?1:0;lr.el.style.opacity=p>=.5?1:0;ls.el.style.opacity=p>=.99?1:0;
+    const right=t.x2>(pl.o.xmin+pl.o.xmax)/2;
+    lr.set((t.x1+t.x2)/2,t.y1,t.rt||('run = '+fmt(t.x2-t.x1,t.dig)),0,t.y2>=t.y1?22:-12);
+    ls.set(t.x2,(t.y1+t.y2)/2,t.st||('rise = '+fmt(t.y2-t.y1,t.dig)),right?-10:10,5,right?'end':'start');}};
+  t.anim=new Anim(0,p=>t.set(p));t.pts=(x1,y1,x2,y2)=>{Object.assign(t,{x1,y1,x2,y2});t.set(t.p);};return t;}
+function lcdRender(el,lines,typingLast){el.innerHTML='';
+  lines.forEach((L,i)=>{const e=document.createElement('div');e.className='ln';const r=document.createElement('div');r.className='res';el.append(e,r);
+    if(L.plain){e.textContent=L.expr;return;}
+    if(typingLast&&i===lines.length-1){let k=0;e.classList.add('cur');clearInterval(el._iv);
+      el._iv=setInterval(()=>{k++;e.textContent=L.expr.slice(0,k);if(k>=L.expr.length){clearInterval(el._iv);e.classList.remove('cur');setTimeout(()=>{r.textContent=L.res;},180);}},28);}
+    else{e.textContent=L.expr;r.textContent=L.res;}});}
+
+/* ============ presets ============ */
+const PRESETS=[
+  {label:'f(x) = x² − 4x + 5',f:x=>x*x-4*x+5,sub:x=>`${P(x,2)}² − 4${'('+fmt(x,2)+')'} + 5`,win:[-1,6,-2,12],a:1,b:4,c:2,calc:'X²−4X+5'},
+  {label:'f(x) = x³ − 3x',f:x=>x**3-3*x,sub:x=>`${P(x,2)}³ − 3(${fmt(x,2)})`,win:[-2.5,2.5,-5,5],a:-1,b:2,c:1.5,calc:'X³−3X'},
+  {label:'f(x) = 2ˣ',f:x=>2**x,sub:x=>`2<sup>${fmt(x,2)}</sup>`,win:[-2,4,-2,14],a:0,b:3,c:1,calc:'2^X'},
+  {label:'f(x) = 3 sin x',f:x=>3*Math.sin(x),sub:x=>`3 sin(${fmt(x,2)})`,win:[-0.5,6.5,-4,4],a:0,b:1.5,c:1,calc:'3sin(X)'},
+  {label:'f(x) = √x',f:x=>Math.sqrt(x),sub:x=>`√${fmt(x,2)}`,win:[-0.5,9,-1,4],a:1,b:4,c:4,dom:[0,1e9],calc:'√(X)'},
+];
+
+const H={};
+
+/* ============ 1 title ============ */
+(()=>{const pl=new Plot($('#heroPlot'),{W:1400,H:800,l:0,r:0,t:0,b:0,xmin:0,xmax:10,ymin:-.5,ymax:5.2,ticks:false,axes:false,xstep:1,ystep:1,aspect:'xMidYMid slice'});
+  const f=x=>2+1.2*Math.sin(.9*x)+.22*x,a=4.6;const c=pl.curve(f);
+  const sec=pl.lineThrough('secant'),tan=pl.lineThrough('tangent'),A=pl.point('a',11),B=pl.point('b',11);
+  tan.set(a,f(a),a+1,f(a)+slope(f,a));A.set(a,f(a));let raf=0,t0=0;
+  function loop(t){const ph=(t-t0)/1000*.7;const h=.02+4.6*(.5+.5*Math.cos(ph));const b=a+h;B.set(b,f(b));sec.set(a,f(a),b,f(b));tan.el.style.opacity=h<.7?1-h/.7:0;raf=requestAnimationFrame(loop);}
+  H['s-title']={enter(){pl.drawIn(c.path,2000);t0=performance.now();cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);},leave(){cancelAnimationFrame(raf);}};
+})();
+
+/* ============ 2 meaning ============ */
+(()=>{const pl=new Plot($('#plotMeaning'),{yl:2,xmin:-1,xmax:4,ymin:-1,ymax:10,xstep:1,ystep:1});
+  const f=x=>x*x,c=pl.curve(f);const sec=pl.lineThrough('secant');const tri=makeTri(pl);tri.pts(1,1,3,9);
+  const A=pl.point('a').set(1,1),B=pl.point('b').set(3,9);
+  const lA=pl.label('la').set(1,1,'(1, 1)',12,-10,'start'),lB=pl.label('lb').set(3,9,'(3, 9)',-12,4,'end');
+  const lS=pl.label('ls').set(1.95,4.8,'slope = 4',-10,0,'end');sec.set(1,1,3,9);
+  H['s-meaning']={enter(){pl.drawIn(c.path,1200);},step(n,dir){const d=dir===1?900:0;
+    [A,B,lA,lB].forEach(i=>op(i,n>=1));tri.anim.to(n>=3?1:n>=2?.5:0,d);
+    op(sec,n>=4);op(lS,n>=4);if(n===4&&dir===1)pl.drawIn(sec.el,900);}};
+})();
+
+/* ============ 4 rule ============ */
+(()=>{const pl=new Plot($('#plotRule'),{yl:2,xmin:-1,xmax:6,ymin:-1,ymax:10,xstep:1,ystep:1});
+  const f=x=>x*x-4*x+5,c=pl.curve(f);const sec=pl.lineThrough('secant');
+  const gB=makeGuide(pl,4,5),gA=makeGuide(pl,1,2);const tri=makeTri(pl);tri.pts(1,2,4,5);
+  const A=pl.point('a').set(1,2),B=pl.point('b').set(4,5);
+  const lA=pl.label('la').set(1,2,'f(1) = 2',-10,-12,'end'),lB=pl.label('lb').set(4,5,'f(4) = 5',12,-8,'start');
+  sec.set(1,2,4,5);const V=pl.point('t',6).set(2,1);const pulse=S('circle',{r:10,class:'pulse',cx:pl.sx(2),cy:pl.sy(1)},pl.gTop);const lV=pl.label('lt').set(2,1,'dips to 1',0,26);
+  H['s-rule']={enter(){pl.drawIn(c.path,1200);},step(n,dir){const d=dir===1?1000:0;
+    gB.anim.to(n>=1?1:0,d);op(B,n>=1);op(lB,n>=1);gA.anim.to(n>=2?1:0,d);op(A,n>=2);op(lA,n>=2);
+    tri.anim.to(n>=3?1:0,d);op(sec,n>=4);if(n===4&&dir===1)pl.drawIn(sec.el,900);
+    [V,lV].forEach(i=>op(i,n>=6));pulse.style.opacity=n>=6?1:0;}};
+})();
+
+/* ============ 5 rule try ============ */
+(()=>{const pl=new Plot($('#plotTry'),{});const sel=$('#tryFn'),ra=$('#tryA'),rb=$('#tryB');
+  PRESETS.forEach((p,i)=>sel.add(new Option(p.label,i)));
+  let pr=PRESETS[0];const c=pl.curve(pr.f);const sec=pl.lineThrough('secant');const tri=makeTri(pl);tri.set(1);
+  const A=pl.point('a drag',9),B=pl.point('b drag',9);
+  function setPreset(i){pr=PRESETS[i];const[w0,w1,w2,w3]=pr.win;pl.setWindow(w0,w1,w2,w3);pl.setCurve(c,pr.f,pr.dom);
+    const lo=pr.dom?Math.max(pr.dom[0],w0):w0;[ra,rb].forEach(r=>{r.min=Math.ceil(lo*10)/10;r.max=Math.floor(w1*10)/10;});
+    ra.value=pr.a;rb.value=pr.b;upd();pl.drawIn(c.path,900);}
+  function upd(){const a=+ra.value,b=+rb.value,fa=pr.f(a),fb=pr.f(b);
+    $('#tryAo').textContent=fmt(a,1);$('#tryBo').textContent=fmt(b,1);A.set(a,fa);B.set(b,fb);
+    if(Math.abs(b-a)<1e-9){op(sec,0);tri.pts(a,fa,b,fb);tri.set(0);
+      $('#tryMath').innerHTML=`<span class="warn">a = b, so b − a = 0. We can't divide by zero!</span><br><span class="muted" style="font-size:.8em">Hold that thought — it's the whole puzzle of Part 2.</span>`;return;}
+    op(sec,1);sec.set(a,fa,b,fb);tri.pts(a,fa,b,fb);tri.set(1);
+    const r=(fb-fa)/(b-a);
+    $('#tryMath').innerHTML=`<span class="cb">f(${fmt(b,2)})</span> = ${pr.sub(b)} ≈ <b class="cb">${fmt(fb)}</b><br>
+      <span class="ca">f(${fmt(a,2)})</span> = ${pr.sub(a)} ≈ <b class="ca">${fmt(fa)}</b><br>
+      ${frac(`<span class="cb">${fmt(fb)}</span> − <span class="ca">${P(fa)}</span>`,`<span class="cb">${fmt(b,2)}</span> − <span class="ca">${P(a,2)}</span>`)} =
+      ${frac(fmt(fb-fa),fmt(b-a,2))} ≈ <b class="cs" style="font-size:1.25em">${fmt(r)}</b>`;}
+  function drag(pt,input){pt.el.addEventListener('pointerdown',e=>{e.preventDefault();pt.el.setPointerCapture(e.pointerId);
+      const mv=ev=>{let x=Math.round(pl.toData(ev)*10)/10;x=Math.max(+input.min,Math.min(+input.max,x));input.value=x;upd();};
+      const up=()=>{pt.el.removeEventListener('pointermove',mv);pt.el.removeEventListener('pointerup',up);};
+      pt.el.addEventListener('pointermove',mv);pt.el.addEventListener('pointerup',up);});}
+  drag(A,ra);drag(B,rb);
+  sel.onchange=()=>setPreset(+sel.value);ra.oninput=upd;rb.oninput=upd;setPreset(0);
+  H['s-rule-try']={enter(){pl.drawIn(c.path,900);}};
+})();
+
+/* ============ 6 graph ============ */
+(()=>{const g=x=>{const u=x-1;return (u**3-9*u*u+24*u)/4+1;};
+  const pl=new Plot($('#plotGraph'),{yl:2,xmin:-.5,xmax:8,ymin:-1,ymax:11.5,xstep:1,ystep:1});const c=pl.curve(g);
+  const sec=pl.lineThrough('secant');const gA=makeGuide(pl,1,1),gB=makeGuide(pl,7,10);const tri=makeTri(pl);tri.pts(1,1,7,10);
+  const A=pl.point('a').set(1,1),B=pl.point('b').set(7,10);
+  const lA=pl.label('la').set(1,1,'(1, 1)',12,18,'start'),lB=pl.label('lb').set(7,10,'(7, 10)',-12,-8,'end');
+  const xs=[1,2,3,5,6,7];let sel=[1,7],live=false;const box=$('#graphChips');
+  xs.forEach(x=>{const b=document.createElement('button');b.className='btn';b.textContent=`(${x}, ${g(x)})`;b.dataset.x=x;b.onclick=()=>pick(x);box.appendChild(b);});
+  function pick(x){if(sel.length>=2)sel=[];if(sel.includes(x))return;sel.push(x);render();}
+  function render(){$$('button',box).forEach(b=>{const x=+b.dataset.x;b.className='btn'+(x===sel[0]?' ca':x===sel[1]?' cb':'');});
+    if(sel.length<2){$('#graphOut').innerHTML='<span class="muted">Now pick a second point…</span>';op(sec,0);tri.set(0);A.set(sel[0],g(sel[0]));op(B,0);op(lB,0);lA.set(sel[0],g(sel[0]),`(${sel[0]}, ${g(sel[0])})`,12,18,'start');return;}
+    let[a,b]=sel;if(a>b)[a,b]=[b,a];const ga=g(a),gb=g(b);A.set(a,ga);B.set(b,gb);op(B,1);op(lB,1);
+    lA.set(a,ga,`(${a}, ${ga})`,12,18,'start');lB.set(b,gb,`(${b}, ${gb})`,-12,-8,'end');sec.set(a,ga,b,gb);op(sec,1);tri.pts(a,ga,b,gb);tri.set(1);
+    $('#graphOut').innerHTML=`${frac(`${gb} − ${ga}`,`${b} − ${a}`)} = ${frac(fmt(gb-ga),b-a)} = <b class="cs">${fmt((gb-ga)/(b-a))}</b>`;}
+  H['s-graph']={enter(){pl.drawIn(c.path,1200);},step(n,dir){const d=dir===1?1100:0;
+    if(n<5){sel=[1,7];A.set(1,1);B.set(7,10);lA.set(1,1,'(1, 1)',12,18,'start');lB.set(7,10,'(7, 10)',-12,-8,'end');sec.set(1,1,7,10);tri.pts(1,1,7,10);}
+    gA.anim.to(n>=1&&n<5?1:0,d);op(A,n>=1);op(lA,n>=1);gB.anim.to(n>=2&&n<5?1:0,d);op(B,n>=2);op(lB,n>=2);
+    tri.anim.to(n>=3?1:0,d);op(sec,n>=4);if(n===4&&dir===1)pl.drawIn(sec.el,900);
+    if(n>=5)render();}};
+})();
+
+/* ============ 7 table ============ */
+(()=>{const data=[[0,180],[5,152],[10,132],[15,118],[20,108],[25,101]];
+  const tb=$('#coffeeTable tbody');data.forEach(([t,T],i)=>{const tr=document.createElement('tr');tr.innerHTML=`<td>${t}</td><td>${T}</td>`;tr.dataset.i=i;tb.appendChild(tr);});
+  const pl=new Plot($('#plotTable'),{xmin:-2,xmax:27,ymin:90,ymax:190,xstep:5,ystep:20,xlabel:'t (min)',ylabel:'T (°F)'});
+  const pts=data.map(([t,T])=>pl.point('c',6).set(t,T));const sec=pl.lineThrough('secant');
+  const A=pl.point('a',9).set(5,152),B=pl.point('b',9).set(20,108);
+  const gA=makeGuide(pl,5,152,-2,90),gB=makeGuide(pl,20,108,-2,90);
+  const lS=pl.label('ls');let sel=[1,4],picking=false;const rows=$$('tr',tb);
+  function show(i,j,anim){const[a,b]=i<j?[i,j]:[j,i];const[t1,T1]=data[a],[t2,T2]=data[b];
+    rows.forEach((r,k)=>r.className=k===a?'ra':k===b?'rb':'');A.set(t1,T1);B.set(t2,T2);sec.set(t1,T1,t2,T2);
+    const r=(T2-T1)/(t2-t1);lS.set((t1+t2)/2,(T1+T2)/2,`slope ≈ ${fmt(r,2)}`,8,-14,'start');return{t1,T1,t2,T2,r};}
+  tb.addEventListener('click',e=>{if(!picking)return;const tr=e.target.closest('tr');if(!tr)return;const i=+tr.dataset.i;
+    if(sel.length>=2)sel=[];if(sel.includes(i))return;sel.push(i);
+    if(sel.length===1){rows.forEach((r,k)=>r.className=k===i?'ra':'');A.set(...data[i]);op(B,0);op(sec,0);op(lS,0);$('#tablePick').innerHTML='<span class="muted">…and one more row.</span>';return;}
+    const o=show(sel[0],sel[1]);op(B,1);op(sec,1);op(lS,1);
+    $('#tablePick').innerHTML=`${frac(`${o.T2} − ${o.T1}`,`${o.t2} − ${o.t1}`)} = ${frac(fmt(o.T2-o.T1),o.t2-o.t1)} ≈ <b class="cs">${fmt(o.r,2)} °F/min</b>`;});
+  H['s-table']={enter(){},step(n,dir){const d=dir===1?900:0;picking=n>=6;$('#coffeeTable').classList.toggle('pick',picking);
+    if(n<6){sel=[1,4];show(1,4);$('#tablePick').innerHTML='';}
+    rows.forEach((r,k)=>{if(n<6)r.className=(n>=1&&k===1)?'ra':(n>=2&&k===4)?'rb':'';});
+    op(A,n>=1);gA.anim.to(n>=1&&n<6?1:0,d);op(B,n>=2);gB.anim.to(n>=2&&n<6?1:0,d);
+    op(sec,n>=4);op(lS,n>=4);if(n===4&&dir===1)pl.drawIn(sec.el,900);
+    pts.forEach((p,k)=>{p.el.style.transitionDelay=(dir===1&&n===0)?(k*90)+'ms':'0ms';});}};
+})();
+
+/* ============ 9 calc ============ */
+(()=>{const f=x=>x*x;const pl=new Plot($('#plotCalc'),{xmin:1,xmax:5,ymin:0,ymax:20,xstep:1,ystep:5});const c=pl.curve(f);
+  const sec=pl.lineThrough('secant'),tan=pl.lineThrough('tangent');tan.set(3,9,4,15);const A=pl.point('a').set(3,9),Q=pl.point('b');
+  const lA=pl.label('la').set(3,9,'(3, 9)',-12,-10,'end'),lQ=pl.label('lb'),lT=pl.label('lt').set(1.9,2.4,'slope 6',0,-12);
+  const hs=[1,.1,.01,.001];
+  const hA=new Anim(0,L=>{const h=Math.pow(10,L);Q.set(3+h,f(3+h));sec.set(3,9,3+h,f(3+h));lQ.set(3+h,f(3+h),`h = ${fmt(h,3)}`,12,4,'start');});
+  const lines=n=>[{expr:'Y₁=X²',plain:true}].concat(hs.slice(0,Math.min(n,4)).map(h=>({expr:`(Y₁(${fmt(3+h,3)})−Y₁(3))/${fmt(h,3)}`,res:fmt((f(3+h)-9)/h,6)})));
+  H['s-calc']={enter(){pl.drawIn(c.path,1100);},step(n,dir){const d=dir===1?1100:0;
+    lcdRender($('#calcLcd'),lines(n),dir===1&&n>=1&&n<=4);
+    op(Q,n>=1&&n<5);op(lQ,n>=1&&n<5);op(sec,n>=1);if(n>=1)hA.to(Math.log10(hs[Math.min(n,4)-1]),n===1?0:d);if(n===1&&dir===1)pl.drawIn(sec.el,800);
+    op(tan,n>=5);op(lT,n>=5);if(n===5&&dir===1)pl.drawIn(tan.el,900);}};
+})();
+
+/* ============ 10 lab ============ */
+(()=>{const pl=new Plot($('#plotLab'),{});const sel=$('#labFn'),ra=$('#labA'),rh=$('#labH');let pr=PRESETS[0],side=1,hist=[];
+  PRESETS.forEach((p,i)=>sel.add(new Option(p.label,i)));
+  const c=pl.curve(pr.f);const sec=pl.lineThrough('secant'),tan=pl.lineThrough('tangent');const A=pl.point('a drag',9),Q=pl.point('b',8);
+  function setPreset(i){pr=PRESETS[i];const[w0,w1,w2,w3]=pr.win;pl.setWindow(w0,w1,w2,w3);pl.setCurve(c,pr.f,pr.dom);
+    const lo=pr.dom?Math.max(pr.dom[0]+1.1,w0+1):w0+1;ra.min=Math.ceil(lo*10)/10;ra.max=Math.floor((w1-1)*10)/10;ra.value=pr.c;rh.value=0;hist=[];upd(true);pl.drawIn(c.path,900);}
+  function hval(){const e=+rh.value;return Math.abs(e-Math.round(e))<.005?Math.pow(10,Math.round(e)):Math.pow(10,e);}
+  function upd(log){const a=+ra.value,h=hval()*side,fa=pr.f(a),q=a+h,fq=pr.f(q);
+    $('#labAo').textContent=fmt(a,1);$('#labHo').textContent=fmt(h,5);
+    A.set(a,fa);Q.set(q,fq);sec.set(a,fa,q,fq);tan.set(a,fa,a+1,fa+slope(pr.f,a));op(tan,$('#labTan').checked);
+    const r=(fq-fa)/h;
+    $('#labMath').innerHTML=`${frac(`f(${fmt(q,6)}) − f(${fmt(a,2)})`,fmt(h,6))} = ${frac(`${fmt(fq,6)} − ${P(fa,6)}`,fmt(h,6))} ≈ <b class="cs" style="font-size:1.2em">${isFinite(r)?fmt(r,6):'—'}</b>`;
+    if(log){hist.push({expr:`(Y₁(${fmt(q,6)})−Y₁(${fmt(a,2)}))/${fmt(h,6)}`,res:isFinite(r)?fmt(r,6):'undefined'});hist=hist.slice(-3);}
+    lcdRender($('#labLcd'),[{expr:'Y₁='+pr.calc,plain:true}].concat(hist),log);}
+  $('#labDiv').onclick=()=>{rh.value=Math.max(-5,Math.round(+rh.value)-1);upd(true);};
+  $('#labReset').onclick=()=>{rh.value=0;hist=[];upd(true);};
+  $('#labSide').onclick=e=>{side=-side;e.target.textContent=side>0?'Approach from the right →':'← Approach from the left';upd(true);};
+  $('#labTan').onchange=()=>upd(false);rh.oninput=()=>upd(false);rh.onchange=()=>upd(true);ra.oninput=()=>upd(false);ra.onchange=()=>{hist=[];upd(true);};sel.onchange=()=>setPreset(+sel.value);
+  A.el.addEventListener('pointerdown',e=>{e.preventDefault();A.el.setPointerCapture(e.pointerId);
+    const mv=ev=>{let x=Math.round(pl.toData(ev)*10)/10;ra.value=Math.max(+ra.min,Math.min(+ra.max,x));upd(false);};
+    const up=()=>{A.el.removeEventListener('pointermove',mv);A.el.removeEventListener('pointerup',up);hist=[];upd(true);};
+    A.el.addEventListener('pointermove',mv);A.el.addEventListener('pointerup',up);});
+  setPreset(0);H['s-lab']={enter(){pl.drawIn(c.path,900);}};
+})();
+
+/* ============ 12 ball ============ */
+(()=>{const h=t=>100-16*t*t;const sc=$('#ballScene');const Y=ft=>410-ft*3.6;
+  S('rect',{x:0,y:410,width:300,height:30,fill:'var(--panel2)'},sc);
+  S('rect',{x:18,y:Y(100),width:92,height:360,rx:4,fill:'var(--panel2)',stroke:'var(--line)'},sc);
+  for(let r=0;r<9;r++)for(let k=0;k<3;k++)S('rect',{x:30+k*26,y:Y(100)+18+r*38,width:16,height:20,rx:2,fill:'var(--line)'},sc);
+  for(let ft=0;ft<=100;ft+=20){S('line',{x1:240,x2:252,y1:Y(ft),y2:Y(ft),stroke:'var(--muted)'},sc);if(ft%40===0||ft===100){const t=S('text',{x:258,y:Y(ft)+12,fill:'var(--muted)','font-size':36},sc);t.textContent=ft+' ft';}}
+  S('line',{x1:246,x2:246,y1:Y(100),y2:Y(0),stroke:'var(--muted)'},sc);
+  const ghost=S('circle',{cx:150,r:11,fill:'var(--b)',opacity:0},sc),ghostA=S('circle',{cx:150,r:11,fill:'var(--a)',opacity:0},sc);
+  const ball=S('circle',{cx:150,r:11,fill:'var(--curve)'},sc);
+  const hl=S('line',{x1:162,x2:240,stroke:'var(--a)','stroke-dasharray':'4 4',opacity:0},sc);
+  const clock=S('text',{x:190,y:4,'text-anchor':'middle',fill:'var(--ink)','font-size':36,'font-weight':700,'font-family':'JetBrains Mono'},sc);
+  const pl=new Plot($('#plotBall'),{xmin:-.15,xmax:2.7,ymin:-8,ymax:110,xstep:.5,ystep:20,xlabel:'t (s)',ylabel:'h (ft)',W:440,H:420,l:58});
+  const c=pl.curve(h,'curve',[0,2.5]);const sec=pl.lineThrough('secant'),tan=pl.lineThrough('tangent');tan.set(2,36,3,-28);
+  const M=pl.point('c',8),A=pl.point('a',8).set(2,36),Q=pl.point('b',8);const lA=pl.label('la').set(2,36,'(2, 36)',-12,-8,'end');
+  const lT=pl.label('lt').set(1.55,64.8,'slope −64',-10,0,'end');
+  function place(t){const ft=Math.max(0,h(t));ball.setAttribute('cy',Y(ft)-11);clock.textContent='t = '+t.toFixed(2)+' s';M.set(t,ft);}
+  let raf=0;function drop(){cancelAnimationFrame(raf);op(M,1);const t0=performance.now();const tick=now=>{const t=Math.min(2.5,(now-t0)/1000);place(t);if(t<2.5)raf=requestAnimationFrame(tick);};raf=requestAnimationFrame(tick);}
+  const dts=[.5,.1,.01,.001];
+  const dA=new Anim(Math.log10(.5),L=>{const dt=Math.pow(10,L),t=2+dt;Q.set(t,h(t));sec.set(2,36,t,h(t));ghost.setAttribute('cy',Y(h(t))-11);});
+  let cur=0;$('#ballReplay').onclick=()=>{if(cur===0)drop();};
+  H['s-ball']={enter(){pl.drawIn(c.path,1200);clearTimeout(this._t);this._t=setTimeout(()=>{if(cur===0)drop();},500);},leave(){cancelAnimationFrame(raf);},step(n,dir){cur=n;const d=dir===1?1000:0;
+    $('#ballReplay').style.visibility=n===0?'visible':'hidden';
+    if(n===0){op(M,1);place(0);if(dir!==1&&dir!==undefined)drop();}
+    else{cancelAnimationFrame(raf);place(2);op(M,0);}
+    op(A,n>=1);op(lA,n>=1);hl.setAttribute('y1',Y(36)-11);hl.setAttribute('y2',Y(36)-11);hl.setAttribute('opacity',n>=1?1:0);
+    ghostA.setAttribute('cy',Y(36)-11);ghostA.setAttribute('opacity',n>=2?.45:0);
+    ghost.setAttribute('opacity',n>=2&&n<6?.6:0);op(Q,n>=2&&n<6);op(sec,n>=2);
+    if(n>=2)dA.to(Math.log10(dts[Math.min(n,5)-2]),n===2?0:d);if(n===2&&dir===1)pl.drawIn(sec.el,800);
+    op(tan,n>=6);op(lT,n>=6);if(n===6&&dir===1)pl.drawIn(tan.el,900);}};
+})();
+
+/* ============ 13 car ============ */
+(()=>{const d=t=>t*t+10*t;const X=m=>50+m*4;const sc=$('#carScene');
+  S('rect',{x:30,y:110,width:840,height:50,rx:6,fill:'var(--panel2)'},sc);
+  S('line',{x1:30,x2:870,y1:135,y2:135,stroke:'var(--muted)','stroke-dasharray':'18 14',opacity:.5},sc);
+  for(let m=0;m<=200;m+=25){S('line',{x1:X(m),x2:X(m),y1:160,y2:166,stroke:'var(--muted)'},sc);if(m%50===0){const t=S('text',{x:X(m),y:194,'text-anchor':'middle',fill:'var(--muted)','font-size':22},sc);t.textContent=m+' m';}}
+  function cam(color,txt){const g=S('g',{},sc);S('line',{x1:0,x2:0,y1:48,y2:112,stroke:'var(--muted)','stroke-width':3},g);
+    S('rect',{x:-14,y:36,width:28,height:18,rx:4,fill:color},g);S('circle',{cx:0,cy:45,r:5,fill:'var(--panel)'},g);
+    const fl=S('circle',{cx:0,cy:45,r:30,fill:color,opacity:0},g);const t=S('text',{x:0,y:26,'text-anchor':'middle',fill:color,'font-size':22,'font-weight':700},g);t.textContent=txt;return{g,fl,t};}
+  const c1=cam('var(--a)','Cam 1'),c2=cam('var(--b)','Cam 2');c1.g.setAttribute('transform',`translate(${X(75)},0)`);
+  const gap=S('line',{y1:72,y2:72,stroke:'var(--secant)','stroke-width':3},sc);
+  const car=S('g',{},sc);
+  S('path',{d:'M-62 -10 L-50 -24 L-20 -26 L-6 -12 L0 -10 L0 4 L-62 4 Z',fill:'var(--curve)'},car);
+  S('rect',{x:-46,y:-22,width:22,height:10,rx:2,fill:'var(--panel)',opacity:.7},car);
+  S('circle',{cx:-48,cy:5,r:7,fill:'var(--ink)'},car);S('circle',{cx:-13,cy:5,r:7,fill:'var(--ink)'},car);
+  // speedometer
+  const sp=$('#speedo');const cx=110,cy=118,R=90,ang=v=>Math.PI*(1-v/40);
+  S('path',{d:`M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+R} ${cy}`,fill:'none',stroke:'var(--line)','stroke-width':14},sp);
+  const arc=S('path',{fill:'none',stroke:'var(--tangent)','stroke-width':14},sp);
+  for(let v=0;v<=40;v+=10){const a=ang(v);S('line',{x1:cx+Math.cos(a)*(R-22),y1:cy-Math.sin(a)*(R-22),x2:cx+Math.cos(a)*(R-10),y2:cy-Math.sin(a)*(R-10),stroke:'var(--muted)','stroke-width':2},sp);
+    if(v%20===0){const t=S('text',{x:cx+Math.cos(a)*(R-42),y:cy-Math.sin(a)*(R-42)+9,'text-anchor':'middle',fill:'var(--muted)','font-size':26},sp);t.textContent=v;}}
+  const needle=S('line',{x1:cx,y1:cy,stroke:'var(--secant)','stroke-width':4,'stroke-linecap':'round'},sp);S('circle',{cx,cy,r:7,fill:'var(--ink)'},sp);
+  function setSpeed(v){const a=ang(v);needle.setAttribute('x2',cx+Math.cos(a)*(R-14));needle.setAttribute('y2',cy-Math.sin(a)*(R-14));
+    arc.setAttribute('d',`M${cx-R} ${cy} A${R} ${R} 0 0 1 ${cx+Math.cos(a)*R} ${cy-Math.sin(a)*R}`);$('#speedoTxt').textContent=v.toFixed(1)+' m/s';}
+  const rg=$('#carGap');let dt=5;
+  function setGap(L){dt=Math.pow(10,L);rg.value=L;const t2=5+dt,d2=d(t2);c2.g.setAttribute('transform',`translate(${X(d2)},0)`);c2.t.textContent='Cam 2';
+    const close=d2-75<40;c2.t.setAttribute('text-anchor',close?'start':'middle');c2.t.setAttribute('x',close?6:0);c1.t.setAttribute('text-anchor',close?'end':'middle');c1.t.setAttribute('x',close?-6:0);gap.setAttribute('x1',X(75));gap.setAttribute('x2',X(d2));
+    $('#carGapo').textContent=fmt(dt,3)+' s';const r=(d2-75)/dt;
+    $('#carMath').innerHTML=`Average speed = ${frac(`d(${fmt(t2,3)}) − d(5)`,fmt(dt,3))} = ${frac(`${fmt(d2,4)} − 75`,fmt(dt,3))} = <b class="cs">${fmt(r,4)} m/s</b>`;}
+  const gA=new Anim(Math.log10(5),setGap);rg.oninput=()=>{cancelAnimationFrame(gA.raf);gA.v=+rg.value;setGap(+rg.value);};
+  let raf=0,t0=0,prev=0;
+  function loop(now){let ts=((now-t0)/550)%12;if(ts>10)ts=10;const m=d(ts);car.setAttribute('transform',`translate(${X(m)},${140})`);setSpeed(2*ts+10);
+    [[5,c1],[5+dt,c2]].forEach(([tc,cm])=>{if(prev<tc&&ts>=tc){cm.fl.classList.remove('flash');cm.fl.getBoundingClientRect();cm.fl.classList.add('flash');}});prev=ts;raf=requestAnimationFrame(loop);}
+  const gaps=[5,1,.1,.01,.001,.001];
+  H['s-car']={enter(){t0=performance.now();prev=0;cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);},leave(){cancelAnimationFrame(raf);},
+    step(n,dir){gA.to(Math.log10(gaps[n]),dir===1?1100:0);}};
+})();
+
+/* ============ 14 zoom ============ */
+(()=>{const f=x=>Math.pow(2,x);const pl=new Plot($('#plotZoom'),{xmin:-1.5,xmax:3.5,ymin:-1,ymax:5,ticks:false,l:14,b:14});const c=pl.curve(f);
+  const tan=pl.lineThrough('tangent');const P0=pl.point('t',8).set(1,2);const lP=pl.label('lt').set(1,2,'(1, 2)',-12,-12,'end');
+  const tri=makeTri(pl);const pA=pl.point('a',6),pB=pl.point('b',6);let showMeas=false;const W0=2.5,K=1.2;const rz=$('#zoomR');
+  function apply(L){const w=W0/Math.pow(10,L);pl.setWindow(1-w,1+w,2-w*K,2+w*K);rz.value=L;
+    const z=Math.pow(10,L);$('#zoomO').textContent='×'+(z<10?z.toFixed(1):Math.round(z));$('#zoomBadge').textContent='×'+(z<10?z.toFixed(1):Math.round(z));
+    const s=(f(1+w)-f(1-w))/(2*w);$('#zoomSlope').textContent='≈ '+fmt(s,4);
+    tri.dig=Math.max(3,Math.ceil(-Math.log10(w))+3);const u=w*.7;pA.set(1-u,f(1-u));pB.set(1+u,f(1+u));tri.pts(1-u,f(1-u),1+u,f(1+u));
+    tri.set(showMeas?1:0);[pA,pB].forEach(p=>op(p,showMeas));
+}
+  tan.set(1,2,2,2+slope(f,1));
+  const zA=new Anim(0,apply);rz.oninput=()=>{cancelAnimationFrame(zA.raf);zA.v=+rz.value;apply(+rz.value);};
+  const Ls=[0,1,2,3,3,3];
+  H['s-zoom']={enter(){pl.drawIn(c.path,1000);},step(n,dir){showMeas=n>=4;op(tan,n>=5);zA.to(Ls[n],dir===1?1600:0);if(dir!==1||n>=4)apply(zA.v);}};
+})();
+
+/* ============ 15 together ============ */
+(()=>{const f=x=>.12*x**3-.9*x*x+2.2*x+1;const a=1;const pl=new Plot($('#plotTogether'),{yl:2,xmin:-.5,xmax:6,ymin:-.5,ymax:8,xstep:1,ystep:1});const c=pl.curve(f);
+  const sec=pl.lineThrough('secant'),tan=pl.lineThrough('tangent');tan.set(a,f(a),a+1,f(a)+slope(f,a));
+  const tri=makeTri(pl);tri.rt='run = h';tri.st='rise';const A=pl.point('a',8).set(a,f(a)),Q=pl.point('b',8);
+  const lA=pl.label('la').set(a,f(a),'(a, f(a))',-10,-12,'end'),lQ=pl.label('lb');
+  let h=3,raf=0,t0=0,looping=false,stepN=0;
+  function draw(){const q=a+h,fq=f(q);Q.set(q,fq);sec.set(a,f(a),q,fq);tri.pts(a,f(a),q,fq);
+    lQ.set(q,fq,'(a + h, f(a + h))',10,-10,'start');op(lQ,h>.6&&stepN>=1);$('#togetherH').textContent=stepN>=4?`h = ${h.toFixed(3)}  ·  slope = ${((fq-f(a))/h).toFixed(3)}`:'';
+    if(stepN>=4)tan.el.style.opacity=h<.5?1-h/.5*.7:.3;}
+  function loop(now){const ph=(now-t0)/1000*.8;h=.01+3*(.5+.5*Math.cos(ph));draw();raf=requestAnimationFrame(loop);}
+  H['s-together']={enter(){pl.drawIn(c.path,1000);},leave(){cancelAnimationFrame(raf);looping=false;},step(n,dir){stepN=n;
+    op(Q,n>=1);op(sec,n>=3);tri.anim.to(n>=2?1:n>=1?.5:0,dir===1?800:0);
+    if(n>=4&&!looping){looping=true;t0=performance.now();raf=requestAnimationFrame(loop);}
+    if(n<4){looping=false;cancelAnimationFrame(raf);h=3;op(tan,0);}draw();}};
+})();
+
+/* ============ 16 peek ============ */
+(()=>{let iv=0,k=1;H['s-peek']={enter(){clearInterval(iv);k=1;iv=setInterval(()=>{k=k>=6?1:k+1;$('#peekH').textContent='h = '+(1/Math.pow(10,k)).toFixed(k)+(k===6?'  → 0':'');},800);},
+  leave(){clearInterval(iv);},step(n){$('#pk2').className='part'+(n===1?' on-s':'');$('#pk1').className='part'+(n===2?' on-t':'');$('#pk3').className='part'+(n===3?' on-x':'');}};})();
+
+/* ============ deck engine ============ */
+const slides=$$('.slide');let cur=-1,step=0;
+const maxStep=i=>+(slides[i].dataset.steps||0);
+function hook(i,name,...a){const h=H[slides[i].id];if(h&&h[name])h[name](...a);}
+function go(i,s,dir){i=Math.max(0,Math.min(slides.length-1,i));const changed=i!==cur;
+  if(changed){if(cur>=0)hook(cur,'leave');slides.forEach((el,k)=>{el.classList.toggle('active',k===i);el.classList.toggle('past',k<i);});cur=i;}
+  step=s;slides[cur].dataset.cur=s;$$('[data-step]',slides[cur]).forEach(el=>el.classList.toggle('show',+el.dataset.step<=step));
+  if(changed){slides[cur].scrollTop=0;hook(cur,'enter');}
+  hook(cur,'step',step,dir);ui();}
+function next(){if(step<maxStep(cur))go(cur,step+1,1);else if(cur<slides.length-1)go(cur+1,0,1);}
+function prev(){if(step>0)go(cur,step-1,-1);else if(cur>0)go(cur-1,maxStep(cur-1),-1);}
+function ui(){$('#progress').style.width=((cur+(step+1)/(maxStep(cur)+1))/slides.length*100)+'%';
+  $('#count').textContent=`${cur+1} / ${slides.length}`;
+  const m=maxStep(cur),dots=$('#dots');dots.innerHTML='';for(let k=1;k<=m;k++){const i=document.createElement('i');if(k<=step)i.className='on';dots.appendChild(i);}
+  try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  $$('#menuGrid button').forEach((b,k)=>b.classList.toggle('cur',k===cur));}
+slides.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<span>${i+1}</span>${s.dataset.title||''}`;b.onclick=()=>{toggleMenu(false);go(i,0,0);};$('#menuGrid').appendChild(b);});
+function toggleMenu(v){$('#menu').classList.toggle('open',v===undefined?!$('#menu').classList.contains('open'):v);}
+function theme(){const r=document.documentElement;const now=r.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');const t=now==='light'?'dark':'light';r.dataset.theme=t;try{localStorage.setItem('roc-theme',t);}catch(e){}}
+try{const t=localStorage.getItem('roc-theme');if(t)document.documentElement.dataset.theme=t;}catch(e){}
+function full(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}catch(e){}}
+$('#bNext').onclick=e=>{next();e.currentTarget.blur();};$('#bPrev').onclick=e=>{prev();e.currentTarget.blur();};
+$('#bMenu').onclick=e=>{toggleMenu();e.currentTarget.blur();};$('#bTheme').onclick=e=>{theme();e.currentTarget.blur();};$('#bFull').onclick=e=>{full();e.currentTarget.blur();};
+$('#menu').onclick=e=>{if(e.target.id==='menu')toggleMenu(false);};
+addEventListener('keydown',e=>{const tag=e.target.tagName,field=['INPUT','SELECT','TEXTAREA'].includes(tag);
+  if(e.key==='PageDown'){e.preventDefault();next();return;}if(e.key==='PageUp'){e.preventDefault();prev();return;}
+  if(field)return;if(tag==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  if(e.key==='Escape'){toggleMenu(false);return;}
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')go(0,0,0);else if(e.key==='End')go(slides.length-1,0,0);
+  else if(e.key==='o'||e.key==='O')toggleMenu();else if(e.key==='t'||e.key==='T')theme();else if(e.key==='f'||e.key==='F')full();});
+let tx=0,ty=0,tOK=false;
+addEventListener('touchstart',e=>{const t=e.target;tOK=!t.closest('input,select,button,svg.plot,table');tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+addEventListener('touchend',e=>{if(!tOK)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3)dx<0?next():prev();},{passive:true});
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);$('#deck').style.transform=`translate(-50%,-50%) scale(${k})`;
+  const nv=$('#nav');nv.style.transformOrigin='bottom right';nv.style.transform=`scale(${Math.max(.62,Math.min(1,k))})`;}
+addEventListener('resize',fit);fit();
+const start=parseInt(location.hash.slice(1))||1;go(start-1,0,0);
+</script>
+</body>
+</html>

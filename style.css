@@ -1,0 +1,573 @@
+/* =========================================================
+   Mr. Binschus Math & Physics: shared style sheet
+   Every page on the site loads this one file.
+   Change a color or size here and it changes everywhere.
+   Palette: colorhunt.co/palette/2543366b8a7ab7b597dad3be
+   plus a terracotta accent. All text pairings pass WCAG 2.1 AA
+   in both light and dark mode.
+   ========================================================= */
+
+/* ---------- 0. Fonts (stored in the site's fonts folder, so pages
+   work offline and on school networks that block Google) ---------- */
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/atkinson-hyperlegible-latin-400-normal.woff2") format("woff2"); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/atkinson-hyperlegible-latin-400-italic.woff2") format("woff2"); font-weight: 400; font-style: italic; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/atkinson-hyperlegible-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/atkinson-hyperlegible-latin-700-italic.woff2") format("woff2"); font-weight: 700; font-style: italic; font-display: swap; }
+@font-face { font-family: "Montserrat"; src: url("fonts/montserrat-latin-600-normal.woff2") format("woff2"); font-weight: 600; font-style: normal; font-display: swap; }
+@font-face { font-family: "Montserrat"; src: url("fonts/montserrat-latin-700-normal.woff2") format("woff2"); font-weight: 700; font-style: normal; font-display: swap; }
+
+/* ---------- 1. Palette (raw colors) ---------- */
+:root {
+  --forest: #254336;
+  --sage: #6B8A7A;
+  --khaki: #B7B597;
+  --sand: #DAD3BE;
+  --terracotta: #B84A2E;       /* the strong accent (light mode) */
+  --terracotta-light: #F0956A; /* the same accent, brightened for dark mode */
+
+  /* One color per course, each readable with white text */
+  --physics: #2E6B62;
+  --calc: #6A4C7D;
+  --precalc: #8A6416;
+  --algebra: #3E5C8A;
+  --soon: #5E6B60;
+
+  --font-heading: "Montserrat", "Segoe UI", Arial, sans-serif;
+  --font-body: "Atkinson Hyperlegible", "Segoe UI", Arial, sans-serif;
+  --radius: 10px;
+  --header-h: 64px;
+  --speed: 200ms;
+}
+
+/* ---------- 2. Light mode (the default) ---------- */
+:root {
+  color-scheme: light;
+  --bg: #F5F2E9;
+  --surface: #FFFDF8;
+  --highlight: #EDE8D9;
+  --ink: var(--forest);
+  --muted: #4A6557;
+  --border: var(--sand);
+  --border-strong: var(--sage);
+  --accent: var(--terracotta);
+  --accent-hover: #9A3B22;
+  --on-accent: #FFFFFF;
+  --header-bg: var(--forest);
+  --header-text: #F5F2E9;
+  --header-muted: var(--sand);
+  --header-hover: #2F5444;
+  --focus: var(--terracotta);
+  --header-focus: var(--terracotta-light);
+  --shadow: rgba(37, 67, 54, 0.18);
+}
+
+/* ---------- 3. Dark mode ----------
+   Used when the student picks it with the header switch, or when
+   their device is set to dark mode and they haven't picked. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #14261D;
+  --surface: #1C3328;
+  --highlight: var(--forest);
+  --ink: #F0EBDD;
+  --muted: #C9C6AA;
+  --border: #2F5444;
+  --border-strong: var(--sage);
+  --accent: var(--terracotta-light);
+  --accent-hover: #F2A27E;
+  --on-accent: #14261D;
+  --header-bg: #0E1C15;
+  --header-text: #F0EBDD;
+  --header-muted: var(--khaki);
+  --header-hover: #1C3328;
+  --focus: var(--terracotta-light);
+  --header-focus: var(--terracotta-light);
+  --shadow: rgba(0, 0, 0, 0.45);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #14261D;
+    --surface: #1C3328;
+    --highlight: var(--forest);
+    --ink: #F0EBDD;
+    --muted: #C9C6AA;
+    --border: #2F5444;
+    --border-strong: var(--sage);
+    --accent: var(--terracotta-light);
+    --accent-hover: #F2A27E;
+    --on-accent: #14261D;
+    --header-bg: #0E1C15;
+    --header-text: #F0EBDD;
+    --header-muted: var(--khaki);
+    --header-hover: #1C3328;
+    --focus: var(--terracotta-light);
+    --header-focus: var(--terracotta-light);
+    --shadow: rgba(0, 0, 0, 0.45);
+  }
+}
+
+/* ---------- 4. Base text ---------- */
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;      /* 18px: easy to read on a Chromebook */
+  line-height: 1.6;
+  transition: background-color var(--speed) ease, color var(--speed) ease;
+}
+
+h1, h2, h3, h4 { font-family: var(--font-heading); line-height: 1.2; color: var(--ink); margin: 0 0 0.5em; }
+h1 { font-size: 2.5rem; font-weight: 700; }
+h2 { font-size: 1.75rem; font-weight: 700; }
+h3 { font-size: 1.25rem; font-weight: 600; }
+
+/* Small all-caps label. Short labels only: long all-caps text is hard to read. */
+.eyebrow {
+  font-family: var(--font-heading); font-size: 0.875rem; font-weight: 600;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted);
+}
+
+p { margin: 0 0 1em; max-width: 70ch; }
+.muted { color: var(--muted); }
+a { color: var(--accent); text-underline-offset: 0.2em; }
+a:hover { color: var(--accent-hover); }
+
+/* Keyboard focus: a clear ring on anything reached with the Tab key */
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.skip-link {
+  position: absolute; left: 1rem; top: -100px; z-index: 100;
+  background: var(--surface); color: var(--ink);
+  padding: 0.6rem 1rem; border-radius: var(--radius); font-weight: 700;
+}
+.skip-link:focus { top: 0.75rem; }
+
+.container { max-width: 1100px; margin: 0 auto; padding: 0 1.25rem; }
+
+/* ---------- 5. Buttons ---------- */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.5em;
+  min-height: 44px; padding: 0.6rem 1.4rem;
+  border: 2px solid transparent; border-radius: var(--radius);
+  font-family: var(--font-heading); font-size: 0.95rem; font-weight: 600; letter-spacing: 0.04em;
+  text-decoration: none; cursor: pointer;
+  position: relative; overflow: hidden; isolation: isolate;
+  transition: transform var(--speed) ease, box-shadow var(--speed) ease,
+              background-color var(--speed) ease, color var(--speed) ease, border-color var(--speed) ease;
+}
+
+/* Main button: terracotta, lifts on hover */
+.btn-primary { background: var(--accent); color: var(--on-accent); }
+.btn-primary:hover, .btn-primary:focus-visible {
+  background: var(--accent-hover); color: var(--on-accent);
+  transform: translateY(-2px); box-shadow: 0 6px 14px var(--shadow);
+}
+
+/* Outline button: a fill sweeps in from the left on hover */
+.btn-outline { background: transparent; color: var(--ink); border-color: var(--ink); }
+.btn-outline::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--ink); transform: scaleX(0); transform-origin: left;
+  transition: transform var(--speed) ease;
+}
+.btn-outline:hover, .btn-outline:focus-visible { color: var(--bg); }
+.btn-outline:hover::before, .btn-outline:focus-visible::before { transform: scaleX(1); }
+
+/* Round icon button (slide arrows). Always has a hidden text label. */
+.btn-icon {
+  width: 48px; height: 48px; padding: 0; border-radius: 50%;
+  background: var(--surface); color: var(--ink); border-color: var(--border-strong);
+  font-size: 1.3rem;
+}
+.btn-icon:hover, .btn-icon:focus-visible {
+  background: var(--ink); color: var(--bg); border-color: var(--ink); transform: scale(1.08);
+}
+.btn-icon:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+.btn .arrow { transition: transform var(--speed) ease; }
+.btn:hover .arrow, .btn:focus-visible .arrow { transform: translateX(4px); }
+
+/* ---------- 6. Header (on every page) ---------- */
+.site-header {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--header-bg); color: var(--header-text);
+  --focus: var(--header-focus);
+}
+.site-header .container {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 1rem; min-height: var(--header-h);
+}
+.brand { display: flex; flex-direction: column; line-height: 1.1; color: var(--header-text); text-decoration: none; font-family: var(--font-heading); }
+.brand strong { white-space: nowrap; font-size: 1.15rem; font-weight: 700; letter-spacing: 0.02em; }
+.brand span { font-size: 0.8125rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--header-muted); }
+.brand:hover { color: var(--header-text); }
+
+.site-nav { display: flex; gap: 0.35rem; align-items: center; }
+
+/* Dropdown menus (Courses, Notes), built on <details> so they work
+   with a keyboard and screen readers. site.js closes them on outside click. */
+.menu { position: relative; }
+.menu > summary, .theme-toggle {
+  list-style: none; cursor: pointer;
+  display: flex; align-items: center; gap: 0.4em;
+  min-height: 44px; padding: 0.4rem 0.9rem;
+  border-radius: var(--radius); border: 0; background: transparent;
+  font-family: var(--font-heading); font-weight: 600; font-size: 0.95rem;
+  color: var(--header-text);
+  transition: background-color var(--speed) ease;
+}
+.menu > summary::-webkit-details-marker { display: none; }
+.menu > summary::after { content: "▾"; font-size: 0.85em; transition: transform var(--speed) ease; }
+.menu[open] > summary::after { transform: rotate(180deg); }
+.menu > summary:hover, .menu[open] > summary, .theme-toggle:hover { background: var(--header-hover); }
+
+/* Light/dark switch: a sun in dark mode, a moon in light mode */
+.theme-toggle { width: 44px; padding: 0; justify-content: center; font-size: 1.2rem; }
+.theme-toggle svg { width: 22px; height: 22px; transition: transform 400ms ease; }
+.theme-toggle:hover svg { transform: rotate(40deg); }
+.theme-toggle .icon-sun { display: none; }
+:root[data-theme="dark"] .theme-toggle .icon-sun { display: block; }
+:root[data-theme="dark"] .theme-toggle .icon-moon { display: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme-toggle .icon-sun { display: block; }
+  :root:not([data-theme="light"]) .theme-toggle .icon-moon { display: none; }
+}
+
+.menu-panel {
+  position: absolute; right: 0; top: calc(100% + 6px);
+  min-width: 290px; padding: 0.4rem;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 12px 28px var(--shadow);
+  --focus: var(--accent);
+}
+.menu-panel a {
+  display: flex; align-items: center; gap: 0.6rem;
+  padding: 0.6rem 0.75rem; border-radius: 6px; white-space: nowrap;
+  color: var(--ink); text-decoration: none;
+  transition: background-color var(--speed) ease, padding-left var(--speed) ease;
+}
+.menu-panel a:hover, .menu-panel a:focus-visible { background: var(--highlight); padding-left: 1rem; }
+.menu-panel a[aria-current="page"] { font-weight: 700; }
+.menu-panel .soon { margin-left: auto; padding-left: 1rem; font-size: 0.875rem; color: var(--muted); }
+
+.dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--c, var(--accent)); }
+
+/* While slides are open, the header slims down to leave room */
+.site-header.slim { --header-h: 48px; }
+.site-header.slim .brand span { display: none; }
+
+/* ---------- 7. Hexagon course tiles (home page) ----------
+   Same recipe as the AstroClass dashboard hexes: a colored ring that
+   slowly rotates around the edge (faster on hover), a glass shine that
+   sweeps across on hover, and a slight grow with a soft glow. */
+@property --angle { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes ring-spin { to { --angle: 360deg; } }
+@keyframes shine-sweep {
+  0%   { transform: translateX(-160%) rotate(8deg); opacity: 0; }
+  15%  { opacity: 0.9; }
+  100% { transform: translateX(260%) rotate(8deg); opacity: 0; }
+}
+
+.hex-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 1rem 1.25rem; padding: 1rem 0; }
+
+/* The link itself: carries the glow (drop-shadow follows the hexagon outline) */
+.hex {
+  --size: 220px;
+  display: block; position: relative;
+  width: var(--size); height: calc(var(--size) * 1.1547);
+  text-decoration: none; color: #fff;
+  transition: transform var(--speed) ease, filter var(--speed) ease;
+}
+.hex:hover { color: #fff; }
+.hex:focus-visible { outline: none; }
+
+/* The rotating ring: an outer hexagon whose colors spin, peeking out as a frame */
+.hex-ring {
+  width: 100%; height: 100%; padding: 5px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: conic-gradient(from var(--angle),
+    var(--terracotta-light), var(--sand) 30%, var(--c, var(--sage)) 55%, var(--khaki) 78%, var(--terracotta-light));
+  transition: padding var(--speed) ease;
+}
+/* The inner hexagon holding the course color and label */
+.hex-shape {
+  position: relative; overflow: hidden;
+  width: 100%; height: 100%;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  background: var(--c, var(--forest));
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 0.6rem; padding: 1.5rem; text-align: center;
+}
+.hex-shape h3 { color: #fff; margin: 0; font-size: 1.15rem; }
+.hex-shape .tag {
+  font-family: var(--font-heading); font-size: 0.875rem; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase;
+  border: 2px solid #fff; border-radius: 6px; padding: 0.25rem 0.6rem;
+  transition: background-color var(--speed) ease, color var(--speed) ease;
+}
+/* The glass shine: a soft diagonal band of light */
+.hex-shape::after {
+  content: ""; position: absolute; top: -60%; left: -30%;
+  width: 40%; height: 220%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-160%) rotate(8deg); opacity: 0; pointer-events: none;
+}
+
+.hex:hover, .hex:focus-visible {
+  transform: scale(1.05);
+  filter: saturate(1.2) brightness(1.08)
+    drop-shadow(0 0 10px rgba(240, 149, 106, 0.55))
+    drop-shadow(0 0 20px rgba(184, 74, 46, 0.35));
+}
+.hex:hover .tag, .hex:focus-visible .tag { background: #fff; color: var(--c, var(--forest)); }
+
+/* Keyboard focus: the ring turns solid and thickens (same as AstroClass) */
+.hex:focus-visible .hex-ring { background: var(--focus); padding: 8px; }
+
+/* "Coming soon" tiles: gray, and the ring stops and fades */
+.hex.is-soon { --c: var(--soon); }
+.hex.is-soon .hex-ring { filter: saturate(0.3) brightness(0.85); }
+.hex.is-soon:hover, .hex.is-soon:focus-visible { filter: none; transform: scale(1.02); }
+
+/* Movement only plays if the device hasn't asked to reduce motion */
+@media (prefers-reduced-motion: no-preference) {
+  .hex-ring { animation: ring-spin 7s linear infinite; }
+  .hex:hover .hex-ring { animation-duration: 2.2s; }
+  .hex.is-soon .hex-ring { animation-play-state: paused; }
+  .hex:hover .hex-shape::after, .hex:focus-visible .hex-shape::after { animation: shine-sweep 0.9s ease forwards; }
+  .hex.is-soon:hover .hex-shape::after { animation: none; }
+}
+
+/* ---------- 8. Unit timeline (course page) ---------- */
+.timeline { list-style: none; margin: 0; padding: 0; position: relative; }
+.timeline::before {
+  content: ""; position: absolute; left: 23px; top: 8px; bottom: 8px;
+  width: 2px; background: var(--border-strong);
+}
+.unit { position: relative; padding: 0 0 2rem 72px; }
+.unit-node {
+  position: absolute; left: 0; top: 0;
+  width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface); border: 3px solid var(--c, var(--forest));
+  color: var(--ink);
+  font-family: var(--font-heading); font-weight: 700;
+}
+.unit.has-lessons .unit-node { background: var(--c, var(--forest)); color: #fff; }
+.unit h3 { margin: 0.6rem 0 0.4rem; }
+.unit .empty { color: var(--muted); font-style: italic; margin: 0; }
+/* block-pacing groups on the course page (lessons taught the same day) */
+.unit-pacing { color: var(--muted); font-size: 0.95rem; margin: 0 0 0.25rem; }
+.day { margin-top: 0.85rem; padding-left: 0.85rem; border-left: 3px solid var(--border); }
+.day-tag { margin: 0 0 0.35rem; font-family: var(--font-heading); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); }
+.day-tag .day-note { margin-left: 0.6em; font-family: var(--font-body, inherit); font-weight: 400; letter-spacing: 0; text-transform: none; font-size: 0.9rem; }
+.day-tag .day-note::before { content: "· "; }
+/* collapsible units on the course page */
+.unit-fold > summary { list-style: none; display: flex; align-items: center; gap: 0.75rem; cursor: pointer; border-radius: 8px; padding: 0.15rem 0.25rem; margin-left: -0.25rem; }
+.unit-fold > summary::-webkit-details-marker { display: none; }
+.unit-fold > summary .unit-title { margin: 0.6rem 0 0.4rem; }
+.unit-fold > summary:hover .unit-title { color: var(--accent); }
+.unit-fold > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.unit-count { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+.fold-icon { margin-left: auto; width: 0.7rem; height: 0.7rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform var(--speed) ease; flex: none; margin-right: 0.5rem; }
+.unit-fold[open] > summary .fold-icon { transform: rotate(225deg); }
+@media (prefers-reduced-motion: reduce) { .fold-icon { transition: none; } }
+
+.lesson-list { list-style: none; margin: 0.5rem 0 0; padding: 0; display: grid; gap: 0.5rem; }
+.lesson-link {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 0.8rem 1rem;
+  background: var(--surface); border: 1px solid var(--border);
+  border-left: 6px solid var(--c, var(--accent));
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--ink); text-decoration: none;
+  transition: transform var(--speed) ease, box-shadow var(--speed) ease;
+}
+.lesson-link .num { font-family: var(--font-heading); font-weight: 700; min-width: 2.5em; }
+.lesson-link .go { margin-left: auto; color: var(--muted); transition: transform var(--speed) ease, color var(--speed) ease; }
+.lesson-link:hover, .lesson-link:focus-visible { transform: translateX(6px); box-shadow: 0 6px 16px var(--shadow); color: var(--ink); }
+.lesson-link:hover .go, .lesson-link:focus-visible .go { transform: translateX(4px); color: var(--accent); }
+
+/* ---------- 9. Slides (lesson page) ---------- */
+.slide-stage { padding: 1.5rem 0 2rem; }
+.slide {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  aspect-ratio: 16 / 9; padding: clamp(1.25rem, 4vw, 3rem);
+  box-shadow: 0 4px 18px var(--shadow);
+  display: flex; flex-direction: column; overflow: auto;
+}
+.slide-num {                     /* matches the box number in the printed packet */
+  align-self: flex-start;
+  font-family: var(--font-heading); font-weight: 700; font-size: 0.875rem;
+  letter-spacing: 0.1em; text-transform: uppercase;
+  color: #fff; background: var(--c, var(--forest));
+  padding: 0.2rem 0.6rem; border-radius: 6px; margin-bottom: 1rem;
+}
+.copy-box {                       /* "Copy this into your packet" callout */
+  border: 2px dashed var(--accent); background: var(--highlight);
+  border-radius: var(--radius); padding: 1rem 1.25rem; margin: 1rem 0;
+}
+.copy-box .eyebrow { color: var(--ink); display: block; margin-bottom: 0.3rem; }
+
+.slide-controls { display: flex; align-items: center; justify-content: center; gap: 1rem; margin-top: 1rem; }
+.slide-count { font-family: var(--font-heading); font-weight: 600; color: var(--muted); min-width: 7em; text-align: center; }
+.progress { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; margin-top: 1rem; }
+.progress > span { display: block; height: 100%; background: var(--accent); transition: width var(--speed) ease; }
+
+/* ---------- 10. Reduce motion ----------
+   If a student's device is set to "reduce motion", movement turns off.
+   Color changes and the glow still show, so hover feedback remains. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .btn:hover, .btn:focus-visible, .hex:hover, .hex:focus-visible,
+  .lesson-link:hover, .lesson-link:focus-visible, .theme-toggle:hover svg { transform: none; }
+  .btn-outline::before { transform: scaleX(1); opacity: 0; }
+  .btn-outline:hover::before, .btn-outline:focus-visible::before { opacity: 1; }
+}
+
+/* ---------- 11. Phones ---------- */
+@media (max-width: 640px) {
+  h1 { font-size: 2rem; }
+  .hex { --size: 160px; }
+  .hex-shape { padding: 1rem 0.6rem; gap: 0.4rem; }
+  .hex-shape h3 { font-size: 0.95rem; }
+  .hex-shape .tag { font-size: 0.8125rem; letter-spacing: 0.02em; white-space: nowrap; padding: 0.2rem 0.4rem; }
+  .menu > summary { padding: 0.4rem 0.6rem; }
+  .brand span { display: none; }
+  .brand strong { font-size: 1rem; }
+  .site-nav { gap: 0; }
+  .site-header .container { gap: 0.5rem; }
+  .slide { aspect-ratio: auto; min-height: 60vh; }
+}
+
+/* Very narrow phones: tighten the header so nothing scrolls sideways */
+@media (max-width: 380px) {
+  .menu > summary { padding: 0.4rem 0.45rem; font-size: 0.9rem; }
+  .brand strong { font-size: 0.95rem; }
+  .site-header .container { padding-left: 0.75rem; padding-right: 0.5rem; gap: 0.25rem; }
+  .menu > summary::after { margin-left: -0.15em; }
+  .theme-toggle { width: 40px; }
+}
+
+/* Phone tip on lesson pages (added by site.js); only on small screens */
+.phone-tip { display: none; }
+@media (max-width: 700px), (max-height: 500px) {
+  .phone-tip { display: block; margin: 0 0 0.75rem; padding: 0.6rem 0.9rem; border-radius: var(--radius); background: var(--surface-2, rgba(107,138,122,0.15)); font-weight: 600; }
+}
+
+/* ---------- 12. Printing (always light, no header) ---------- */
+@media print {
+  .site-header, .slide-controls, .progress, .skip-link { display: none; }
+  body { background: #fff; color: #000; }
+}
+
+/* ---------- 13. Page templates ---------- */
+
+/* Holds the header's place while site.js builds it, so the page doesn't jump */
+#site-header { display: block; min-height: 64px; background: var(--header-bg); }
+
+/* Extra pieces inside the header menus */
+.menu-heading {
+  margin: 0.4rem 0.75rem 0.2rem; font-family: var(--font-heading); font-size: 0.8125rem;
+  font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+}
+.menu-num { font-family: var(--font-heading); font-weight: 700; min-width: 2.2em; }
+.menu-empty { margin: 0.5rem 0.75rem; color: var(--muted); font-size: 0.95rem; white-space: normal; max-width: 260px; }
+
+main { padding-bottom: 4rem; }
+
+/* Top of the home and course pages */
+.page-hero { padding: 3rem 0 1.5rem; }
+.page-hero h1 { margin-bottom: 0.3em; }
+.page-hero .lede { font-size: 1.2rem; color: var(--muted); }
+.course-bar { width: 64px; height: 6px; border-radius: 3px; background: var(--c, var(--accent)); margin-bottom: 1rem; }
+
+/* Unit titles on course pages are real h2 headings, sized like h3 */
+.unit-title { font-size: 1.25rem; font-weight: 600; margin: 0.6rem 0 0.4rem; }
+
+/* Message on a course with no notes yet */
+.soon-panel {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  padding: 1.5rem; max-width: 640px;
+}
+
+/* Lesson page heading row */
+.lesson-head {
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+  gap: 1rem; padding: 1.5rem 0 0.5rem;
+}
+.lesson-head h1 { font-size: 2rem; margin: 0.2rem 0 0; }
+.breadcrumb { font-size: 0.95rem; color: var(--muted); margin: 0; }
+.breadcrumb a { color: var(--muted); }
+.breadcrumb a:hover { color: var(--accent); }
+.draft-flag {
+  display: inline-block; margin-left: 0.5rem; padding: 0.1rem 0.5rem; border-radius: 6px;
+  font-size: 0.875rem; font-family: var(--font-heading); font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; background: var(--highlight); color: var(--ink); vertical-align: middle;
+}
+
+/* Printable downloads on a lesson page */
+.downloads { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.btn-sm { padding: 0.45rem 0.9rem; font-size: 0.85rem; }
+.btn .file { font-size: 0.8125rem; letter-spacing: 0.08em; opacity: 0.75; }
+
+/* Slides: only the current one shows (slides.js handles this) */
+.slides .slide[hidden] { display: none; }
+.slides .slide { min-height: min(56vw, calc(100vh - 260px)); aspect-ratio: auto; }
+.slides .slide:focus { outline: none; }
+.slides .slide:focus-visible { outline: 3px solid var(--focus); }
+.slide h2 { font-size: clamp(1.5rem, 3vw, 2.1rem); }
+.slide p, .slide li { font-size: clamp(1.05rem, 1.8vw, 1.3rem); }
+.formula { font-family: "Cambria Math", "Times New Roman", serif; font-size: 1.8rem; font-style: italic; margin: 0; }
+
+/* Interactive explorer area inside a slide */
+.explorer {
+  margin-top: 0.5rem; padding: 1rem 1.25rem;
+  background: var(--highlight); border-radius: var(--radius);
+  display: grid; gap: 0.75rem;
+}
+.explorer label { display: grid; grid-template-columns: 8.5em 1fr 5.5em; align-items: center; gap: 0.75rem; font-weight: 700; }
+.explorer output { font-family: var(--font-heading); font-weight: 700; text-align: right; }
+.explorer input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 44px; }
+.explorer svg { width: 100%; height: auto; max-height: 160px; }
+.explorer .readout { font-size: 1.3rem; margin: 0; }
+
+@media (max-width: 640px) {
+  .explorer label { grid-template-columns: 1fr 4.5em; }
+  .explorer label input { grid-column: 1 / -1; grid-row: 2; }
+  .slides .slide { min-height: 60vh; }
+}
+
+/* ---------- 14. Slideshow on a lesson page ----------
+   Each lesson's slideshow is its own file (slideshow.html), built to the
+   AP Physics 1 Style Guide: 1920 x 1080, light background, click-to-reveal.
+   The lesson page shows it in a 16:9 frame under the header. It stays
+   light in dark mode, as the style guide asks. */
+.show-frame {
+  width: min(100%, calc((100vh - 190px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  margin: 0 auto;
+  border-radius: var(--radius);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  box-shadow: 0 6px 22px var(--shadow);
+  background: #FAFAF7;
+}
+.show-frame iframe { width: 100%; height: 100%; border: 0; display: block; }
+.frame-tip { text-align: center; font-size: 0.95rem; margin: 0.75rem auto 0; max-width: none; }
+
+/* Copyright footer (every page) */
+.site-footer { border-top: 1px solid var(--border); padding: 1.25rem 0 1.5rem; font-size: 0.85rem; color: var(--muted); }
+@media print { .site-footer { display: none; } }

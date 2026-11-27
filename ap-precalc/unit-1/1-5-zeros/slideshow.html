@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 1.5 – Using Zeros to Write Polynomial Functions</title>
+<style>
+  /* Resized for accessibility: 1920 x 1080 canvas, matching the AP Physics style guide
+     (titles 80px, body 44-56px, nothing smaller than 40px). Orange text darkened to pass contrast. */
+  @font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400;font-style:normal}
+  @font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700;font-style:normal}
+  @font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic}
+  :root{
+    --cream:#FBF5E9; --paper:#FFFDF8; --brown:#5B3A1E; --brown2:#7A4E24;
+    --orange:#D9661F; --orangeText:#A84B12; --cran:#9E2A2B; --gold:#E0A526; --green:#5E7D2E; --greenText:#4F6A25; --plum:#7A3E6B;
+    --tan:#E9D9BC;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;background:#2b1a0e;overflow:hidden;
+    font-family:"Atkinson Hyperlegible","Trebuchet MS",Arial,sans-serif;color:var(--brown)}
+  #stage{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center center;}
+  .slide{position:absolute;inset:0;background:var(--cream);display:none;overflow:hidden;
+    border-radius:8px;padding:66px 90px 100px;font-size:48px;line-height:1.3}
+  .slide.active{display:block;animation:fadeIn .5s ease}
+  @media (prefers-reduced-motion: reduce){.slide.active{animation:none}}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .slide::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;
+    background:repeating-linear-gradient(90deg,var(--orange) 0 60px,var(--gold) 60px 120px,var(--cran) 120px 180px,var(--green) 180px 240px)}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;margin:0}
+  h1{font-size:96px;line-height:1.05}
+  h2{font-size:80px;margin-bottom:10px;line-height:1.05}
+  .kicker{font-size:40px;color:var(--orangeText);font-weight:bold}
+  .center{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%}
+  .m{font-family:"Cambria Math",Cambria,Georgia,serif;font-style:normal}
+  .m i{font-style:italic}
+  .frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.85em;line-height:1.05;margin:0 3px}
+  .frac>span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+  .step{opacity:0;transform:translateX(-20px);transition:all .45s ease}
+  .step.shown{opacity:1;transform:none}
+  .footer{position:absolute;left:90px;right:230px;bottom:24px;display:flex;justify-content:flex-start;gap:30px;
+    font-size:40px;color:var(--brown2);align-items:center}
+  /* example layout */
+  .ex-wrap{display:flex;gap:44px;height:100%}
+  .ex-left{flex:0 0 880px;display:flex;flex-direction:column}
+  .given{background:var(--paper);border:3px solid var(--tan);border-radius:18px;padding:12px 26px;font-size:52px;margin:10px 0 18px}
+  .given b{color:var(--cran)}
+  .steps{display:flex;flex-direction:column;gap:14px;font-size:42px;line-height:1.25}
+  .steps .step{background:#fff8ec;border-left:8px solid var(--gold);padding:10px 20px;border-radius:8px}
+  .steps .step.note{border-left-color:var(--green);font-size:40px;background:#f3f6ea}
+  .answer{margin-top:auto;background:var(--brown);color:#fff;border-radius:18px;padding:16px 26px;font-size:52px;
+    box-shadow:0 8px 0 var(--orange)}
+  .answer .lbl{font-size:40px;color:var(--gold);display:block;margin-bottom:0}
+  .ex-right{flex:1;display:flex;flex-direction:column;background:var(--paper);border:3px solid var(--tan);
+    border-radius:20px;padding:16px 22px}
+  canvas.graph{width:100%;height:520px;display:block}
+  .key{display:flex;gap:34px;font-size:40px;margin-top:4px;color:var(--brown)}
+  .key span::before{content:"";display:inline-block;width:26px;height:26px;border-radius:50%;margin-right:10px;vertical-align:-2px;background:var(--c)}
+  .controls{display:flex;align-items:center;gap:20px;font-size:40px;margin-top:10px;flex-wrap:wrap}
+  .controls input[type=range]{flex:1;min-width:200px;accent-color:var(--orange);height:44px}
+  .controls .aval{font-family:Georgia,serif;font-size:44px;min-width:170px;color:var(--cran);font-weight:bold}
+  button{font:inherit;font-size:40px;border:3px solid var(--brown2);background:#fff;color:var(--brown);
+    border-radius:999px;padding:4px 26px;cursor:pointer}
+  button:hover{background:var(--tan)}
+  button:focus-visible,input:focus-visible{outline:5px solid #0072B2;outline-offset:3px}
+  .zmsg{font-size:40px;color:var(--greenText);font-weight:bold;min-height:52px;margin-top:8px;line-height:1.2}
+  /* nav */
+  #nav{position:fixed;right:18px;bottom:14px;display:flex;gap:8px;z-index:10}
+  #nav button{background:rgba(255,253,248,.92);font-size:22px;padding:6px 18px;min-height:44px;min-width:44px}
+  #prog{position:fixed;left:0;bottom:0;height:6px;background:var(--orange);z-index:10;transition:width .3s}
+  #leaves{position:absolute;inset:0;pointer-events:none;z-index:5}
+  /* turkey bits */
+  .strut{animation:strut 7s linear infinite}
+  @keyframes strut{0%{transform:translateX(-330px)}50%{transform:translateX(330px)}50.01%{transform:translateX(330px) scaleX(-1)}100%{transform:translateX(-330px) scaleX(-1)}}
+  .bob{animation:bob .5s ease-in-out infinite alternate;transform-origin:50% 90%}
+  @keyframes bob{to{transform:translateY(-8px) rotate(-3deg)}}
+  .fan{animation:fan 1.6s ease-in-out infinite alternate;transform-origin:110px 120px}
+  @keyframes fan{to{transform:scale(1.06) rotate(2deg)}}
+  .mini-turkey{width:70px;height:70px;vertical-align:middle;transition:transform .3s}
+  .mini-turkey.gobble{animation:gobble .18s ease-in-out 6 alternate}
+  @keyframes gobble{to{transform:translateY(-10px) rotate(-8deg)}}
+  .bubble{display:inline-block;background:#fff;border:3px solid var(--brown2);border-radius:18px;padding:2px 16px;font-size:40px;
+    margin-left:10px;opacity:0;transition:opacity .3s}
+  .bubble.on{opacity:1}
+  /* pie */
+  .slice{animation:slice 3s ease-in-out infinite;transform-origin:150px 150px}
+  @keyframes slice{0%,20%{transform:translate(0,0)}50%,80%{transform:translate(26px,-18px)}100%{transform:translate(0,0)}}
+  .steam{animation:steam 2.4s ease-in-out infinite;opacity:0}
+  .steam:nth-child(2){animation-delay:.8s}.steam:nth-child(3){animation-delay:1.6s}
+  @keyframes steam{0%{opacity:0;transform:translateY(0)}40%{opacity:.7}100%{opacity:0;transform:translateY(-40px)}}
+  /* shakers */
+  .shakeL{animation:shakeL 2.2s ease-in-out infinite;transform-origin:center bottom;transform-box:fill-box}
+  .shakeR{animation:shakeR 2.2s ease-in-out infinite;transform-origin:center bottom;transform-box:fill-box}
+  @keyframes shakeL{0%,100%{transform:rotate(0)}25%{transform:rotate(-10deg)}50%{transform:rotate(6deg)}}
+  @keyframes shakeR{0%,100%{transform:rotate(0)}25%{transform:rotate(10deg)}50%{transform:rotate(-6deg)}}
+  /* plates */
+  .plate{animation:plate 3s ease-in-out infinite}
+  .plate2{animation-delay:.5s}.plate3{animation-delay:1s}
+  @keyframes plate{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+  @media (prefers-reduced-motion: reduce){.strut,.bob,.fan,.slice,.steam,.shakeL,.shakeR,.plate,.mini-turkey.gobble{animation:none}.steam{opacity:.5}}
+  .card{background:var(--paper);border:3px solid var(--tan);border-radius:22px;padding:24px 32px}
+  table.sum{border-collapse:collapse;width:100%;font-size:40px;margin-top:10px}
+  table.sum td,table.sum th{padding:6px 18px;border-bottom:3px solid var(--tan);text-align:left;line-height:1.2}
+  table.sum th{font-size:40px;color:var(--orangeText)}
+  .pill{display:inline-block;border-radius:999px;padding:4px 22px;color:#fff;font-size:40px;font-weight:bold}
+  .hint{font-size:40px;color:var(--brown2)}
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="leaves"></canvas>
+</div>
+<div id="nav"><button id="prevBtn" title="Back (←)">◀</button><button id="nextBtn" title="Next (→ or Space)">▶</button></div>
+<div id="prog"></div>
+
+<script>
+/* ---------------- Thanksgiving art (original simple SVGs) ---------------- */
+function turkeySVG(w, cls){
+  const feathers=['#9E2A2B','#D9661F','#E0A526','#5E7D2E','#D9661F','#9E2A2B','#E0A526'];
+  let f='';
+  feathers.forEach((c,i)=>{const ang=-75+i*25;
+    f+=`<ellipse cx="110" cy="62" rx="20" ry="58" fill="${c}" transform="rotate(${ang} 110 120)"/>`;});
+  return `<svg viewBox="-30 -10 280 230" width="${w}" class="${cls||''}">
+    <g class="fan">${f}</g>
+    <ellipse cx="110" cy="135" rx="52" ry="50" fill="#7A4A22"/>
+    <ellipse cx="110" cy="148" rx="30" ry="30" fill="#9A6532"/>
+    <circle cx="110" cy="82" r="24" fill="#8A5A2B"/>
+    <circle cx="102" cy="76" r="5" fill="#fff"/><circle cx="118" cy="76" r="5" fill="#fff"/>
+    <circle cx="103" cy="77" r="2.6" fill="#222"/><circle cx="117" cy="77" r="2.6" fill="#222"/>
+    <polygon points="104,86 116,86 110,97" fill="#E0A526"/>
+    <path d="M114 92 q8 6 2 18 q-6 -4 -4 -14z" fill="#C62828"/>
+    <line x1="96" y1="182" x2="90" y2="206" stroke="#E0A526" stroke-width="6" stroke-linecap="round"/>
+    <line x1="124" y1="182" x2="130" y2="206" stroke="#E0A526" stroke-width="6" stroke-linecap="round"/>
+  </svg>`;
+}
+function pieSVG(){
+  return `<svg viewBox="0 0 300 300" width="380">
+    <g><path class="steam" d="M120 70 q-10 -15 0 -30 q10 -15 0 -30" stroke="#c9b79a" stroke-width="5" fill="none"/>
+       <path class="steam" d="M150 70 q-10 -15 0 -30 q10 -15 0 -30" stroke="#c9b79a" stroke-width="5" fill="none"/>
+       <path class="steam" d="M180 70 q-10 -15 0 -30 q10 -15 0 -30" stroke="#c9b79a" stroke-width="5" fill="none"/></g>
+    <ellipse cx="150" cy="190" rx="130" ry="28" fill="#e7dcc8"/>
+    <path d="M150 150 L270 150 A120 120 0 1 1 210 46 Z" fill="#C9822F"/>
+    <path d="M150 150 L258 150 A108 108 0 1 1 204 56 Z" fill="#D9661F"/>
+    <g class="slice"><path d="M150 150 L210 46 A120 120 0 0 1 270 150 Z" fill="#C9822F"/>
+      <path d="M150 150 L204 56 A108 108 0 0 1 258 150 Z" fill="#D9661F"/>
+      <ellipse cx="222" cy="108" rx="16" ry="10" fill="#fff"/></g>
+  </svg>`;
+}
+function shakersSVG(){
+  const shaker=(x,body,cls,label)=>`<g class="${cls}">
+     <rect x="${x}" y="80" width="80" height="140" rx="22" fill="${body}" stroke="#5B3A1E" stroke-width="4"/>
+     <rect x="${x+12}" y="56" width="56" height="34" rx="10" fill="#bfbfbf" stroke="#5B3A1E" stroke-width="4"/>
+     <circle cx="${x+28}" cy="68" r="3" fill="#5B3A1E"/><circle cx="${x+40}" cy="66" r="3" fill="#5B3A1E"/><circle cx="${x+52}" cy="68" r="3" fill="#5B3A1E"/>
+     <text x="${x+40}" y="162" text-anchor="middle" font-family="Georgia" font-size="30" font-style="italic" fill="${body==='#fff'?'#5B3A1E':'#fff'}">${label}</text></g>`;
+  return `<svg viewBox="0 0 300 240" width="520">${shaker(50,'#fff','shakeL','a + bi')}${shaker(170,'#3b2a1d','shakeR','a − bi')}</svg>`;
+}
+function platesSVG(){
+  const plate=(cx,cls,food)=>`<g class="plate ${cls}"><ellipse cx="${cx}" cy="150" rx="70" ry="22" fill="#fff" stroke="#c9b79a" stroke-width="4"/>${food}</g>`;
+  const pile=(cx,n)=>{let s='';for(let k=0;k<n;k++){s+=`<ellipse cx="${cx}" cy="${138-k*16}" rx="${38-k*6}" ry="12" fill="${['#C9822F','#E0A526','#9E2A2B'][k]}"/>`;}return s;};
+  return `<svg viewBox="0 0 480 210" width="900">
+    ${plate(80,'plate1',pile(80,1))}${plate(240,'plate2',pile(240,2))}${plate(400,'plate3',pile(400,3))}
+    <g font-family="Atkinson Hyperlegible, sans-serif" font-size="30" fill="#5B3A1E" text-anchor="middle">
+      <text x="80" y="195">1 helping</text><text x="240" y="195">2 helpings</text><text x="400" y="195">3 helpings</text></g></svg>`;
+}
+const miniTurkey = `<svg class="mini-turkey" viewBox="0 0 220 220">${turkeySVG(46).replace(/^<svg[^>]*>|<\/svg>$/g,'')}</svg>`;
+
+/* ---------------- Math helpers ---------------- */
+const fr=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+const M=s=>`<span class="m">${s}</span>`;
+const sq=s=>`√<span style="text-decoration:overline">${s}</span>`;
+
+/* ---------------- Example data ---------------- */
+const BEH={1:{t:'crosses',c:'#5E7D2E'},2:{t:'bounces',c:'#D9661F'},3:{t:'flattens & crosses',c:'#7A3E6B'}};
+const EX=[
+ {n:1, given:M('1, 2, 5'),
+  steps:[`Each zero <i>r</i> gives a factor ${M('(<i>x</i> − <i>r</i>)')}:  ${M('(<i>x</i> − 1), (<i>x</i> − 2), (<i>x</i> − 5)')}`,
+         `Multiply them and put a stretch factor <b>a</b> in front.`,
+         {note:`Try the slider → changing <b>a</b> stretches the graph taller or flips it, but the zeros never move.`}],
+  ans:M('<i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> − 1)(<i>x</i> − 2)(<i>x</i> − 5)'),
+  g:x=>(x-1)*(x-2)*(x-5), zeros:[[1,1,'1'],[2,1,'2'],[5,1,'5']], xr:[-0.5,6.2], y:8},
+ {n:3, given:M('−2, −'+fr(4,3)+', 2'),
+  steps:[`Factors: ${M('(<i>x</i> + 2), (<i>x</i> + '+fr(4,3)+'), (<i>x</i> − 2)')}`,
+         `Clear the fraction: ${M('<i>x</i> = −'+fr(4,3)+' → 3<i>x</i> = −4 → 3<i>x</i> + 4 = 0')}`,
+         {note:`${M('(<i>x</i> + '+fr(4,3)+')')} and ${M('(3<i>x</i> + 4)')} have the <b>same zero</b>. The 3 is just a stretch, so it gets absorbed into <b>a</b>.`}],
+  ans:M('<i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> + 2)(<i>x</i> − 2)(3<i>x</i> + 4)'),
+  g:x=>(x+2)*(x-2)*(3*x+4), zeros:[[-2,1,'−2'],[-4/3,1,'−4/3'],[2,1,'2']], xr:[-3,3], y:6},
+ {n:5, given:M('±2'+sq('3')+', ±1'),
+  steps:[`Factors: ${M('(<i>x</i> − 2'+sq('3')+')(<i>x</i> + 2'+sq('3')+')(<i>x</i> − 1)(<i>x</i> + 1)')}`,
+         `Distribute the radical pair (difference of squares):<br>${M('(<i>x</i> − 2'+sq('3')+')(<i>x</i> + 2'+sq('3')+') = <i>x</i>² − (2'+sq('3')+')² = <i>x</i>² − 12')}`,
+         {note:`We distribute <b>only</b> the radical pair, so no square roots are left. The rational factors stay factored.`}],
+  ans:M('<i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> − 1)(<i>x</i> + 1)(<i>x</i>² − 12)'),
+  g:x=>(x-1)*(x+1)*(x*x-12), zeros:[[-2*Math.sqrt(3),1,'−2√3'],[-1,1,'−1'],[1,1,'1'],[2*Math.sqrt(3),1,'2√3']], xr:[-4.6,4.6], y:36},
+ {n:6, given:M('−6, 2 ± '+sq('5')),
+  steps:[`Factors: ${M('(<i>x</i> + 6), (<i>x</i> − (2 + '+sq('5')+')), (<i>x</i> − (2 − '+sq('5')+'))')}`,
+         `Regroup the pair: ${M('((<i>x</i> − 2) − '+sq('5')+')((<i>x</i> − 2) + '+sq('5')+')')}`,
+         `Distribute: ${M('(<i>x</i> − 2)² − 5 = <i>x</i>² − 4<i>x</i> + 4 − 5 = <i>x</i>² − 4<i>x</i> − 1')}`],
+  ans:M('<i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> + 6)(<i>x</i>² − 4<i>x</i> − 1)'),
+  g:x=>(x+6)*(x*x-4*x-1), zeros:[[-6,1,'−6'],[2-Math.sqrt(5),1,'2−√5'],[2+Math.sqrt(5),1,'2+√5']], xr:[-7.5,5.5], y:75},
+ {n:8, given:M('0, 1, '+fr(5,2)+' (mult. 2)'),
+  steps:[`Factors: ${M('<i>x</i>, (<i>x</i> − 1), (2<i>x</i> − 5)')} &nbsp;(cleared the fraction like #3)`,
+         `Multiplicity 2 → the factor shows up twice: ${M('(2<i>x</i> − 5)²')}`,
+         {note:`Even multiplicity → the graph <b>bounces</b> off the axis at ${M('<i>x</i> = '+fr(5,2))}. Odd → it <b>crosses</b>.`}],
+  ans:M('<i>f</i>(<i>x</i>) = <i>a</i>·<i>x</i>(<i>x</i> − 1)(2<i>x</i> − 5)²'),
+  g:x=>x*(x-1)*(2*x-5)**2, zeros:[[0,1,'0'],[1,1,'1'],[2.5,2,'5/2']], xr:[-0.8,3.3], y:6},
+ {n:9, given:M('−1 (mult. 3), '+fr(5,4)),
+  steps:[`Multiplicity 3 → ${M('(<i>x</i> + 1)³')}`,
+         `Clear the fraction: ${M('<i>x</i> = '+fr(5,4)+' → (4<i>x</i> − 5)')}`,
+         {note:`Odd multiplicity 3 → the graph <b>crosses</b> at −1, but <b>flattens out</b> first (an S-shape).`}],
+  ans:M('<i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> + 1)³(4<i>x</i> − 5)'),
+  g:x=>(x+1)**3*(4*x-5), zeros:[[-1,3,'−1'],[1.25,1,'5/4']], xr:[-2.2,2.1], y:14},
+ {n:11, given:M('5, 3<i>i</i>'),
+  steps:[`Conjugate Root Theorem: 3<i>i</i> is a zero, so <b>−3<i>i</i></b> is too.`,
+         `Factors: ${M('(<i>x</i> − 5)(<i>x</i> − 3<i>i</i>)(<i>x</i> + 3<i>i</i>)')}`,
+         `Distribute the complex pair: ${M('<i>x</i>² − 9<i>i</i>² = <i>x</i>² − 9(−1) = <i>x</i>² + 9')}`],
+  ans:M('<i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> − 5)(<i>x</i>² + 9)'),
+  g:x=>(x-5)*(x*x+9), zeros:[[5,1,'5']], xr:[-1,7], y:60, complexNote:'±3i aren\'t on the x-axis. Only x = 5 shows.'},
+ {n:13, given:M('±2'+sq('5')+', −<i>i</i>'),
+  steps:[`Conjugate Root Theorem: −<i>i</i> is a zero, so <b><i>i</i></b> is too.`,
+         `Radical pair: ${M('(<i>x</i> − 2'+sq('5')+')(<i>x</i> + 2'+sq('5')+') = <i>x</i>² − 20')}`,
+         `Complex pair: ${M('(<i>x</i> + <i>i</i>)(<i>x</i> − <i>i</i>) = <i>x</i>² − <i>i</i>² = <i>x</i>² + 1')}`],
+  ans:M('<i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i>² − 20)(<i>x</i>² + 1)'),
+  g:x=>(x*x-20)*(x*x+1), zeros:[[-2*Math.sqrt(5),1,'−2√5'],[2*Math.sqrt(5),1,'2√5']], xr:[-5.6,5.6], y:130, complexNote:'Degree 4, but only 2 x-intercepts. ±i don\'t show.'},
+ {n:14, given:M('−4, 3 + <i>i</i>'),
+  steps:[`Conjugate Root Theorem: 3 + <i>i</i> is a zero, so <b>3 − <i>i</i></b> is too.`,
+         `Regroup the pair: ${M('((<i>x</i> − 3) − <i>i</i>)((<i>x</i> − 3) + <i>i</i>)')}`,
+         `Distribute: ${M('(<i>x</i> − 3)² − <i>i</i>² = <i>x</i>² − 6<i>x</i> + 9 + 1 = <i>x</i>² − 6<i>x</i> + 10')}`],
+  ans:M('<i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> + 4)(<i>x</i>² − 6<i>x</i> + 10)'),
+  g:x=>(x+4)*(x*x-6*x+10), zeros:[[-4,1,'−4']], xr:[-6,4.6], y:60, complexNote:'Near x = 3 the curve dips but never touches.'}
+];
+
+/* ---------------- Build slides ---------------- */
+const SL=[];
+SL.push({cls:'title',leaves:30,html:`<div class="center">
+  <div class="kicker">AP Precalculus · Topic 1.5</div>
+  <h1 style="margin:18px 0 12px;font-size:110px">Using Zeros to Write<br>Polynomial Functions</h1>
+  <div style="font-size:48px;color:var(--brown2)">A Thanksgiving feast of factors</div>
+  <div style="margin-top:30px;height:320px"><div class="strut" style="display:inline-block">${turkeySVG(300,'bob')}</div></div></div>`});
+SL.push({leaves:0,html:`<div class="kicker">The big idea</div><h2>Zeros → factors → function</h2>
+  <div style="display:flex;gap:40px;margin-top:30px;font-size:44px;line-height:1.3">
+   <div class="card step" style="flex:1"><b style="color:var(--cran)">1. Zero ⇒ factor</b><br>If <i>x</i> = <i>r</i> is a zero,<br>then ${M('(<i>x</i> − <i>r</i>)')} is a factor.</div>
+   <div class="card step" style="flex:1"><b style="color:var(--cran)">2. Multiply</b><br>${M('<i>f</i>(<i>x</i>) = <i>a</i>(<i>x</i> − <i>r</i><sub>1</sub>)(<i>x</i> − <i>r</i><sub>2</sub>)…')}<br><span class="hint">Leave it factored. Only multiply out a pair with radicals or <i>i</i>'s.</span></div>
+   <div class="card step" style="flex:1"><b style="color:var(--cran)">3. The stretch <i>a</i></b><br><b>a</b> makes the graph taller, shorter, or flipped.<br><b style="color:var(--green)">It never moves the zeros.</b></div>
+  </div>
+  <div class="step" style="margin-top:36px;font-size:48px;text-align:center">So there are <b>infinitely many</b> correct answers: one for every <i>a</i> ≠ 0. ${miniTurkey}</div>`});
+function exSlide(e){
+  const steps=e.steps.map(s=>typeof s==='string'?`<div class="step">${s}</div>`:`<div class="step note">${s.note}</div>`).join('');
+  return {ex:e,leaves:0,html:`<div class="ex-wrap"><div class="ex-left">
+     <div class="kicker">Example ${e.n}</div>
+     <div class="given">Zeros: <b>${e.given}</b></div>
+     <div class="steps">${steps}</div>
+     <div class="answer step final"><span class="lbl">Answer</span>${e.ans}</div></div>
+   <div class="ex-right">
+     <canvas class="graph" role="img" aria-label="Graph of the polynomial with its zeros marked"></canvas>
+     <div class="key">${[...new Set(e.zeros.map(z=>z[1]))].map(m=>`<span style="--c:${BEH[m].c}">${BEH[m].t}</span>`).join('')}</div>
+     <div class="controls"><label for="a-${e.n}">stretch <b>a</b></label><input id="a-${e.n}" type="range" min="-3" max="3" step="0.1" value="1"><span class="aval">a = 1</span></div>
+     <div class="controls"><button class="sweep">Stretch it</button><button class="roll">Roll the pumpkin</button></div>
+     <div class="zmsg"></div>
+   </div></div>`};
+}
+const divider=(kicker,title,sub,art,extra)=>({leaves:24,html:`<div class="center"><div class="kicker">${kicker}</div>
+  <h1 style="font-size:88px;margin:12px 0">${title}</h1><div style="font-size:48px;color:var(--brown2);max-width:1500px;line-height:1.3">${sub}</div>
+  <div style="margin-top:26px">${art}</div>${extra||''}</div>`});
+
+SL.push(exSlide(EX[0])); SL.push(exSlide(EX[1]));
+SL.push(divider('Slicing up radicals','Radicals come as a pair','A ± in front of a square root means a pair. Multiply that pair together: two slices make one whole pie, a quadratic with no radicals.',pieSVG()));
+SL.push(exSlide(EX[2])); SL.push(exSlide(EX[3]));
+SL.push(divider('Multiplicity','Going back for seconds','Multiplicity = how many helpings a zero gets: that many copies of its factor.',platesSVG(),
+  `<div class="step" style="display:flex;gap:22px;margin-top:24px">
+    <span class="pill" style="background:#5E7D2E">mult. 1 → crosses</span>
+    <span class="pill" style="background:#A84B12">mult. 2 → bounces</span>
+    <span class="pill" style="background:#7A3E6B">mult. 3 → flattens &amp; crosses</span></div>`));
+SL.push(exSlide(EX[4])); SL.push(exSlide(EX[5]));
+SL.push(divider('Complex zeros','They come in pairs','Like salt and pepper shakers on the table, complex zeros always show up together.',shakersSVG()));
+SL.push({leaves:0,html:`<div class="kicker">Complex zeros</div><h2>Conjugate Root Theorem</h2>
+  <div class="card" style="margin-top:30px;font-size:52px;line-height:1.4">If a polynomial function <span class="hint">(with real coefficients)</span> has a complex zero at ${M('<i>a</i> + <i>bi</i>')},
+   <span class="step" style="display:inline;color:var(--cran);font-weight:bold">then its conjugate ${M('<i>a</i> − <i>bi</i>')} is also a zero.</span></div>
+  <div class="step card" style="margin-top:28px;font-size:44px">Why multiply the pair? ${M('(<i>x</i> − <i>bi</i>)(<i>x</i> + <i>bi</i>) = <i>x</i>² − <i>b</i>²<i>i</i>² = <i>x</i>² + <i>b</i>²')}. The <i>i</i>'s disappear!</div>
+  <div class="step" style="margin-top:28px;font-size:44px">Complex zeros are <b>not</b> x-intercepts. The graph only shows the real ones. ${miniTurkey}</div>`});
+SL.push(exSlide(EX[6])); SL.push(exSlide(EX[7])); SL.push(exSlide(EX[8]));
+SL.push({leaves:0,html:`<div class="kicker">The whole feast</div><h2>Summary of answers</h2>
+  <table class="sum"><tr><th>#</th><th>Given zeros</th><th><i>f</i>(<i>x</i>)</th></tr>
+  ${EX.map(e=>`<tr class="step"><td><b>${e.n}</b></td><td>${e.given}</td><td>${e.ans}</td></tr>`).join('')}</table>
+  <div class="step" style="margin-top:10px;font-size:40px">Every answer works for <b>any</b> <i>a</i> ≠ 0.</div>`});
+SL.push({leaves:40,html:`<div class="center"><h1 style="color:var(--cran);font-size:110px">Happy Thanksgiving!</h1>
+  <div style="font-size:48px;margin-top:14px;line-height:1.35">Zeros give the factors.<br><b>a</b> gives the stretch. Multiplicity gives the shape.</div>
+  <div style="margin-top:30px;display:flex;gap:40px;align-items:end">${turkeySVG(260,'bob')}${pieSVG().replace('width="380"','width="300"')}</div></div>`});
+
+/* ---------------- Render slides ---------------- */
+const stage=document.getElementById('stage');
+SL.forEach((s,i)=>{const d=document.createElement('section');d.className='slide';d.innerHTML=s.html+
+  `<div class="footer"><span>${i+1} / ${SL.length}</span><span></span></div>`;
+  stage.insertBefore(d,document.getElementById('leaves'));s.el=d;s.steps=[...d.querySelectorAll('.step')];s.shown=0;
+  if(s.ex) setupGraph(s);});
+
+/* ---------------- Graph engine ---------------- */
+function setupGraph(s){
+  const e=s.ex, el=s.el, cv=el.querySelector('canvas'), rng=el.querySelector('input'), aval=el.querySelector('.aval'), msg=el.querySelector('.zmsg');
+  const G={a:1,draw:0,pump:null,pulse:{}};s.G=G;
+  const W=880,H=520; const dpr=window.devicePixelRatio||1; cv.width=W*dpr*1.5; cv.height=H*dpr*1.5;
+  const ctx=cv.getContext('2d'); ctx.scale(dpr*1.5,dpr*1.5);
+  const P={l:100,r:20,t:20,b:56}, [x0,x1]=e.xr, Y=e.y;
+  const X=x=>P.l+(x-x0)/(x1-x0)*(W-P.l-P.r), Yp=y=>P.t+(Y-y)/(2*Y)*(H-P.t-P.b);
+  const nice=r=>{const raw=r/3,p=Math.pow(10,Math.floor(Math.log10(raw)));const m=raw/p;return (m<1.5?1:m<3.5?2:m<7.5?5:10)*p;};
+  const zlist=e.zeros.map(z=>z[2]).join(', ');
+  function curve(a,upto,style){
+    ctx.save();ctx.beginPath();ctx.rect(P.l,P.t,W-P.l-P.r,H-P.t-P.b);ctx.clip();ctx.beginPath();
+    const N=600,xe=x0+(x1-x0)*upto;let first=true;
+    for(let k=0;k<=N;k++){const x=x0+(xe-x0)*k/N;let y=a*e.g(x);y=Math.max(-Y*3,Math.min(Y*3,y));
+      first?ctx.moveTo(X(x),Yp(y)):ctx.lineTo(X(x),Yp(y));first=false;}
+    Object.assign(ctx,style);ctx.stroke();ctx.restore();}
+  function pumpkin(px,py){ctx.save();ctx.translate(px,py);ctx.scale(1.6,1.6);
+    ctx.fillStyle='#D9661F';ctx.strokeStyle='#9a4410';ctx.lineWidth=1.5;
+    for(const dx of [-6,0,6]){ctx.beginPath();ctx.ellipse(dx,0,7,10,0,0,7);ctx.fill();ctx.stroke();}
+    ctx.fillStyle='#5E7D2E';ctx.fillRect(-1.5,-15,3,6);ctx.restore();}
+  G.render=function(){
+    ctx.clearRect(0,0,W,H);
+    // grid
+    const xs=nice(x1-x0), ys=nice(2*Y);
+    ctx.font='40px Atkinson Hyperlegible, sans-serif';ctx.fillStyle='#7A4E24';ctx.strokeStyle='#efe4cf';ctx.lineWidth=1;
+    for(let x=Math.ceil(x0/xs)*xs;x<=x1;x+=xs){ctx.beginPath();ctx.moveTo(X(x),P.t);ctx.lineTo(X(x),H-P.b);ctx.stroke();
+      ctx.textAlign='center';ctx.fillText(String(+x.toFixed(2)).replace('-','−'),X(x),H-P.b+44);}
+    for(let y=Math.ceil(-Y/ys)*ys;y<=Y;y+=ys){ctx.beginPath();ctx.moveTo(P.l,Yp(y));ctx.lineTo(W-P.r,Yp(y));ctx.stroke();
+      ctx.textAlign='right';ctx.fillText(String(+y.toFixed(2)).replace('-','−'),P.l-12,Yp(y)+14);}
+    ctx.strokeStyle='#5B3A1E';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(P.l,Yp(0));ctx.lineTo(W-P.r,Yp(0));ctx.stroke();
+    if(x0<0&&x1>0){ctx.beginPath();ctx.moveTo(X(0),P.t);ctx.lineTo(X(0),H-P.b);ctx.stroke();}
+    if(G.draw>0){
+      if(Math.abs(G.a-1)>1e-9){ctx.save();ctx.setLineDash([7,6]);curve(1,G.draw,{strokeStyle:'#b9a27e',lineWidth:4});ctx.restore();}
+      if(G.a!==0) curve(G.a,G.draw,{strokeStyle:'#9E2A2B',lineWidth:6,lineJoin:'round'});
+      else {ctx.strokeStyle='#9E2A2B';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(P.l,Yp(0));ctx.lineTo(W-P.r,Yp(0));ctx.stroke();}
+    }
+    // zeros
+    const t=performance.now()/1000;
+    e.zeros.forEach(([zx,m,lab],i)=>{const b=BEH[m];const px=X(zx),py=Yp(0);
+      const pul=G.pulse[i]?Math.max(0,1-(t-G.pulse[i])/0.8):0;
+      ctx.beginPath();ctx.arc(px,py,16+pul*18,0,7);ctx.fillStyle=b.c+'33';ctx.fill();
+      ctx.beginPath();ctx.arc(px,py,11,0,7);ctx.fillStyle='#E0A526';ctx.fill();ctx.lineWidth=4;ctx.strokeStyle=b.c;ctx.stroke();
+      ctx.font='bold 40px Atkinson Hyperlegible, sans-serif';ctx.textAlign='center';ctx.fillStyle='#5B3A1E';
+      ctx.lineWidth=8;ctx.strokeStyle='rgba(255,253,248,.92)';ctx.lineJoin='round';
+      const up=(i%2===0)?-1:1; const ly=py+up*34;
+      ctx.strokeText(lab,px,ly+(up>0?28:0));ctx.fillText(lab,px,ly+(up>0?28:0));
+    });
+    if(G.pump){const x=G.pump.x,y=G.a*e.g(x);if(Math.abs(y)<=Y*1.05)pumpkin(X(x),Yp(y)-15);}
+  };
+  function updateMsg(){
+    if(G.a===0){msg.style.color='#9E2A2B';msg.textContent='a = 0 makes f(x) = 0 everywhere. So a ≠ 0!';return;}
+    msg.style.color='';msg.textContent=G.draw>=1?(e.complexNote&&Math.abs(G.a-1)<1e-9?e.complexNote:`Zeros still at x = ${zlist} ✓${G.a<0?' (flipped)':''}`):'Gold dots: where the graph must hit the x-axis.';
+  }
+  G.updateMsg=updateMsg;
+  rng.addEventListener('input',()=>{G.a=Math.round(parseFloat(rng.value)*10)/10;aval.textContent='a = '+G.a;
+    e.zeros.forEach((_,i)=>G.pulse[i]=performance.now()/1000);updateMsg();G.render();chatter(el);});
+  el.querySelector('.sweep').onclick=()=>{if(G.draw<1)revealAll(s);const t0=performance.now();
+    const seq=t=>{const u=(t-t0)/4000;if(u>1){G.a=1;}else{G.a=Math.round((1+2*Math.sin(u*2*Math.PI))*10)/10;}
+      rng.value=G.a;aval.textContent='a = '+G.a;e.zeros.forEach((_,i)=>G.pulse[i]=t/1000);updateMsg();G.render();if(u<=1)requestAnimationFrame(seq);};
+    requestAnimationFrame(seq);chatter(el);};
+  el.querySelector('.roll').onclick=()=>{if(G.draw<1)revealAll(s);const t0=performance.now();const hit={};
+    const seq=t=>{const u=(t-t0)/4500;if(u>1){G.pump=null;G.render();return;}
+      G.pump={x:x0+(x1-x0)*u};e.zeros.forEach(([zx],i)=>{if(!hit[i]&&G.pump.x>=zx){hit[i]=1;G.pulse[i]=t/1000;}});
+      G.render();requestAnimationFrame(seq);};requestAnimationFrame(seq);};
+  // keep pulses animating
+  (function loop(){if(s.el.classList.contains('active'))G.render();requestAnimationFrame(loop);})();
+  updateMsg();
+}
+function drawCurve(s){const G=s.G;if(!G||G.draw>=1)return;const t0=performance.now();
+  const st=t=>{G.draw=Math.min(1,(t-t0)/1400);G.render();if(G.draw<1)requestAnimationFrame(st);else{G.updateMsg();gobble(s.el);}};requestAnimationFrame(st);}
+function chatter(el){const t=el.querySelector('.mini-turkey');if(t){t.classList.remove('gobble');void t.offsetWidth;t.classList.add('gobble');}}
+function gobble(el){
+  let f=el.querySelector('.footer span');
+  if(!el.querySelector('.footer .mini-turkey')){f.insertAdjacentHTML('afterend',`<span>${miniTurkey}<span class="bubble">Gobble! Same zeros, any stretch!</span></span>`);}
+  const t=el.querySelector('.footer .mini-turkey'),b=el.querySelector('.footer .bubble');
+  t.classList.remove('gobble');void t.offsetWidth;t.classList.add('gobble');b.classList.add('on');setTimeout(()=>b.classList.remove('on'),2600);
+}
+// make sliders gobble the footer turkey too
+const _chat=chatter; chatter=function(el){_chat(el);const ft=el.querySelector('.footer .mini-turkey');if(ft){ft.classList.remove('gobble');void ft.offsetWidth;ft.classList.add('gobble');}};
+
+/* ---------------- Navigation ---------------- */
+let cur=0;
+function revealAll(s){s.steps.forEach(x=>x.classList.add('shown'));s.shown=s.steps.length;if(s.ex)drawCurve(s);}
+function show(i,full){SL[cur].el.classList.remove('active');cur=Math.max(0,Math.min(SL.length-1,i));const s=SL[cur];
+  s.el.classList.add('active');if(full)revealAll(s);
+  document.getElementById('prog').style.width=((cur+1)/SL.length*100)+'%';setLeaves(s.leaves);
+  if(s.G)s.G.render();}
+function next(){const s=SL[cur];if(s.shown<s.steps.length){const st=s.steps[s.shown++];st.classList.add('shown');
+    if(st.classList.contains('final'))drawCurve(s);} else if(cur<SL.length-1)show(cur+1);}
+function prev(){if(cur>0)show(cur-1,true);}
+document.getElementById('nextBtn').onclick=next;document.getElementById('prevBtn').onclick=prev;
+document.addEventListener('keydown',ev=>{if(ev.target.tagName==='INPUT')return;
+  if(['ArrowRight',' ','PageDown','Enter'].includes(ev.key)){ev.preventDefault();next();}
+  else if(['ArrowLeft','PageUp','Backspace'].includes(ev.key)){ev.preventDefault();prev();}
+  else if(ev.key==='f'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}});
+stage.addEventListener('click',ev=>{if(ev.target.closest('button,input,canvas'))return;next();});
+
+/* ---------------- Fit to window ---------------- */
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080)*0.98;stage.style.transform=`translate(-50%,-50%) scale(${k})`;}
+addEventListener('resize',fit);fit();
+
+/* ---------------- Falling leaves ---------------- */
+const lc=document.getElementById('leaves'),lx=lc.getContext('2d');lc.width=1920;lc.height=1080;
+let leaves=[],target=0;const LC=['#D9661F','#9E2A2B','#E0A526','#B5651D','#8A5A2B'];
+function setLeaves(n){target=n;if(n===0)leaves=[];}
+function newLeaf(top){return{x:Math.random()*1920,y:top?-30:Math.random()*1080,s:15+Math.random()*18,r:Math.random()*6,
+  vr:(Math.random()-.5)*.05,vy:.6+Math.random()*1.1,sw:Math.random()*6,c:LC[Math.random()*LC.length|0]};}
+function leafShape(L){lx.save();lx.translate(L.x+Math.sin(L.sw)*18,L.y);lx.rotate(L.r);lx.fillStyle=L.c;lx.beginPath();
+  const s=L.s;lx.moveTo(0,-s);lx.quadraticCurveTo(s*.9,-s*.2,0,s);lx.quadraticCurveTo(-s*.9,-s*.2,0,-s);
+  lx.closePath();lx.fill();lx.strokeStyle='rgba(0,0,0,.25)';lx.beginPath();lx.moveTo(0,0);lx.lineTo(0,s*1.3);lx.stroke();lx.restore();}
+(function anim(){lx.clearRect(0,0,1920,1080);
+  while(leaves.length<target)leaves.push(newLeaf(leaves.length>0&&cur!==0));
+  leaves.forEach(L=>{L.y+=L.vy;L.r+=L.vr;L.sw+=.02;});
+  for(let i=leaves.length-1;i>=0;i--){if(leaves[i].y>1120){if(leaves.length>target)leaves.splice(i,1);else Object.assign(leaves[i],newLeaf(true));}}
+  leaves.forEach(leafShape);requestAnimationFrame(anim);})();
+
+show(0);
+</script>
+</body>
+</html>

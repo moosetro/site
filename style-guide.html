@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Style guide | Mr. Binschus Math &amp; Physics</title>
+<link rel="stylesheet" href="style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="site.js" defer></script>
+<style>
+  /* Styles used only on this guide page, not on the real site */
+  .guide-section { padding: 3rem 0; border-bottom: 1px solid var(--border); }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 1rem; }
+  .swatch { border-radius: var(--radius); overflow: hidden; border: 1px solid var(--border); background: var(--surface); }
+  .swatch .chip { height: 72px; display: flex; align-items: flex-end; padding: 0.5rem; font-family: var(--font-heading); font-weight: 700; }
+  .swatch .info { padding: 0.6rem 0.75rem; font-size: 0.9rem; }
+  .modes { display:grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .mode-card { border-radius: var(--radius); padding: 1rem 1.25rem; border:1px solid var(--border); }
+  .mode-card p { margin: 0.2rem 0; }
+  .swatch code { font-size: 0.85rem; }
+  .row { display: flex; flex-wrap: wrap; gap: 1rem; align-items: center; margin: 1rem 0; }
+  .dark-panel { background: var(--header-bg); --ink: var(--header-text); --bg: var(--header-bg); --focus: var(--header-focus); border-radius: var(--radius); padding: 1.5rem; }
+  .note { background: var(--highlight); border-radius: var(--radius); padding: 1rem 1.25rem; }
+  .checklist li { margin-bottom: 0.4rem; }
+  .menu-demo { display: flex; justify-content: flex-end; padding: 1rem; background: var(--header-bg); border-radius: var(--radius); min-height: 300px; align-items: flex-start; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to content</a>
+
+<!-- ===== HEADER (this exact block goes on every page) ===== -->
+<header class="site-header" id="header">
+  <div class="container">
+    <a class="brand" href="index.html">
+      <strong>Mr. Binschus</strong>
+      <span>Math &amp; Physics</span>
+    </a>
+    <nav class="site-nav" aria-label="Main">
+      <details class="menu">
+        <summary>Courses</summary>
+        <div class="menu-panel">
+          <a href="#" aria-current="page"><span class="dot" style="--c: var(--physics)"></span>AP Physics 1</a>
+          <a href="#"><span class="dot" style="--c: var(--calc)"></span>AP Calculus AB / BC<span class="soon">Coming soon</span></a>
+          <a href="#"><span class="dot" style="--c: var(--precalc)"></span>AP Precalculus<span class="soon">Coming soon</span></a>
+          <a href="#"><span class="dot" style="--c: var(--algebra)"></span>Algebra 2<span class="soon">Coming soon</span></a>
+        </div>
+      </details>
+      <details class="menu">
+        <summary>Notes</summary>
+        <div class="menu-panel">
+          <a href="#">4.1 Linear Momentum</a>
+        </div>
+      </details>
+      <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+        <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main" class="container">
+
+  <section class="guide-section">
+    <p class="eyebrow">Style guide</p>
+    <h1>Mr. Binschus Math &amp; Physics</h1>
+    <p class="muted">Every piece the site is built from, in one place. All of it comes from <code>style.css</code>, so a change there updates every page.</p>
+    <div class="note">
+      <strong>Try it:</strong> hover over any button, tile, or lesson link. Then press <kbd>Tab</kbd> to move through the page with the keyboard. Everything that animates on hover also shows a focus ring for keyboard users. Use the moon/sun button in the header to switch between light and dark mode.
+    </div>
+  </section>
+
+  <!-- COLORS -->
+  <section class="guide-section" aria-labelledby="colors">
+    <h2 id="colors">Colors</h2>
+    <p>Every text and background pairing meets the WCAG 2.1 AA contrast rule (4.5 to 1 or higher for normal text) in both light and dark mode. Numbers show contrast against the page.</p>
+    <h3>Your palette + accent</h3>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#254336;color:#fff">Forest</div><div class="info"><code>#254336</code><br>Header, light-mode text. 9.7</div></div>
+      <div class="swatch"><div class="chip" style="background:#6B8A7A;color:#14261D">Sage</div><div class="info"><code>#6B8A7A</code><br>Borders, timeline line</div></div>
+      <div class="swatch"><div class="chip" style="background:#B7B597;color:#14261D">Khaki</div><div class="info"><code>#B7B597</code><br>Ring color, dark-mode labels</div></div>
+      <div class="swatch"><div class="chip" style="background:#DAD3BE;color:#254336">Sand</div><div class="info"><code>#DAD3BE</code><br>Dividers, ring color</div></div>
+      <div class="swatch"><div class="chip" style="background:#B84A2E;color:#fff">Terracotta</div><div class="info"><code>#B84A2E</code><br>Accent, light mode. 5.2</div></div>
+      <div class="swatch"><div class="chip" style="background:#F0956A;color:#14261D">Terracotta light</div><div class="info"><code>#F0956A</code><br>Accent, dark mode. 7.0</div></div>
+    </div>
+    <p class="muted" style="margin-top:1rem">Sage and khaki are too light to use for text on a light background, so they're used for borders and decoration. Terracotta sits opposite green on the color wheel, which is why it stands out against all four.</p>
+    <h3 style="margin-top:2rem">How the two modes use them</h3>
+    <div class="modes">
+      <div class="mode-card" style="background:#F5F2E9;color:#254336;border-color:#DAD3BE"><strong>Light mode</strong><p>Cream page, forest text, terracotta buttons.</p><p style="color:#4A6557">Side notes in deep sage. 6.3</p></div>
+      <div class="mode-card" style="background:#14261D;color:#F0EBDD;border-color:#2F5444"><strong>Dark mode</strong><p>Deep forest page, cream text, light terracotta buttons.</p><p style="color:#C9C6AA">Side notes in pale khaki. 7.8</p></div>
+    </div>
+    <h3 style="margin-top:2rem">Course colors</h3>
+    <p>Each course has its own color, picked to sit well with the palette. All work with white text in both modes.</p>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:var(--physics);color:#fff">AP Physics 1</div><div class="info"><code>#2E6B62</code> &middot; 6.2</div></div>
+      <div class="swatch"><div class="chip" style="background:var(--calc);color:#fff">AP Calculus</div><div class="info"><code>#6A4C7D</code> &middot; 7.1</div></div>
+      <div class="swatch"><div class="chip" style="background:var(--precalc);color:#fff">AP Precalculus</div><div class="info"><code>#8A6416</code> &middot; 5.4</div></div>
+      <div class="swatch"><div class="chip" style="background:var(--algebra);color:#fff">Algebra 2</div><div class="info"><code>#3E5C8A</code> &middot; 6.8</div></div>
+    </div>
+  </section>
+
+  <!-- TYPE -->
+  <section class="guide-section" aria-labelledby="type">
+    <h2 id="type">Text</h2>
+    <p>Headings use <strong>Montserrat</strong>, a clean geometric font like the ones in your sample layouts. Body text uses <strong>Atkinson Hyperlegible</strong>, a font designed by the Braille Institute so letters that look alike (like I, l, and 1, or 0 and O) are easy to tell apart. That matters in math class.</p>
+    <p class="eyebrow">Eyebrow label: short words only</p>
+    <h1>Heading 1: Lesson title</h1>
+    <h2>Heading 2: Section</h2>
+    <h3>Heading 3: Sub-section</h3>
+    <p>Body text is 18 pixels with roomy line spacing, so it reads comfortably on a Chromebook. Il1 O0 &mdash; similar-looking characters stay distinct. <a href="#">This is a link.</a></p>
+    <p class="muted">Muted text for side notes and captions.</p>
+  </section>
+
+  <!-- BUTTONS -->
+  <section class="guide-section" aria-labelledby="buttons">
+    <h2 id="buttons">Buttons</h2>
+    <p>All buttons are at least 44 pixels tall so they are easy to tap on a phone.</p>
+    <div class="row">
+      <a class="btn btn-primary" href="#">Start notes <span class="arrow" aria-hidden="true">&rarr;</span></a>
+      <a class="btn btn-outline" href="#">Learn more</a>
+      <button class="btn btn-icon" aria-label="Previous slide">&larr;</button>
+      <button class="btn btn-icon" aria-label="Next slide">&rarr;</button>
+      <button class="btn btn-icon" aria-label="Previous slide" disabled>&larr;</button>
+    </div>
+    <ul class="muted">
+      <li>Main button: terracotta; lifts and deepens, and its arrow slides right.</li>
+      <li>Outline button: a fill sweeps in from the left.</li>
+      <li>Round arrow buttons: fill in and grow slightly. Faded means "can't go further."</li>
+    </ul>
+    <div class="dark-panel on-dark">
+      <p style="color:#fff;margin-bottom:1rem">Outline button on the header color:</p>
+      <a class="btn btn-outline" href="#">Learn more</a>
+    </div>
+  </section>
+
+  <!-- HEADER MENUS -->
+  <section class="guide-section" aria-labelledby="menus">
+    <h2 id="menus">Header menus</h2>
+    <p>The header at the top of this page is the real one. Click <strong>Courses</strong> or <strong>Notes</strong> to open its menus. Here is the Courses menu shown open. Courses without notes yet say "Coming soon."</p>
+    <div class="menu-demo">
+      <div class="menu-panel" style="position:static">
+        <a href="#" aria-current="page"><span class="dot" style="--c: var(--physics)"></span>AP Physics 1</a>
+        <a href="#"><span class="dot" style="--c: var(--calc)"></span>AP Calculus AB / BC<span class="soon">Coming soon</span></a>
+        <a href="#"><span class="dot" style="--c: var(--precalc)"></span>AP Precalculus<span class="soon">Coming soon</span></a>
+        <a href="#"><span class="dot" style="--c: var(--algebra)"></span>Algebra 2<span class="soon">Coming soon</span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- HEX TILES -->
+  <section class="guide-section" aria-labelledby="hex">
+    <h2 id="hex">Course tiles (home page)</h2>
+    <p>Hexagon tiles with the AstroClass dashboard effect: the colored ring around each edge slowly rotates, and on hover it spins faster, a glass shine sweeps across, and the tile grows with a soft glow.</p>
+    <div class="hex-grid">
+      <a class="hex" href="#" style="--c: var(--physics)"><div class="hex-ring"><div class="hex-shape"><h3>AP Physics 1</h3><span class="tag">Open notes</span></div></div></a>
+      <a class="hex is-soon" href="#"><div class="hex-ring"><div class="hex-shape"><h3>AP Calculus<br>AB / BC</h3><span class="tag">Coming soon</span></div></div></a>
+      <a class="hex is-soon" href="#"><div class="hex-ring"><div class="hex-shape"><h3>AP Precalculus</h3><span class="tag">Coming soon</span></div></div></a>
+      <a class="hex is-soon" href="#"><div class="hex-ring"><div class="hex-shape"><h3>Algebra 2</h3><span class="tag">Coming soon</span></div></div></a>
+    </div>
+    <p class="muted">"Coming soon" tiles are gray and their ring stays still. Each one turns its course color once that course has notes.</p>
+  </section>
+
+  <!-- TIMELINE -->
+  <section class="guide-section" aria-labelledby="timeline">
+    <h2 id="timeline">Unit timeline (course page)</h2>
+    <p>The vertical timeline from your sample layouts, used to list units. A filled circle means the unit has notes.</p>
+    <ol class="timeline" style="--c: var(--physics)">
+      <li class="unit">
+        <span class="unit-node" aria-hidden="true">3</span>
+        <h3>Unit 3: Work, Energy, and Power</h3>
+        <p class="empty">Notes coming soon</p>
+      </li>
+      <li class="unit has-lessons">
+        <span class="unit-node" aria-hidden="true">4</span>
+        <h3>Unit 4: Linear Momentum</h3>
+        <ul class="lesson-list">
+          <li><a class="lesson-link" href="#"><span class="num">4.1</span>Linear Momentum<span class="go" aria-hidden="true">&rarr;</span></a></li>
+        </ul>
+      </li>
+      <li class="unit">
+        <span class="unit-node" aria-hidden="true">5</span>
+        <h3>Unit 5: Torque and Rotational Dynamics</h3>
+        <p class="empty">Notes coming soon</p>
+      </li>
+    </ol>
+  </section>
+
+  <!-- SLIDESHOWS -->
+  <section class="guide-section" aria-labelledby="slides">
+    <h2 id="slides">Lesson slideshows</h2>
+    <p>Slideshows follow the <strong>AP Physics 1 Style Guide</strong> (Section 8), not this page: a 1920 &times; 1080 canvas, large text for the back row, a light background, and answers revealed one click at a time. Each lesson page shows its slideshow in a 16:9 frame under the header, with a Full screen button for class. The slideshow stays light even when the site is in dark mode.</p>
+    <h3>Physics colors (inside slides only)</h3>
+    <p>Each physics quantity keeps one color all year. The website's own colors (terracotta, forest, course colors) never appear inside a slide, so a red-orange arrow always means force.</p>
+    <div class="swatches">
+      <div class="swatch"><div class="chip" style="background:#C2410C;color:#fff">Force</div><div class="info"><code>#C2410C</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#0072B2;color:#fff">Velocity</div><div class="info"><code>#0072B2</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#047857;color:#fff">Acceleration</div><div class="info"><code>#047857</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#7C3AED;color:#fff">Position</div><div class="info"><code>#7C3AED</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#BE185D;color:#fff">Energy</div><div class="info"><code>#BE185D</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#A16207;color:#fff">Momentum</div><div class="info"><code>#A16207</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#FDE68A;color:#1B1F2A">Revealed answer</div><div class="info"><code>#FDE68A</code></div></div>
+      <div class="swatch"><div class="chip" style="background:#F1F5F9;color:#1B1F2A;border-bottom:3px solid #475569">&int; Calculus</div><div class="info"><code>#475569</code> / <code>#F1F5F9</code></div></div>
+    </div>
+  </section>
+
+  <!-- ACCESSIBILITY -->
+  <section class="guide-section" aria-labelledby="a11y">
+    <h2 id="a11y">Accessibility checklist</h2>
+    <p>Built in to meet WCAG 2.1 AA, the standard most schools follow:</p>
+    <ul class="checklist">
+      <li>All text colors pass the 4.5 to 1 contrast rule.</li>
+      <li>Every hover effect also appears when using the Tab key.</li>
+      <li>Keyboard users see a clear terracotta focus ring. On hexagons, the ring turns solid and thickens.</li>
+      <li>Light and dark mode both pass every contrast check. The site follows the device's setting until a student picks one, then remembers their choice.</li>
+      <li>If a device is set to reduce motion, animations (including the rotating ring and shine) switch off. Color changes and the glow still show.</li>
+      <li>Buttons and links are at least 44 pixels tall for easy tapping.</li>
+      <li>Arrow-only buttons have hidden labels that screen readers read aloud.</li>
+      <li>A "Skip to content" link appears first when tabbing, so keyboard users can jump past the header.</li>
+      <li>Menus open and close with the keyboard (Enter or Space).</li>
+      <li>Color is never the only signal: "Coming soon" is always written out.</li>
+    </ul>
+  </section>
+</main>
+
+</body>
+</html>

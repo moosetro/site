@@ -1,0 +1,266 @@
+// =========================================================
+// Mr. Binschus Math & Physics: shared script for every page
+// =========================================================
+//
+// THE COURSE LIST
+// Everything on the site (header menus, home-page tiles, course
+// timelines) is built from this one list.
+//
+// To add a lesson: find its unit below and add one line to "lessons", like
+//   { id: "4-2-impulse", num: "4.2", title: "Impulse" },
+// The "id" must match the lesson's folder name.
+// A course with no lessons shows as "Coming soon" automatically.
+
+const SITE = {
+  courses: [
+    {
+      id: "ap-physics-1", name: "AP Physics 1", color: "--physics",
+      units: [
+        { n: 1, title: "Kinematics", lessons: [] },
+        { n: 2, title: "Force and Translational Dynamics", lessons: [] },
+        { n: 3, title: "Work, Energy, and Power", lessons: [] },
+        { n: 4, title: "Linear Momentum", lessons: [
+          { id: "4-1-momentum", num: "4.1", title: "Linear Momentum" },
+          { id: "4-2-impulse", num: "4.2", title: "Change in Momentum and Impulse" },
+          { id: "4-3-conservation", num: "4.3", title: "Conservation of Linear Momentum" },
+          { id: "4-4-collisions", num: "4.4", title: "Elastic and Inelastic Collisions" },
+        ] },
+        { n: 5, title: "Torque and Rotational Dynamics", lessons: [] },
+        { n: 6, title: "Energy and Momentum of Rotating Systems", lessons: [] },
+        { n: 7, title: "Oscillations", lessons: [] },
+        { n: 8, title: "Fluids", lessons: [] },
+      ],
+    },
+    { id: "ap-calc", name: "AP Calculus AB / BC", color: "--calc", units: [
+      { n: 4, title: "Contextual Applications of Differentiation",
+        pacing: "Block pacing: about 5 blocks (4 teaching days and a review day). Test day separate.",
+        days: [{ l: ["4.1", "4.3"] }, { l: ["4.2"], note: "full block" }, { l: ["4.4", "4.5"] }, { l: ["4.6", "4.7"] }, { note: "Review" }],
+        lessons: [
+        { id: "4-1-meaning-in-context", num: "4.1", title: "Interpreting the Meaning of the Derivative in Context" },
+        { id: "4-2-straight-line-motion", num: "4.2", title: "Straight-Line Motion: Connecting Position, Velocity, and Acceleration" },
+        { id: "4-3-rates-in-other-contexts", num: "4.3", title: "Rates of Change in Applied Contexts Other Than Motion" },
+        { id: "4-4-intro-related-rates", num: "4.4", title: "Introduction to Related Rates" },
+        { id: "4-5-solving-related-rates", num: "4.5", title: "Solving Related Rates Problems" },
+        { id: "4-6-local-linearity", num: "4.6", title: "Approximating Values of a Function Using Local Linearity and Linearization" },
+        { id: "4-7-lhospitals-rule", num: "4.7", title: "Using L'Hospital's Rule for Determining Limits of Indeterminate Forms" },
+      ] },
+      { n: 5, title: "Analytical Applications of Differentiation",
+        pacing: "Block pacing: about 7 blocks. Test day separate.",
+        days: [{ l: ["5.1", "5.2"], note: "5.2 through slide 9" }, { l: ["5.3", "5.4"], note: "starts with 5.2 slide 10, Critical Points" }, { l: ["5.5", "5.6"] }, { l: ["5.7", "5.8"] },
+               { l: ["5.9"], note: "full block" }, { l: ["5.10", "5.11"] }, { l: ["5.12"], note: "plus review" }],
+        lessons: [
+        { id: "5-1-mean-value-theorem", num: "5.1", title: "Using the Mean Value Theorem" },
+        { id: "5-2-extreme-value-theorem", num: "5.2", title: "Extreme Value Theorem, Global Versus Local Extrema, and Critical Points" },
+        { id: "5-3-increasing-decreasing", num: "5.3", title: "Determining Intervals on Which a Function Is Increasing or Decreasing" },
+        { id: "5-4-first-derivative-test", num: "5.4", title: "Using the First Derivative Test to Determine Relative (Local) Extrema" },
+        { id: "5-5-candidates-test", num: "5.5", title: "Using the Candidates Test to Determine Absolute (Global) Extrema" },
+        { id: "5-6-concavity", num: "5.6", title: "Determining Concavity of Functions over Their Domains" },
+        { id: "5-7-second-derivative-test", num: "5.7", title: "Using the Second Derivative Test to Determine Extrema" },
+        { id: "5-8-sketching-graphs", num: "5.8", title: "Sketching Graphs of Functions and Their Derivatives" },
+        { id: "5-9-connecting-f-fp-fpp", num: "5.9", title: "Connecting a Function, Its First Derivative, and Its Second Derivative" },
+        { id: "5-10-intro-optimization", num: "5.10", title: "Introduction to Optimization Problems" },
+        { id: "5-11-solving-optimization", num: "5.11", title: "Solving Optimization Problems" },
+        { id: "5-12-implicit-relations", num: "5.12", title: "Exploring Behaviors of Implicit Relations" },
+      ] },
+    ] },
+    { id: "ap-precalc", name: "AP Precalculus", color: "--precalc", units: [
+      { n: 1, title: "Polynomial and Rational Functions", lessons: [
+        { id: "1-2-rates-of-change", num: "1.2", title: "Rates of Change" },
+        { id: "1-5-zeros", num: "1.5", title: "Using Zeros to Write Polynomial Functions" },
+        { id: "1-11-long-division", num: "1.11", title: "Polynomial Long Division" },
+        { id: "1-11-synthetic-division", num: "1.11", title: "Synthetic Division" },
+      ] },
+    ] },
+    { id: "algebra-2", name: "Algebra 2", color: "--algebra", units: [] },
+  ],
+};
+
+// ---------------------------------------------------------
+// Below this line is the machinery. You shouldn't need to edit it.
+// ---------------------------------------------------------
+
+// The site's top folder, worked out from where this file lives, so
+// links work on GitHub and when opening files straight from your computer.
+const ROOT = new URL(".", document.currentScript.src).href;
+
+const lessonCount = (c) => c.units.reduce((sum, u) => sum + u.lessons.length, 0);
+const courseHref = (c) => ROOT + c.id + "/index.html";
+const lessonHref = (c, u, l) => ROOT + c.id + "/unit-" + u.n + "/" + l.id + "/index.html";
+const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[ch]));
+
+const page = document.body.dataset;            // what kind of page this is
+const here = SITE.courses.find((c) => c.id === page.course);
+
+// ----- Header -----
+function buildHeader() {
+  const slot = document.getElementById("site-header");
+  if (!slot) return;
+
+  const courseLinks = SITE.courses.map((c) => {
+    const current = here && c.id === here.id ? ' aria-current="page"' : "";
+    const soon = lessonCount(c) ? "" : '<span class="soon">Coming soon</span>';
+    return `<a href="${courseHref(c)}"${current}><span class="dot" style="--c: var(${c.color})"></span>${esc(c.name)}${soon}</a>`;
+  }).join("");
+
+  // Notes menu: the current course's lessons, or every course's on the home page
+  const notesCourses = (here ? [here] : SITE.courses).filter(lessonCount);
+  let noteLinks = notesCourses.map((c) => {
+    const heading = here ? "" : `<p class="menu-heading">${esc(c.name)}</p>`;
+    const items = c.units.flatMap((u) => u.lessons.map((l) => {
+      const current = l.id === page.lesson ? ' aria-current="page"' : "";
+      return `<a href="${lessonHref(c, u, l)}"${current}><span class="menu-num">${esc(l.num)}</span>${esc(l.title)}</a>`;
+    })).join("");
+    return heading + items;
+  }).join("");
+  if (!noteLinks) noteLinks = '<p class="menu-empty">Notes for this course are coming soon.</p>';
+
+  slot.outerHTML = `
+  <header class="site-header${page.page === "lesson" ? " slim" : ""}">
+    <div class="container">
+      <a class="brand" href="${ROOT}index.html"><strong>Mr. Binschus</strong><span>Math &amp; Physics</span></a>
+      <nav class="site-nav" aria-label="Main">
+        <details class="menu"><summary>Courses</summary><div class="menu-panel">${courseLinks}</div></details>
+        <details class="menu"><summary>Notes</summary><div class="menu-panel">${noteLinks}</div></details>
+        <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+        </button>
+      </nav>
+    </div>
+  </header>`;
+}
+
+// ----- Home page: hexagon tiles -----
+function buildHexes() {
+  const slot = document.getElementById("course-tiles");
+  if (!slot) return;
+  slot.innerHTML = SITE.courses.map((c) => {
+    const open = lessonCount(c) > 0;
+    const name = esc(c.name).replace(/ (\S+ \/ )/, "<br>$1");   // "AP Calculus<br>AB / BC"
+    return `<a class="hex${open ? "" : " is-soon"}" href="${courseHref(c)}"${open ? ` style="--c: var(${c.color})"` : ""}>
+      <div class="hex-ring"><div class="hex-shape"><h3>${name}</h3><span class="tag">${open ? "Open notes" : "Coming soon"}</span></div></div></a>`;
+  }).join("");
+}
+
+// ----- Course page: title + unit timeline -----
+function buildCoursePage() {
+  const slot = document.getElementById("course-timeline");
+  if (!slot || !here) return;
+  document.querySelectorAll("[data-course-name]").forEach((el) => (el.textContent = here.name));
+  document.title = here.name + " | Mr. Binschus Math & Physics";
+  document.body.style.setProperty("--c", `var(${here.color})`);
+
+  if (!lessonCount(here)) {
+    document.querySelectorAll("[data-course-lede]").forEach((el) => el.remove());
+    slot.innerHTML = `<div class="soon-panel"><p class="eyebrow">Coming soon</p>
+      <p>Notes for ${esc(here.name)} aren't posted yet. Check back soon, or pick another course from the <strong>Courses</strong> menu above.</p>
+      <a class="btn btn-outline" href="${ROOT}index.html">Back to all courses</a></div>`;
+    return;
+  }
+  slot.innerHTML = `<ol class="timeline">` + here.units.map((u) => {
+    const has = u.lessons.length > 0;
+    const link = (l) =>
+      `<li><a class="lesson-link" href="${lessonHref(here, u, l)}"><span class="num">${esc(l.num)}</span>${esc(l.title)}<span class="go" aria-hidden="true">&rarr;</span></a></li>`;
+    let body = `<p class="empty">Notes coming soon</p>`;
+    if (has && u.days) {
+      // Block-pacing groups: lessons taught on the same day sit together under a small "Day" tag
+      const used = new Set();
+      body = u.days.map((d, i) => {
+        const ls = (d.l || []).map((n) => u.lessons.find((l) => l.num === n)).filter(Boolean);
+        ls.forEach((l) => used.add(l));
+        if (!ls.length && !d.note) return "";
+        const note = d.note ? `<span class="day-note">${esc(d.note)}</span>` : "";
+        const list = ls.length ? `<ul class="lesson-list">${ls.map(link).join("")}</ul>` : "";
+        return `<div class="day"><p class="day-tag">Day ${i + 1}${note}</p>${list}</div>`;
+      }).join("");
+      const rest = u.lessons.filter((l) => !used.has(l));
+      if (rest.length) body += `<ul class="lesson-list">${rest.map(link).join("")}</ul>`;
+    } else if (has) {
+      body = `<ul class="lesson-list">${u.lessons.map(link).join("")}</ul>`;
+    }
+    const pacing = has && u.pacing ? `<p class="unit-pacing">${esc(u.pacing)}</p>` : "";
+    const node = `<span class="unit-node" aria-hidden="true">${u.n}</span>`;
+    if (!has) return `<li class="unit">${node}<h2 class="unit-title">Unit ${u.n}: ${esc(u.title)}</h2>${body}</li>`;
+    // Units with lessons fold open and closed (closed by default unless it's the course's only unit with lessons)
+    const count = u.lessons.length + (u.lessons.length === 1 ? " lesson" : " lessons");
+    const open = here.units.filter((x) => x.lessons.length).length === 1 ? " open" : "";
+    return `<li class="unit has-lessons">${node}<details class="unit-fold"${open}>
+      <summary><h2 class="unit-title">Unit ${u.n}: ${esc(u.title)}</h2><span class="unit-count">${count}</span><span class="fold-icon" aria-hidden="true"></span></summary>
+      ${pacing}${body}</details></li>`;
+  }).join("") + `</ol>`;
+}
+
+// ----- Lesson page: breadcrumb, title, course color -----
+function buildLessonPage() {
+  if (page.page !== "lesson" || !here) return;
+  document.body.style.setProperty("--c", `var(${here.color})`);
+  for (const u of here.units) {
+    const l = u.lessons.find((x) => x.id === page.lesson);
+    if (!l) continue;
+    const crumb = document.getElementById("breadcrumb");
+    if (crumb) crumb.innerHTML = `<a href="${courseHref(here)}">${esc(here.name)}</a> <span aria-hidden="true">/</span> Unit ${u.n}: ${esc(u.title)}`;
+    document.title = `Topic ${l.num} – ${l.title} | ${here.name}`;
+    document.querySelectorAll("[data-lesson-title]").forEach((el) => (el.textContent = `Topic ${l.num} – ${l.title}`));
+  }
+  // Phones: slides are too small to read upright, so show a tip (CSS shows it only on small screens)
+  const frame = document.querySelector(".show-frame");
+  if (frame && !document.querySelector(".phone-tip")) {
+    const tip = document.createElement("p");
+    tip.className = "phone-tip";
+    tip.textContent = "On a phone? Turn it sideways and tap Full screen so the slides are big enough to read.";
+    frame.before(tip);
+  }
+}
+
+// ----- Footer (every page) -----
+function buildFooter() {
+  if (document.querySelector(".site-footer")) return;
+  const f = document.createElement("footer");
+  f.className = "site-footer";
+  f.innerHTML = `<div class="container">&copy; 2026 Roger Binschus &middot; Mr. Binschus Math &amp; Physics</div>`;
+  document.body.appendChild(f);
+}
+
+buildHeader();
+buildFooter();
+buildHexes();
+buildCoursePage();
+buildLessonPage();
+
+// ----- Light/dark switch (remembers the choice on this device) -----
+(function () {
+  const root = document.documentElement;
+  const prefersDark = window.matchMedia("(prefers-color-scheme: dark)");
+  const currentTheme = () => root.dataset.theme || (prefersDark.matches ? "dark" : "light");
+  function updateToggle() {
+    const btn = document.querySelector(".theme-toggle");
+    if (!btn) return;
+    const dark = currentTheme() === "dark";
+    btn.setAttribute("aria-label", dark ? "Switch to light mode" : "Switch to dark mode");
+    btn.setAttribute("aria-pressed", String(dark));
+  }
+  document.addEventListener("click", (e) => {
+    if (!e.target.closest(".theme-toggle")) return;
+    const next = currentTheme() === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("theme", next); } catch (err) { /* storage blocked: still switches for this visit */ }
+    updateToggle();
+  });
+  prefersDark.addEventListener("change", updateToggle);
+  updateToggle();
+})();
+
+// ----- Menus: close on outside click or Escape; one open at a time -----
+document.addEventListener("click", (e) => {
+  document.querySelectorAll("details.menu[open]").forEach((m) => { if (!m.contains(e.target)) m.removeAttribute("open"); });
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key !== "Escape") return;
+  document.querySelectorAll("details.menu[open]").forEach((m) => { m.removeAttribute("open"); m.querySelector("summary").focus(); });
+});
+document.querySelectorAll("details.menu").forEach((menu) => {
+  menu.addEventListener("toggle", () => {
+    if (!menu.open) return;
+    document.querySelectorAll("details.menu[open]").forEach((o) => { if (o !== menu) o.removeAttribute("open"); });
+  });
+});

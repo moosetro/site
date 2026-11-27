@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Topic 4.3 – Conservation of Linear Momentum | AP Physics 1</title>
+<link rel="stylesheet" href="../../../style.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../../site.js" defer></script>
+</head>
+<body data-page="lesson" data-course="ap-physics-1" data-lesson="4-3-conservation">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="lesson-head">
+    <div>
+      <p class="breadcrumb" id="breadcrumb"></p>
+      <h1 data-lesson-title>Topic 4.3 – Conservation of Linear Momentum</h1>
+    </div>
+    <button class="btn btn-outline btn-sm" type="button" id="go-full">Full screen</button>
+    <!-- When the unit is finished, the Notes and Practice Set PDF buttons go here:
+    <nav class="downloads" aria-label="Printables">
+      <a class="btn btn-outline btn-sm" href="notes.pdf" target="_blank" rel="noopener">Notes <span class="file">PDF</span></a>
+      <a class="btn btn-outline btn-sm" href="practice-set.pdf" target="_blank" rel="noopener">Practice Set <span class="file">PDF</span></a>
+    </nav> -->
+  </div>
+
+  <div class="show-frame">
+    <iframe id="show" src="slideshow.html" title="Topic 4.3 – Conservation of Linear Momentum slideshow" allow="fullscreen" allowfullscreen></iframe>
+  </div>
+  <p class="frame-tip muted">Click the slide, or press <kbd>&rarr;</kbd> or <kbd>Space</kbd>, to step forward. <kbd>&larr;</kbd> steps back.</p>
+
+</main>
+<script>
+  // Full screen for class; puts keyboard focus on the slideshow so the
+  // arrow keys and a presentation clicker work right away.
+  (function () {
+    const show = document.getElementById("show");
+    const focusShow = () => { try { show.contentWindow.focus(); } catch (e) {} };
+    show.addEventListener("load", focusShow);
+    document.getElementById("go-full").addEventListener("click", () => {
+      const req = show.requestFullscreen || show.webkitRequestFullscreen;
+      if (req) req.call(show);
+      else window.location.href = "slideshow.html"; // iPhone: open the slides on their own page
+      focusShow();
+    });
+  })();
+</script>
+</body>
+</html>

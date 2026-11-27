@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 1.11 – Polynomial Long Division</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&family=STIX+Two+Text:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+/* Layout: full-screen slide deck, one idea per slide; division slides = big board left, narration right. Dark-first, matches the rate-of-change deck. */
+:root{
+  --bg:#0d1221;--panel:#171f37;--panel2:#1d2643;--line:rgba(255,255,255,.1);
+  --ink:#eef1f8;--muted:#98a3c4;--curve:#5aa9ff;--secant:#ff9f43;--tangent:#2ee6a6;
+  --a:#ff6b9a;--b:#ffd166;--accent:#9b8cff;--grid:rgba(255,255,255,.06);--axis:rgba(255,255,255,.42);
+  --shadow:0 20px 50px rgba(0,0,0,.35);color-scheme:dark;
+  --display:'Space Grotesk',Inter,system-ui,sans-serif;--body:Inter,system-ui,sans-serif;
+  --math:'STIX Two Text','Cambria Math',Georgia,serif;--mono:'JetBrains Mono',ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f6f4ee;--panel:#ffffff;--panel2:#f1eee6;--line:rgba(0,0,0,.11);
+  --ink:#1a2134;--muted:#5b6581;--curve:#1A62BE;--secant:#B34700;--tangent:#047857;
+  --a:#B8245A;--b:#8A6100;--accent:#5a46d6;--grid:rgba(0,0,0,.07);--axis:rgba(0,0,0,.45);
+  --shadow:0 14px 34px rgba(0,0,0,.08);color-scheme:light}}
+:root[data-theme="light"]{
+  --bg:#f6f4ee;--panel:#ffffff;--panel2:#f1eee6;--line:rgba(0,0,0,.11);
+  --ink:#1a2134;--muted:#5b6581;--curve:#1A62BE;--secant:#B34700;--tangent:#047857;
+  --a:#B8245A;--b:#8A6100;--accent:#5a46d6;--grid:rgba(0,0,0,.07);--axis:rgba(0,0,0,.45);
+  --shadow:0 14px 34px rgba(0,0,0,.08);color-scheme:light}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden}
+#deck{position:fixed;inset:0}
+.slide{position:absolute;inset:0;padding:clamp(16px,3vw,40px) clamp(16px,4vw,60px) 90px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:translateX(70px);overflow-y:auto;overflow-x:hidden;
+  transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s linear .7s}
+.slide.past{transform:translateX(-70px)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.wrap{max-width:1320px;width:100%;margin:auto;position:relative;z-index:1}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:clamp(24px,2.9vw,42px);margin-bottom:.4em;line-height:1.15}
+h3{font-size:clamp(18px,1.55vw,23px);margin-bottom:.35em}
+.kicker{color:var(--accent);text-transform:uppercase;letter-spacing:.16em;font-size:clamp(11px,1vw,14px);font-weight:700;margin-bottom:.6em}
+p,li{font-size:clamp(15px,1.35vw,20px);line-height:1.5;margin:.35em 0}
+.muted{color:var(--muted)}
+.m{font-family:var(--math);font-style:italic}
+i{font-family:var(--math)}
+.mathy,.prob{font-family:var(--math);font-weight:500}
+.prob{font-size:clamp(24px,2.8vw,42px)}
+.prob i,.mathy i,.eq i,.eqline i,.answer i{font-style:italic}
+sup{font-size:.62em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em;line-height:1.3}
+.frac>span:first-child{border-bottom:2px solid currentColor;padding:0 .3em .08em}
+.frac>span:last-child{padding:.08em .3em 0}
+.eq{font-family:var(--math);font-size:clamp(18px,1.8vw,27px);line-height:1.8}
+.ca{color:var(--a)}.cb{color:var(--b)}.cs{color:var(--secant)}.ct{color:var(--tangent)}.cc{color:var(--curve)}.cx{color:var(--accent)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,44px);align-items:center}
+.split.even{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(12px,1.5vw,22px);box-shadow:var(--shadow)}
+.plotbox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:6px;box-shadow:var(--shadow)}
+.callout{border-left:4px solid var(--tangent);background:var(--panel2);padding:10px 16px;border-radius:0 12px 12px 0;margin-top:.7em}
+.callout.s{border-color:var(--secant)}.callout.x{border-color:var(--accent)}
+.callout p{margin:.2em 0}
+[data-step]{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+[data-step].show{opacity:1;transform:none}
+.num{display:inline-grid;place-items:center;width:1.6em;height:1.6em;border-radius:50%;background:var(--accent);color:#fff;font-weight:700;font-size:.8em;margin-right:.45em;vertical-align:.1em}
+
+/* ---------- hero ---------- */
+.hero h1{font-size:clamp(42px,6.8vw,100px);line-height:1;margin:.1em 0 .25em}
+.hero .lead{font-size:clamp(18px,2vw,28px);color:var(--muted);max-width:30ch}
+.grad{background:linear-gradient(90deg,var(--secant),var(--tangent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-board{position:absolute;right:3vw;top:50%;transform:translateY(-50%) rotate(-4deg);opacity:.16;pointer-events:none;font-size:1.2vw}
+
+/* ---------- division board ---------- */
+.bgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(14px,2.4vw,36px);align-items:start}
+.bwrap{overflow-x:auto;padding:clamp(14px,2vw,28px) 12px;min-width:0}
+.board{display:grid;position:relative;font-family:var(--math);font-size:clamp(19px,2.1vw,34px);grid-auto-rows:1.8em;column-gap:.12em;width:max-content;margin:0 auto}
+.board.numeric{font-size:clamp(26px,3vw,48px);column-gap:.04em;grid-auto-rows:1.5em}
+.board i{font-style:italic}
+.divisor{grid-row:2;grid-column:1;justify-self:end;align-self:center;white-space:nowrap;padding-right:.55em;color:var(--curve);border-radius:.3em;transition:background .35s,box-shadow .35s}
+.divisor .t{border-radius:.25em;transition:background .35s,box-shadow .35s}
+.bracket{grid-row:2;border-top:3px solid var(--ink);position:relative;z-index:1}
+.bracket::before{content:"";position:absolute;left:-.2em;top:-3px;bottom:.08em;width:.36em;border-right:3px solid var(--ink);border-radius:0 100% 100% 0/0 50% 50% 0}
+.board.numeric .bracket{margin-left:-.12em}
+.cell{display:flex;align-items:center;justify-content:center;white-space:nowrap;padding:0 .22em;border-radius:.3em;position:relative;z-index:2;
+  opacity:0;transform:translateY(.35em) scale(.9);
+  transition:opacity .45s ease,transform .55s cubic-bezier(.2,.8,.2,1),background .35s,box-shadow .35s,color .35s}
+.board.numeric .cell{padding:0 .1em}
+.cell.on{opacity:1;transform:none}
+.cell .sg{display:inline-block;min-width:.62em;text-align:center;margin-right:.16em;transition:color .35s}
+.cell .sg:empty{min-width:0;margin:0}
+.cell.q{color:var(--tangent);font-weight:600}
+.cell.p{color:var(--secant)}
+.cell.gl::before{content:"−(";position:absolute;right:calc(100% - .1em);color:var(--a);font-weight:600;opacity:0;transform:scale(1.6);transition:opacity .45s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.cell.gr::after{content:")";position:absolute;left:calc(100% - .1em);color:var(--a);font-weight:600;opacity:0;transform:scale(1.6);transition:opacity .45s,transform .5s cubic-bezier(.2,.8,.2,1)}
+.cell.grp::before,.cell.grp::after{opacity:1;transform:none}
+.cell.ph{color:var(--accent)}
+.cell.neg::before{content:"−";position:absolute;left:-.4em;color:var(--secant)}
+.hl{background:color-mix(in srgb,var(--b) 24%,transparent)!important;box-shadow:0 0 0 2px var(--b)}
+.hlq{background:color-mix(in srgb,var(--tangent) 18%,transparent)!important;box-shadow:0 0 0 2px var(--tangent)}
+.rule{align-self:end;height:0;border-top:2.5px solid var(--ink);transform:scaleX(0);transform-origin:left;transition:transform .6s cubic-bezier(.2,.8,.2,1);z-index:1;margin:0 .1em}
+.rule.on{transform:none}
+
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.phases{display:flex;flex-wrap:wrap;gap:6px}
+.phases span{padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--muted);font-weight:600;font-size:clamp(13px,1.05vw,16px);transition:all .35s}
+.phases span b{font-family:var(--math);margin-right:.25em}
+.phases span.on{background:var(--accent);border-color:transparent;color:#fff;transform:scale(1.06)}
+.narr .cnt{font:600 12px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:6px}
+.narr .txt{font-size:clamp(16px,1.4vw,21px);line-height:1.55}
+.narr .txt.fade{animation:fadeUp .45s ease}
+.eqline{font-family:var(--math);font-size:1.18em;margin:.45em 0;padding:.3em .6em;background:var(--panel2);border-radius:10px;display:block}
+.ans .eq{font-size:clamp(17px,1.6vw,24px)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- card grids ---------- */
+.dmsb{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(10px,1.6vw,20px);margin-top:18px}
+.dmsb .card .sym{font-family:var(--math);font-size:clamp(34px,3.4vw,52px);line-height:1;color:var(--accent);margin-bottom:6px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.8vw,22px)}
+.three .card{border-top:4px solid var(--accent)}
+.three .card:nth-child(1){border-top-color:var(--tangent)}
+.three .card:nth-child(2){border-top-color:var(--secant)}
+.big{font-size:clamp(22px,2.6vw,40px)}
+.why-list>div{margin:.2em 0}
+.why-list h3{margin:0}
+.why-list p{margin:.15em 0 .5em;color:var(--muted)}
+.two.why-list p{color:var(--ink)}
+
+/* ---------- plot ---------- */
+svg.plot{width:100%;height:auto;display:block}
+.plot .gl{stroke:var(--grid);stroke-width:1}
+.plot .ax{stroke:var(--axis);stroke-width:1.6}
+.plot .tk{fill:var(--muted);font:500 12px Inter,sans-serif}
+.plot .curve{fill:none;stroke:var(--curve);stroke-width:3.2;stroke-linecap:round}
+.plot .qcurve{fill:none;stroke:var(--tangent);stroke-width:2.6;stroke-dasharray:9 6}
+.plot .asym{stroke:var(--muted);stroke-width:1.6;stroke-dasharray:4 5}
+.plot .lbl{font:700 14px Inter,sans-serif;paint-order:stroke;stroke:var(--panel);stroke-width:5px}
+.plot .fade{transition:opacity .5s}
+
+/* ---------- CRC demo ---------- */
+.bits{display:flex;gap:5px;flex-wrap:wrap;margin:6px 0 10px}
+.bit{font:700 clamp(15px,1.3vw,19px) var(--mono);width:2em;height:2.2em;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer;transition:background .25s,color .25s,transform .2s}
+.bit:hover{border-color:var(--accent)}
+.bit:focus-visible,.btn:focus-visible,#nav button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.bit.ck{color:var(--tangent);border-color:color-mix(in srgb,var(--tangent) 50%,transparent)}
+.bit.bad{background:var(--a);color:#111;transform:translateY(-3px)}
+.bit.sep{margin-left:10px}
+.crcbox{overflow-x:auto;background:var(--panel2);border-radius:12px;padding:10px 14px}
+.crc{font:500 clamp(13px,1.1vw,16px)/1.5 var(--mono)}
+.crc div{width:max-content;white-space:pre}
+.crc .g{color:var(--secant);border-bottom:2px solid var(--secant)}
+.crc .r{color:var(--tangent);font-weight:700}
+.crc .z{color:var(--muted)}
+.status{font-weight:700;font-size:clamp(16px,1.4vw,21px);margin-top:8px}
+.status.ok{color:var(--tangent)}.status.bad{color:var(--a)}
+.btn{font:600 clamp(14px,1.1vw,16px) var(--body);color:var(--ink);background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 14px;cursor:pointer}
+.btn:hover{border-color:var(--accent)}
+.lab{font-weight:600;font-size:clamp(14px,1.15vw,17px);margin-top:4px}
+
+/* ---------- chrome ---------- */
+#progress{position:fixed;top:0;left:0;height:4px;background:linear-gradient(90deg,var(--accent),var(--tangent));z-index:20;transition:width .5s}
+#nav{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:4px;align-items:center;z-index:20;background:color-mix(in srgb,var(--panel) 90%,transparent);backdrop-filter:blur(8px);border:1px solid var(--line);border-radius:14px;padding:6px;max-width:calc(100vw - 28px);flex-wrap:wrap;justify-content:flex-end}
+#nav button{background:transparent;border:0;color:var(--ink);font:600 15px var(--body);padding:8px 11px;border-radius:9px;cursor:pointer}
+#nav button:hover{background:var(--panel2)}
+#nav .count{font:600 13px var(--mono);color:var(--muted);min-width:4.5em;text-align:center}
+#nav .dots{display:flex;gap:3px;margin:0 4px;flex-wrap:wrap;max-width:200px}
+#nav .dots i{width:6px;height:6px;border-radius:50%;background:var(--line);transition:background .3s}
+#nav .dots i.on{background:var(--accent)}
+#hint{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(18px + env(safe-area-inset-bottom,0px));font-size:12px;color:var(--muted);z-index:20}
+#menu{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);z-index:30;display:none;overflow:auto;padding:40px 20px}
+#menu.open{display:block}
+#menu .grid{max-width:1000px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+#menu button{text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:14px;font:600 15px var(--body);cursor:pointer}
+#menu button:hover,#menu button.cur{border-color:var(--accent)}
+#menu button span{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+@media (prefers-reduced-motion: reduce){*,*::before{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+
+/* ===== Accessibility resize (matches the AP Physics style guide) =====
+   Fixed 1920 x 1080 canvas scaled to the window; titles ~76px, body 42-48px, nothing under 40px. */
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic}
+:root{--body:"Atkinson Hyperlegible",Inter,system-ui,sans-serif;--onaccent:#0d1221}
+:root[data-theme="light"]{--onaccent:#fff}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--onaccent:#fff}}
+#deck{inset:auto;position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%);transform-origin:center}
+.slide{padding:44px 90px 116px;overflow:hidden}
+.wrap{max-width:1740px}
+h2{font-size:76px;line-height:1.08}
+h3{font-size:46px}
+.kicker{font-size:40px;letter-spacing:0;text-transform:none}
+p,li{font-size:44px;line-height:1.35}
+.prob{font-size:64px}
+.eq{font-size:52px;line-height:1.6}
+.split{gap:60px}
+.card{padding:20px 28px;border-radius:22px}
+.callout{border-left-width:8px;padding:14px 26px;margin-top:22px}
+.num{color:var(--onaccent)}
+.hero h1{font-size:150px}
+.hero .lead{font-size:52px;max-width:24ch}
+.hero-board{font-size:40px;right:70px}
+.bgrid{gap:44px}
+.bwrap{padding:26px 16px}
+.board{font-size:48px;grid-auto-rows:1.55em}
+.bgrid{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}
+.phases.none{display:none}
+.num{font-size:40px}
+.board.numeric{font-size:60px;grid-auto-rows:1.3em}
+.phases{gap:12px}
+.phases span{font-size:40px;padding:4px 20px;border-width:2px}
+.phases span.on{color:var(--onaccent)}
+.side{gap:18px}
+.narr .cnt{font:600 40px var(--body);text-transform:none;letter-spacing:0;margin-bottom:8px}
+.narr .txt{font-size:42px;line-height:1.35}
+.eqline{font-size:1em;padding:.2em .5em;margin:.35em 0}
+.ans .eq{font-size:46px;line-height:1.45}
+.callout.ans{margin-top:4px;padding:8px 22px}
+.narr .txt{line-height:1.3}
+.dmsb{gap:28px;margin-top:26px}
+.dmsb .card .sym{font-size:84px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px;margin-top:10px}
+.two .card{border-top:8px solid var(--accent)}
+.two .card:nth-child(1){border-top-color:var(--tangent)}
+.two .card:nth-child(2){border-top-color:var(--secant)}
+.big{font-size:60px}
+.plot .tk{font:500 26px Inter,sans-serif}
+.plot .lbl{font:700 28px Inter,sans-serif;stroke-width:8px}
+.bits{gap:10px;margin:10px 0 14px}
+.bit{font:700 40px var(--mono);width:1.9em;height:1.9em;border-radius:12px}
+.bit.sep{margin-left:20px}
+.crcbox{padding:12px 18px}
+.crc{font:500 40px/1.18 var(--mono)}
+.status{font-size:44px}
+.btn{font:600 40px var(--body);padding:6px 26px;border-radius:14px}
+.lab{font-size:42px}
+#hint{display:none}
+#nav{gap:6px;padding:8px}
+#nav button{font:600 22px var(--body);min-width:48px;min-height:48px}
+#nav .count{font:600 20px var(--mono);color:var(--ink)}
+#nav .dots i{width:9px;height:9px}
+#menu .grid{max-width:1300px;grid-template-columns:repeat(auto-fill,minmax(280px,1fr))}
+#menu button{font:600 22px var(--body);padding:16px}
+#menu button span{font-size:18px}
+</style>
+</head><body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide" id="s-title" data-title="Title">
+  <div class="wrap hero">
+    <div class="kicker">AP Precalculus · Topic 1.11</div>
+    <h1>Polynomial<br><span class="grad">Long Division</span></h1>
+    <p class="lead">The same four moves you used on 5467 ÷ 13, now with <span class="m">x</span>.</p>
+    <p class="muted" style="margin-top:2em">Press <b>→</b> or <b>Space</b> to begin</p>
+  </div>
+  <div class="hero-board" aria-hidden="true"><div class="board" id="b-hero"></div></div>
+</section>
+
+<!-- 2 WARM-UP -->
+<section class="slide bslide" id="s-warm" data-title="Warm-up: 5467 ÷ 13"></section>
+
+<!-- 3 BRIDGE -->
+<section class="slide" id="s-bridge" data-title="Numbers are polynomials in disguise" data-steps="2">
+  <div class="wrap">
+    <div class="kicker">Same moves, new numbers</div>
+    <h2>A number is a polynomial in disguise</h2>
+    <div class="card mathy big" style="text-align:center;line-height:1.6">
+      <div>5467 = 5·<span class="cx">10</span><sup>3</sup> + 4·<span class="cx">10</span><sup>2</sup> + 6·<span class="cx">10</span> + 7</div>
+      <div data-step="1">Swap each <span class="cx">10</span> for <span class="cx"><i>x</i></span>: &nbsp;5<span class="cx"><i>x</i></span><sup>3</sup> + 4<span class="cx"><i>x</i></span><sup>2</sup> + 6<span class="cx"><i>x</i></span> + 7 &nbsp;and&nbsp; 13 → <span class="cx"><i>x</i></span> + 3</div>
+    </div>
+    <div data-step="2" class="callout x"><p>Each power of <span class="m">x</span> gets its own column, like ones, tens, and hundreds. The only difference: with polynomials, nothing ever carries or borrows between columns.</p></div>
+  </div>
+</section>
+
+<!-- 3b THE FOUR MOVES -->
+<section class="slide" id="s-moves" data-title="The four moves">
+  <div class="wrap">
+    <div class="kicker">Same moves, new numbers</div>
+    <h2>The four moves</h2>
+    <div>
+      <div class="dmsb">
+        <div class="card"><div class="sym">÷</div><h3>Divide</h3><p class="muted">First term ÷ first term. Write the answer on top.</p></div>
+        <div class="card"><div class="sym">×</div><h3>Multiply</h3><p class="muted">That answer times the whole divisor. Write it underneath.</p></div>
+        <div class="card"><div class="sym">−</div><h3>Subtract</h3><p class="muted">Wrap the product in −( ) and subtract column by column.</p></div>
+        <div class="card"><div class="sym">↓</div><h3>Bring down</h3><p class="muted">Pull down what’s left. Repeat until nothing is left.</p></div>
+      </div>
+      <p class="muted" style="margin-top:14px"><b style="color:var(--ink)">Before you start:</b> write the powers in order, highest first, and put a 0 in for any missing power.</p>
+    </div>
+  </div>
+</section>
+
+<!-- 4–7 EXAMPLES -->
+<section class="slide bslide" id="s-ex1" data-title="Example 1: ÷ (x − 2)"></section>
+<section class="slide bslide" id="s-ex2" data-title="Example 2: ÷ (x² + 8)"></section>
+<section class="slide bslide" id="s-ex3" data-title="Example 3: ÷ (3x − 2)"></section>
+<section class="slide bslide" id="s-ex4" data-title="Example 4: ÷ (x + 1)"></section>
+
+<!-- 8a WHY: ZEROS AND REMAINDERS -->
+<section class="slide" id="s-why1" data-title="Why it's useful: zeros and remainders" data-steps="2">
+  <div class="wrap">
+    <div class="kicker">Why bother?</div>
+    <h2>What long division does for you in math class</h2>
+    <div class="two why-list">
+      <div class="card" data-step="1"><h3><span class="num">1</span>Find zeros and factor</h3><p>A remainder of 0 means the divisor is a factor. In Example 1, <span class="m">x</span> − 2 divided evenly, so <span class="m">x</span> = 2 is a zero. The leftover quadratic <span class="m">x</span>² + 6<span class="m">x</span> − 4 gives the other two: <span class="m">x</span> = −3 ± √13.</p></div>
+      <div class="card" data-step="2"><h3><span class="num">2</span>The Remainder Theorem</h3><p>Dividing by <span class="m">x</span> − <span class="m">c</span> leaves a remainder of <span class="m">f</span>(<span class="m">c</span>). Example 4 left −4, and <span class="m">f</span>(−1) = −4.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8b WHY: GRAPHS AND CALCULUS -->
+<section class="slide" id="s-why" data-title="Why it's useful: graphs and calculus" data-steps="2">
+  <div class="wrap split" style="grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr)">
+    <div>
+      <div class="kicker">Why bother?</div>
+      <h2>Graphs and calculus</h2>
+      <div class="why-list">
+        <div data-step="1"><h3><span class="num">3</span>See the shape of a graph</h3><p>Example 3 says <span class="m">f</span>(<span class="m">x</span>) = 2<span class="m">x</span>² − 3<span class="m">x</span> + 2 + <span class="frac"><span>10</span><span>3<span class="m">x</span> − 2</span></span>. Near <span class="m">x</span> = ⅔ the fraction blows up: a <b>vertical asymptote</b>. Far away it shrinks toward 0, so the graph hugs the parabola, a <b>curved asymptote</b>.</p></div>
+        <div data-step="2"><h3><span class="num">4</span>Set up calculus</h3><p>In AP Calculus BC, fractions like these are hard to integrate as they are. Divide first, and you get a polynomial plus a simple fraction. Both are easy.</p></div>
+      </div>
+    </div>
+    <div class="plotbox" id="plotWhy"></div>
+  </div>
+</section>
+
+<!-- 9a REAL WORLD: ERRORS -->
+<section class="slide" id="s-world" data-title="Real-world uses: catching and fixing errors" data-steps="2">
+  <div class="wrap">
+    <div class="kicker">Out in the world</div>
+    <h2>Computers do polynomial long division billions of times a second</h2>
+    <div class="two">
+      <div class="card" data-step="1"><h3>Catching errors</h3><p>Every Wi‑Fi and Ethernet packet, ZIP file, and PNG image carries a <b>CRC check</b>. The sender divides the data by a fixed polynomial and attaches the remainder. The receiver divides again. A different remainder means the data got damaged on the way.</p></div>
+      <div class="card" data-step="2"><h3>Fixing errors</h3><p><b>Reed–Solomon codes</b> are built on polynomial arithmetic. They're in QR codes, CDs and DVDs, and deep-space probes like Voyager. It's why a QR code with a smudge or a logo in the middle still scans.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9b REAL WORLD: CRYPTOGRAPHY -->
+<section class="slide" id="s-world2" data-title="Real-world uses: cryptography" data-steps="2">
+  <div class="wrap">
+    <div class="kicker">Out in the world</div>
+    <h2>Keeping secrets</h2>
+    <div class="card" style="border-top:8px solid var(--accent)" data-step="1"><h3>Cryptography</h3><p><b>AES</b>, the encryption behind HTTPS and banking apps, multiplies bytes as polynomials, then keeps the remainder after dividing by <span class="m">x</span>⁸ + <span class="m">x</span>⁴ + <span class="m">x</span>³ + <span class="m">x</span> + 1. Newer <b>post-quantum</b> encryption (ML-KEM, a 2024 U.S. standard) keeps remainders after dividing by <span class="m">x</span>²⁵⁶ + 1.</p></div>
+    <div data-step="2" class="callout x"><p><b>The twist:</b> in these systems the coefficients are only 0 and 1, and 1 + 1 = 0. Strange arithmetic, but the four moves are exactly the ones you just did. Next slide: try one.</p></div>
+  </div>
+</section>
+
+<!-- 10 CRC DEMO -->
+<section class="slide" id="s-crc" data-title="Try it: catch a transmission error">
+  <div class="wrap">
+    <div class="kicker">Try it · How your Wi‑Fi catches mistakes</div>
+    <h2>Long division with only 0s and 1s</h2>
+    <p class="muted" style="margin-top:0"><b class="cs" style="font-family:var(--mono)">10011</b> means <span class="m">x</span>⁴ + <span class="m">x</span> + 1. Subtract = “are the bits different?”</p>
+    <div class="split even" style="align-items:start">
+      <div class="card">
+        <div class="lab">1 · Sender: tap to change</div>
+        <div class="bits" id="msgBits"></div>
+        <div class="crcbox"><div class="crc" id="crcWork"></div></div>
+        <p style="margin-bottom:0">Check bits (the remainder): <b class="ct" id="crcRem" style="font-family:var(--mono)"></b></p>
+      </div>
+      <div class="card">
+        <div class="lab">2 · Receiver: tap to add static</div>
+        <div class="bits" id="rxBits"></div>
+        <p style="margin:0">It divides everything it got by <b class="cs" style="font-family:var(--mono)">10011</b>.</p>
+        <p style="margin:.3em 0 0">Remainder: <b id="rxRem" style="font-family:var(--mono)"></b></p>
+        <div class="status" id="rxStatus"></div>
+        <div style="margin-top:10px"><button class="btn" id="rxReset">Clear the static</button></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 11 SUMMARY -->
+<section class="slide" id="s-summary" data-title="Summary">
+  <div class="wrap">
+    <div class="kicker">Summary</div>
+    <h2>What to remember</h2>
+    <div class="dmsb">
+      <div class="card"><h3 class="cx">Set up</h3><p>Powers in order, highest first. A 0 placeholder for any missing power, in the dividend <i>or</i> the divisor.</p></div>
+      <div class="card"><h3 class="cs">Repeat four moves</h3><p>Divide, multiply, subtract the whole group −( ), bring down.</p></div>
+      <div class="card"><h3 class="ct">Write the answer</h3><p class="eq" style="margin:0;font-size:44px">quotient + <span class="frac"><span>remainder</span><span>divisor</span></span></p></div>
+      <div class="card"><h3>Check it</h3><p>divisor × quotient + remainder = dividend. Or, for <span class="m">x</span> − <span class="m">c</span>, check that <span class="m">f</span>(<span class="m">c</span>) = remainder.</p></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div id="hint">→ / Space next · ← back · O slide list · T light/dark · F full screen</div>
+<div id="nav">
+  <button id="bMenu" title="Slide list (O)" aria-label="Slide list">☰</button>
+  <button id="bPrev" title="Back (←)" aria-label="Back">←</button>
+  <span class="dots" id="dots"></span>
+  <span class="count" id="count"></span>
+  <button id="bNext" title="Next (→)" aria-label="Next">→</button>
+  <button id="bTheme" title="Light/dark (T)" aria-label="Light or dark">◐</button>
+  <button id="bFull" title="Full screen (F)" aria-label="Full screen">⛶</button>
+</div>
+<div id="menu"><div class="grid" id="menuGrid"></div></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function S(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const H={};
+
+/* ---------- math formatting ---------- */
+const neg=c=>c<0||Object.is(c,-0);
+function body(c,d){const a=Math.abs(c);const co=(a===1&&d>0)?'':String(a);return co+(d===0?'':d===1?'<i>x</i>':`<i>x</i><sup>${d}</sup>`);}
+function mono(c,d){return (neg(c)?'−':'')+body(c,d);}
+function poly(ts){return ts.map(([c,d],k)=>k===0?mono(c,d):(neg(c)?' − ':' + ')+body(c,d)).join('');}
+const frac=(n,d)=>`<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+/* turn plain text like "x^3 - 2x" into math HTML (only outside tags) */
+function M(s){return s.replace(/(<[^>]+>)|([^<]+)/g,(m,tag,txt)=>tag?tag:txt.replace(/-/g,'−').replace(/(?<![A-Za-z])x(?![a-wyzA-Z])(\^(\d+))?/g,(mm,_,e)=>e?`<i>x</i><sup>${e}</sup>`:'<i>x</i>'));}
+
+/* ---------- board renderer ---------- */
+function renderBoard(el,B){
+  el.innerHTML='';el.className='board'+(B.num?' numeric':'');
+  el.style.gridTemplateColumns=`auto repeat(${B.cols},${B.num?'minmax(.68em,auto)':'minmax(2.7em,auto)'})`;
+  const map={};
+  const dv=document.createElement('div');dv.className='divisor';
+  dv.innerHTML=B.divisor.map((t,j)=>`<span class="t" data-j="${j}"${t.in?` data-in="${t.in}"`:''}>${t.h}</span>`).join('');
+  el.appendChild(dv);map.dv=dv;$$('.t',dv).forEach(s=>map['dv'+s.dataset.j]=s);
+  const br=document.createElement('div');br.className='bracket';br.style.gridColumn=`2 / span ${B.cols}`;el.appendChild(br);
+  B.lines.forEach(L=>{const e=document.createElement('div');e.className='rule';e.style.gridRow=L.r+1;e.style.gridColumn=`${L.c0+2} / ${L.c1+3}`;el.appendChild(e);L.el=e;});
+  B.cells.forEach(C=>{const e=document.createElement('div');e.className='cell '+(C.cls||'');e.style.gridRow=C.r+1;e.style.gridColumn=C.c+2;
+    e.innerHTML=C.sA!==undefined?`<span class="sg">${C.sA}</span><span class="tm">${C.h}</span>`:C.h;
+    el.appendChild(e);C.el=e;C.sg=e.querySelector('.sg');map[C.id]=e;});
+  return function update(step,dir){
+    B.cells.forEach(C=>{
+      const on=step>=C.in,was=C.el.classList.contains('on');
+      C.el.style.transitionDelay=(dir===1&&on&&!was&&C.delay)?(C.delay*.18)+'s':'0s';
+      C.el.classList.toggle('on',on);
+      if(C.grp!=null)C.el.classList.toggle('grp',step>=C.grp);
+      if(on&&!was&&dir===1&&!RM){
+        if(C.from){const s=map[C.from];const dy=s.offsetTop-C.el.offsetTop;C.el.animate([{transform:`translateY(${dy}px)`,opacity:.35},{transform:'none',opacity:1}],{duration:950,delay:(C.delay||0)*180,fill:'backwards',easing:'cubic-bezier(.3,.7,.2,1)'});}
+        else if(C.pop){C.el.animate([{transform:'scale(2)',opacity:0},{transform:'none',opacity:1}],{duration:650,easing:'cubic-bezier(.2,.9,.3,1.3)'});}
+      }
+    });
+    B.lines.forEach(L=>L.el.classList.toggle('on',step>=L.in));
+    $$('.t[data-in]',map.dv).forEach(s=>{s.hidden=step<+s.dataset.in;});
+    Object.values(map).forEach(e=>e.classList.remove('hl','hlq'));
+    const St=B.steps[step]||{};
+    (St.hl||[]).forEach(id=>map[id]&&map[id].classList.add('hl'));
+    (St.hlq||[]).forEach(id=>map[id]&&map[id].classList.add('hlq'));
+  };
+}
+
+/* ---------- polynomial division builder ---------- */
+function buildPoly(cfg){
+  const a=cfg.a,b=cfg.b,n=a.length-1,d=b.length-1,aPh=cfg.aPh||[],bPh=cfg.bPh||[];
+  const cells=[],lines=[],steps=[];const id=(r,c)=>`r${r}c${c}`;
+  const sign=(c,first)=>first?(neg(c)?'−':''):(neg(c)?'−':'+');
+  const T=(r,c,coef,deg,first,o={})=>{const C=Object.assign({id:id(r,c),r,c,h:body(coef,deg),sA:sign(coef,first),in:0},o);cells.push(C);return C;};
+  const divisor=b.map((c,j)=>({h:j===0?mono(c,d):(neg(c)?'&nbsp;−&nbsp;':'&nbsp;+&nbsp;')+body(c,d-j),in:bPh.includes(j)?1:0}));
+  const divStr=poly(b.map((c,j)=>[c,d-j]));
+  steps.push({text:M(cfg.intro[0])});
+  if(aPh.length+bPh.length)steps.push({text:M(cfg.intro[1]),hl:[...aPh.map(c=>id(1,c)),...bPh.map(j=>'dv'+j)]});
+  a.forEach((c,col)=>{const ph=aPh.includes(col);T(1,col,c,n-col,col===0,{in:ph?1:0,cls:ph?'ph':'',pop:ph});});
+  let rem=a.slice(),pRow=1,remCols=[];const qn=n-d,qT=[];
+  for(let i=0;i<=qn;i++){
+    const lead=rem[i],ld=n-i,qc=lead/b[0],qd=n-d-i,last=i===qn,leadId=id(pRow,i);
+    // Divide
+    let s=steps.length;
+    T(0,d+i,qc,qd,i===0,{in:s,cls:'q',pop:true});qT.push([qc,qd]);
+    steps.push({ph:'D',hl:[leadId,'dv0'],text:`<b>Divide.</b> Look only at the first terms. What times ${mono(b[0],d)} gives ${mono(lead,ld)}?<span class="eqline">${mono(lead,ld)} ÷ ${mono(b[0],d)} = <b class="ct">${mono(qc,qd)}</b></span>Write it on top.`});
+    // Multiply
+    const pr=2+2*i;s=steps.length;
+    const prod=b.map(bj=>qc*bj+0),pT=prod.map((pc,j)=>[pc,ld-j]);
+    const pIds=prod.map((pc,j)=>T(pr,i+j,pc,ld-j,j===0,{in:s,grp:s+1,cls:'p'+(j===0?' gl':'')+(j===d?' gr':''),delay:j}).id);
+    const pq=neg(qc)?`(${mono(qc,qd)})`:mono(qc,qd);
+    steps.push({ph:'M',hl:[id(0,d+i),'dv'],text:`<b>Multiply</b> the new top term by the whole divisor.<span class="eqline">${pq}(${divStr}) = <span class="cs">${poly(pT)}</span></span>Line each term up under its matching power.`});
+    // Subtract: group it
+    const top=prod.map((_,j)=>[rem[i+j],ld-j]),topIds=prod.map((_,j)=>id(pRow,i+j));
+    steps.push({ph:'S',hl:[...topIds,...pIds],text:`<b>Subtract</b> the whole product as one group. Wrap it in parentheses with a minus sign in front.<span class="eqline">(${poly(top)}) − <span class="ca">(</span><span class="cs">${poly(pT)}</span><span class="ca">)</span></span>`});
+    // Subtract: column by column
+    s=steps.length;const dr=3+2*i;lines.push({r:pr,c0:i,c1:i+d,in:s});
+    const nr=rem.slice();for(let j=0;j<=d;j++)nr[i+j]=rem[i+j]-prod[j]+0;
+    let cols=[];for(let c=i+1;c<=i+d;c++)cols.push(c);
+    if(last){let k=0;while(k<cols.length-1&&nr[cols[k]]===0)k++;cols=cols.slice(k);remCols=cols;}
+    const dIds=cols.map((c,k)=>T(dr,c,nr[c],n-c,k===0,{in:s,delay:k}).id);
+    const colLines=prod.map((pc,j)=>{const c=i+j,dg=ld-j;return `${mono(rem[c],dg)} − ${neg(pc)?`(${mono(pc,dg)})`:mono(pc,dg)} = ${j===0?'0':mono(nr[c],dg)}`;}).join('<br>');
+    const lft=poly(cols.map(c=>[nr[c],n-c]));
+    steps.push({ph:'S',hl:dIds,text:`Subtract column by column:<span class="eqline">${colLines}</span>The ${mono(lead,ld)} terms cancel. That's exactly why we picked ${mono(qc,qd)}.${last?` Nothing left to bring down, so <b>${lft}</b> is the <b>remainder</b>.`:''}`});
+    rem=nr;
+    // Bring down everything that's left
+    if(!last){
+      s=steps.length;const bring=[];for(let c=i+d+1;c<=n;c++)bring.push(c);
+      const bIds=bring.map((c,k)=>T(dr,c,a[c],n-c,false,{in:s,from:id(pRow,c),cls:aPh.includes(c)?'ph':'',delay:k}).id);
+      const part=cols.map(c=>[nr[c],n-c]).concat(bring.map(c=>[a[c],n-c]));
+      const bt=bring.map(c=>`${neg(a[c])?'−':'+'} ${body(a[c],n-c)}`).join(' ');
+      steps.push({ph:'B',hl:[...bIds,...bring.map(c=>id(pRow,c))],text:`<b>Bring down</b> ${bring.length>1?'the rest of the terms':'the last term'}, <b>${bt}</b>.<span class="eqline">Now repeat with <b>${poly(part)}</b></span>`});
+      pRow=dr;
+    }
+  }
+  const Q=poly(qT),remT=remCols.map(c=>[rem[c],n-c]),remZero=remT.every(([c])=>c===0),R=remZero?'0':poly(remT);
+  const dvdT=poly(a.map((c,k)=>[c,n-k]).filter((t,k)=>!aPh.includes(k)));
+  const divT=poly(b.map((c,j)=>[c,d-j]).filter((t,j)=>!bPh.includes(j)));
+  let remPart='';
+  if(!remZero)remPart=remT.length===1?` ${neg(remT[0][0])?'−':'+'} ${frac(body(remT[0][0],0),divT)}`:` + ${frac(R,divT)}`;
+  const qIds=qT.map((_,i)=>id(0,d+i)),rIds=remCols.map(c=>id(3+2*qn,c));
+  const ansStep=steps.length;
+  steps.push({hlq:qIds,hl:rIds,text:`<b>Finished.</b> The answer is on top: <b class="ct">${Q}</b>, with remainder <b>${R}</b>.${remZero?' A remainder of 0 means it divided evenly.':' The remainder goes over the divisor, just like 7/13 in the warm-up.'}`});
+  steps.push({hlq:qIds,text:M(cfg.check)});
+  return {cols:n+1,divisor,cells,lines,steps,ansStep,title:`(${dvdT}) ÷ (${divT})`,
+    answer:`<div class="eq">${frac(dvdT,divT)} = <span class="ct">${Q}</span>${remPart}</div>`};
+}
+
+/* ---------- warm-up number board ---------- */
+function buildNum(){
+  const cells=[],lines=[];const C=(r,c,h,inn,o={})=>cells.push(Object.assign({id:`r${r}c${c}`,r,c,h,in:inn},o));
+  '5467'.split('').forEach((g,c)=>C(1,c,g,0));
+  C(0,1,'4',1,{cls:'q',pop:1});C(2,0,'5',2,{cls:'p neg'});C(2,1,'2',2,{cls:'p',delay:1});lines.push({r:2,c0:0,c1:1,in:3});C(3,1,'2',3);
+  C(3,2,'6',4,{from:'r1c2'});
+  C(0,2,'2',5,{cls:'q',pop:1});C(4,1,'2',6,{cls:'p neg'});C(4,2,'6',6,{cls:'p',delay:1});lines.push({r:4,c0:1,c1:2,in:7});C(5,2,'0',7);
+  C(5,3,'7',8,{from:'r1c3'});
+  C(0,3,'0',9,{cls:'q',pop:1});C(6,3,'0',10,{cls:'p neg'});lines.push({r:6,c0:3,c1:3,in:11});C(7,3,'7',11);
+  const E=s=>`<span class="eqline">${s}</span>`;
+  const steps=[
+    {text:`Before any <i>x</i> shows up, a warm-up you already know: divide <b>5467</b> by <b>13</b>, one move at a time. Watch the four moves along the top. They're the same ones we'll use on polynomials.`},
+    {ph:'D',hl:['r1c0','r1c1','dv'],text:`<b>Divide.</b> 13 doesn't fit into 5, so use the first two digits, 54.${E('54 ÷ 13 ≈ <b class="ct">4</b>')}13 × 4 = 52, but 13 × 5 = 65 is too big. Write 4 on top, above the 4.`},
+    {ph:'M',hl:['r0c1','dv'],text:`<b>Multiply</b> the new top digit by the divisor.${E('4 × 13 = <span class="cs">52</span>')}Write it under 54.`},
+    {ph:'S',hl:['r3c1'],text:`<b>Subtract.</b>${E('54 − 52 = <b>2</b>')}`},
+    {ph:'B',hl:['r3c2','r1c2'],text:`<b>Bring down</b> the next digit, 6.${E('Now we have <b>26</b>')}`},
+    {ph:'D',hl:['r3c1','r3c2','dv'],text:`<b>Divide.</b>${E('26 ÷ 13 = <b class="ct">2</b>')}Write 2 on top.`},
+    {ph:'M',hl:['r0c2','dv'],text:`<b>Multiply.</b>${E('2 × 13 = <span class="cs">26</span>')}`},
+    {ph:'S',hl:['r5c2'],text:`<b>Subtract.</b>${E('26 − 26 = <b>0</b>')}`},
+    {ph:'B',hl:['r5c3','r1c3'],text:`<b>Bring down</b> the 7.${E('Now we have <b>7</b>')}`},
+    {ph:'D',hl:['r5c3','dv'],text:`<b>Divide.</b> 13 doesn't fit into 7 at all.${E('7 ÷ 13 → <b class="ct">0</b>')}Write the 0 anyway. It holds the ones place. Skip it and 420 turns into 42.`},
+    {ph:'M',hl:['r0c3','dv'],text:`<b>Multiply.</b>${E('0 × 13 = <span class="cs">0</span>')}`},
+    {ph:'S',hl:['r7c3'],text:`<b>Subtract.</b>${E('7 − 0 = <b>7</b>')}Nothing left to bring down, so 7 is the <b>remainder</b>.`},
+    {hlq:['r0c1','r0c2','r0c3'],hl:['r7c3'],text:`<b>Finished:</b> 420 remainder 7.${E('Check: 13 × 420 + 7 = 5460 + 7 = 5467 ✓')}Keep this pattern in mind: divisor × quotient + remainder = dividend.`}
+  ];
+  return {num:true,cols:4,divisor:[{h:'13'}],cells,lines,steps,ansStep:12,title:'5467 ÷ 13',
+    answer:`<div class="eq">${frac('5467','13')} = <span class="ct">420</span> + ${frac('7','13')}</div>`};
+}
+
+/* ---------- example data ---------- */
+const EX={
+  's-warm':{kicker:'Warm-up · Plain old numbers',B:buildNum()},
+  's-ex1':{kicker:'Example 1 · Linear divisor, no remainder',B:buildPoly({a:[1,4,-16,8],b:[1,-2],
+    intro:['Set it up just like 5467 ÷ 13. The divisor <span class="cc">x - 2</span> goes outside. The dividend goes inside, highest power first. Every power from x^3 down to the constant is there, so no placeholders are needed.'],
+    check:'<b>Check by multiplying:</b><span class="eqline">(x - 2)(x^2 + 6x - 4) = x^3 + 4x^2 - 16x + 8 ✓</span>Remainder 0, so (x - 2) is a <b>factor</b> and x = 2 is a zero.'})},
+  's-ex2':{kicker:'Example 2 · Quadratic divisor with a missing term',B:buildPoly({a:[1,3,4,24,-32],b:[1,0,8],bPh:[1],
+    intro:['This time the divisor has an x^2 in it. Same four moves, but each product now fills three columns.',
+      'x^2 + 8 skips the x term. Rewrite it as <span class="cx">x^2 + 0x + 8</span> so each product lines up with the right columns.'],
+    check:'<b>Check by multiplying:</b><span class="eqline">(x^2 + 8)(x^2 + 3x - 4) = x^4 + 3x^3 + 4x^2 + 24x - 32 ✓</span>Bonus: x^2 + 3x - 4 = (x + 4)(x - 1).'})},
+  's-ex3':{kicker:'Example 3 · Leading coefficient isn’t 1, and there’s a remainder',B:buildPoly({a:[6,-13,12,6],b:[3,-2],
+    intro:['The divisor starts with 3x, not just x. The only change: divide the numbers too. 6x^3 ÷ 3x means 6 ÷ 3 and x^3 ÷ x.'],
+    check:'<b>Check:</b> divisor × quotient + remainder = dividend.<span class="eqline">(3x - 2)(2x^2 - 3x + 2) + 10 = 6x^3 - 13x^2 + 12x + 6 ✓</span>Like 13 × 420 + 7 = 5467.'})},
+  's-ex4':{kicker:'Example 4 · Missing term in the dividend',B:buildPoly({a:[12,4,0,4],aPh:[2],b:[1,1],
+    intro:['The dividend 12x^3 + 4x^2 + 4 jumps from x^2 straight to the constant. There is a hole where the x term belongs.',
+      'Fill the hole with <span class="cx">+ 0x</span>. It does the same job as the 0 in 4,025: it holds the place so the columns line up.'],
+    check:'<b>Shortcut check (Remainder Theorem):</b> x + 1 is x - (-1), so the remainder should equal f(-1).<span class="eqline">f(-1) = 12(-1)^3 + 4(-1)^2 + 4 = -12 + 4 + 4 = -4 ✓</span>'})},
+};
+
+/* ---------- build division slides ---------- */
+Object.entries(EX).forEach(([sid,cfg])=>{
+  const sec=document.getElementById(sid),B=cfg.B,N=B.steps.length-1;
+  sec.innerHTML=`<div class="wrap">
+    <div class="kicker">${cfg.kicker}</div>
+    <h2 class="prob">${B.title}</h2>
+    <div class="bgrid">
+      <div class="plotbox bwrap"><div class="board"></div></div>
+      <div class="side">
+        <div class="phases"><span data-ph="D"><b>÷</b>Divide</span><span data-ph="M"><b>×</b>Multiply</span><span data-ph="S"><b>−</b>Subtract</span><span data-ph="B"><b>↓</b>Bring down</span></div>
+        <div class="card narr"><div class="cnt muted"></div><div class="txt"></div></div>
+        <div class="callout ans" hidden>${B.answer}</div>
+      </div>
+    </div></div>`;
+  sec.dataset.steps=N;
+  const upd=renderBoard($('.board',sec),B),txt=$('.txt',sec),cnt=$('.cnt',sec),ans=$('.ans',sec),chips=$$('.phases span',sec);
+  H[sid]={step(n,dir){upd(n,dir);const St=B.steps[n];
+    chips.forEach(c=>c.classList.toggle('on',c.dataset.ph===St.ph));$('.phases',sec).classList.toggle('none',!St.ph);
+    cnt.textContent=n===0?`Setup · press → to step through (${N} steps)`:`Step ${n} of ${N}`;
+    txt.innerHTML=St.text;txt.classList.remove('fade');void txt.offsetWidth;txt.classList.add('fade');
+    ans.hidden=n<B.ansStep;}};
+});
+/* faint finished board behind the title */
+(()=>{const B=buildPoly({a:[1,4,-16,8],b:[1,-2],intro:[''],check:''});renderBoard($('#b-hero'),B)(B.steps.length-1,0);})();
+
+/* ---------- why slide plot ---------- */
+(()=>{const host=$('#plotWhy'),W=560,HH=520,l=64,r=14,t=14,b=46,x0=-4.5,x1=6,y0=-20,y1=60;
+  const svg=S('svg',{viewBox:`0 0 ${W} ${HH}`,class:'plot'},host);
+  const sx=x=>l+(x-x0)/(x1-x0)*(W-l-r),sy=y=>t+(y1-y)/(y1-y0)*(HH-t-b);
+  for(let x=Math.ceil(x0);x<=x1;x++){S('line',{x1:sx(x),x2:sx(x),y1:t,y2:HH-b,class:'gl'},svg);if(x&&x%2===0)S('text',{x:sx(x),y:HH-b+34,'text-anchor':'middle',class:'tk'},svg).textContent=String(x).replace('-','−');}
+  for(let y=Math.ceil(y0/10)*10;y<=y1;y+=10){S('line',{x1:l,x2:W-r,y1:sy(y),y2:sy(y),class:'gl'},svg);if(y&&y%20===0)S('text',{x:l-10,y:sy(y)+9,'text-anchor':'end',class:'tk'},svg).textContent=String(y).replace('-','−');}
+  S('line',{x1:l,x2:W-r,y1:sy(0),y2:sy(0),class:'ax'},svg);S('line',{x1:sx(0),x2:sx(0),y1:t,y2:HH-b,class:'ax'},svg);
+  const cp=S('clipPath',{id:'whyclip'},S('defs',{},svg));S('rect',{x:l,y:t,width:W-l-r,height:HH-t-b},cp);
+  const g=S('g',{'clip-path':'url(#whyclip)'},svg);
+  const f=x=>(6*x**3-13*x*x+12*x+6)/(3*x-2),q=x=>2*x*x-3*x+2,va=2/3;
+  function path(fn,lo,hi,cls){let d='',pen=false;for(let i=0;i<=700;i++){const x=lo+(hi-lo)*i/700,Y=sy(fn(x));if(!isFinite(Y)||Math.abs(Y)>4000){pen=false;continue;}d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+Y.toFixed(1);pen=true;}return S('path',{d,class:cls},g);}
+  const asym=S('line',{x1:sx(va),x2:sx(va),y1:t,y2:HH-b,class:'asym fade',opacity:0},g);
+  const qp=path(q,x0,x1,'qcurve fade');qp.setAttribute('opacity',0);
+  const f1=path(f,x0,va-.002,'curve'),f2=path(f,va+.002,x1,'curve');
+  const lbl=(x,y,txt,col,anchor,hide)=>{const e=S('text',{x:sx(x),y:sy(y),class:'lbl fade','text-anchor':anchor,fill:col,opacity:hide?0:1},svg);e.textContent=txt;return e;};
+  lbl(5.9,50,'y = f(x)','var(--curve)','end',false);
+  const ex=[lbl(-4.3,-7,'curved','var(--tangent)','start',true),lbl(-4.3,-14,'asymptote','var(--tangent)','start',true),
+    lbl(1.05,44,'vertical','var(--muted)','start',true),lbl(1.05,37,'asymptote','var(--muted)','start',true)];
+  const gap=S('text',{x:sx(2.2),y:sy(-4),class:'lbl fade',fill:'var(--ink)',opacity:0},svg);
+  
+  function drawIn(el,dur){if(RM)return;const L=el.getTotalLength();el.style.transition='none';el.style.strokeDasharray=L;el.style.strokeDashoffset=L;el.getBoundingClientRect();
+    el.style.transition=`stroke-dashoffset ${dur}ms cubic-bezier(.4,0,.2,1)`;el.style.strokeDashoffset=0;setTimeout(()=>{el.style.strokeDasharray='';el.style.strokeDashoffset='';el.style.transition='';},dur+60);}
+  H['s-why']={enter(){drawIn(f1,900);drawIn(f2,900);},step(n,dir){const on=n>=1;[qp,asym,gap,...ex].forEach(e=>e.setAttribute('opacity',on?1:0));if(n===1&&dir===1)drawIn(qp,1100);}};
+})();
+
+/* ---------- CRC demo ---------- */
+(()=>{const G=[1,0,0,1,1];let msg=[1,1,0,1,0,1,1,0];const noise=new Set();
+  function rows(bits){const w=bits.slice(),L=w.length,out=[];let i=w.indexOf(1);
+    while(i!==-1&&i<=L-5){out.push({off:i,s:G.join(''),c:'g'});for(let j=0;j<5;j++)w[i+j]^=G[j];
+      let nx=-1;for(let k=i;k<=L-5;k++)if(w[k]){nx=k;break;}
+      if(nx===-1)break;out.push({off:nx,s:w.slice(nx,nx+5).join(''),c:''});i=nx;}
+    out.push({off:L-4,s:w.slice(L-4).join(''),c:'r'});return {out,rem:w.slice(L-4)};}
+  function remOf(bits){const w=bits.slice();for(let i=0;i<=w.length-5;i++)if(w[i])for(let j=0;j<5;j++)w[i+j]^=G[j];return w.slice(-4);}
+  function render(){
+    const mb=$('#msgBits');mb.innerHTML='';
+    msg.forEach((v,i)=>{const b=document.createElement('button');b.className='bit';b.textContent=v;b.setAttribute('aria-label',`message bit ${i+1}`);b.onclick=()=>{msg[i]^=1;noise.clear();render();};mb.appendChild(b);});
+    const R=rows(msg.concat([0,0,0,0]));
+    $('#crcWork').innerHTML=`<div>${msg.join('')}<span class="z">0000</span>  <span class="z">← +0000</span></div>`+R.out.map(o=>`<div class="${o.c}" style="margin-left:${o.off}ch">${o.s}</div>`).join('');
+    $('#crcRem').textContent=R.rem.join('');
+    const sent=msg.concat(R.rem),rx=sent.map((v,i)=>noise.has(i)?v^1:v);
+    const rb=$('#rxBits');rb.innerHTML='';
+    rx.forEach((v,i)=>{const b=document.createElement('button');b.className='bit'+(i>=8?' ck':'')+(i===8?' sep':'')+(noise.has(i)?' bad':'');b.textContent=v;b.setAttribute('aria-label',`received bit ${i+1}`);
+      b.onclick=()=>{noise.has(i)?noise.delete(i):noise.add(i);render();};rb.appendChild(b);});
+    const rr=remOf(rx),ok=rr.every(v=>v===0);
+    $('#rxRem').textContent=rr.join('');
+    const st=$('#rxStatus');st.className='status '+(ok?'ok':'bad');
+    st.textContent=ok?(noise.size?'Remainder 0000. This one slipped through.':'Message accepted ✓'):'Error caught. Please resend ⚠';}
+  $('#rxReset').onclick=()=>{noise.clear();render();};render();
+})();
+
+/* ---------- deck engine ---------- */
+const slides=$$('.slide');let cur=-1,step=0;
+const maxStep=i=>+(slides[i].dataset.steps||0);
+function hook(i,name,...a){const h=H[slides[i].id];if(h&&h[name])h[name](...a);}
+function go(i,s,dir){i=Math.max(0,Math.min(slides.length-1,i));const changed=i!==cur;
+  if(changed){if(cur>=0)hook(cur,'leave');slides.forEach((el,k)=>{el.classList.toggle('active',k===i);el.classList.toggle('past',k<i);});cur=i;}
+  step=s;$$('[data-step]',slides[cur]).forEach(el=>el.classList.toggle('show',+el.dataset.step<=step));
+  if(changed){slides[cur].scrollTop=0;hook(cur,'enter');}
+  hook(cur,'step',step,dir);ui();}
+function next(){if(step<maxStep(cur))go(cur,step+1,1);else if(cur<slides.length-1)go(cur+1,0,1);}
+function prev(){if(step>0)go(cur,step-1,-1);else if(cur>0)go(cur-1,maxStep(cur-1),-1);}
+function ui(){$('#progress').style.width=((cur+(step+1)/(maxStep(cur)+1))/slides.length*100)+'%';
+  $('#count').textContent=`${cur+1} / ${slides.length}`;
+  const m=maxStep(cur),dots=$('#dots');dots.innerHTML='';for(let k=1;k<=m;k++){const i=document.createElement('i');if(k<=step)i.className='on';dots.appendChild(i);}
+  try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  $$('#menuGrid button').forEach((b,k)=>b.classList.toggle('cur',k===cur));}
+slides.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<span>${i+1}</span>${s.dataset.title||''}`;b.onclick=()=>{toggleMenu(false);go(i,0,0);};$('#menuGrid').appendChild(b);});
+function toggleMenu(v){$('#menu').classList.toggle('open',v===undefined?!$('#menu').classList.contains('open'):v);}
+function theme(){const r=document.documentElement;const now=r.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');r.dataset.theme=now==='light'?'dark':'light';}
+function full(){try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+$('#bNext').onclick=e=>{next();e.currentTarget.blur();};$('#bPrev').onclick=e=>{prev();e.currentTarget.blur();};
+$('#bMenu').onclick=e=>{toggleMenu();e.currentTarget.blur();};$('#bTheme').onclick=e=>{theme();e.currentTarget.blur();};$('#bFull').onclick=e=>{full();e.currentTarget.blur();};
+$('#menu').onclick=e=>{if(e.target.id==='menu')toggleMenu(false);};
+addEventListener('keydown',e=>{const tag=e.target.tagName;
+  if(e.key==='PageDown'){e.preventDefault();next();return;}if(e.key==='PageUp'){e.preventDefault();prev();return;}
+  if(['INPUT','SELECT','TEXTAREA'].includes(tag))return;if(tag==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  if(e.key==='Escape'){toggleMenu(false);return;}
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')go(0,0,0);else if(e.key==='End')go(slides.length-1,0,0);
+  else if(e.key==='o'||e.key==='O')toggleMenu();else if(e.key==='t'||e.key==='T')theme();else if(e.key==='f'||e.key==='F')full();});
+let tx=0,ty=0,tOK=false;
+addEventListener('touchstart',e=>{tOK=!e.target.closest('button,svg.plot,.bwrap,.crcbox');tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+addEventListener('touchend',e=>{if(!tOK)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3)dx<0?next():prev();},{passive:true});
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);$('#deck').style.transform=`translate(-50%,-50%) scale(${k})`;
+  const nv=$('#nav');nv.style.transformOrigin='bottom right';nv.style.transform=`scale(${Math.max(.62,Math.min(1,k))})`;}
+addEventListener('resize',fit);fit();
+go((parseInt(location.hash.slice(1))||1)-1,0,0);
+</script>
+
+</body></html>
