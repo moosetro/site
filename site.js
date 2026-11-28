@@ -62,6 +62,11 @@ const SITE = {
         { id: "5-11-solving-optimization", num: "5.11", title: "Solving Optimization Problems" },
         { id: "5-12-implicit-relations", num: "5.12", title: "Exploring Behaviors of Implicit Relations" },
       ] },
+      { n: 7, title: "Differential Equations", lessons: [
+        { id: "7-5-eulers-method", num: "7.5", title: "Approximating Solutions Using Euler's Method (BC only)" },
+        { id: "7-7-particular-solutions", num: "7.7", title: "Finding Particular Solutions Using Initial Conditions and Separation of Variables" },
+        { id: "7-9-logistic-models", num: "7.9", title: "Logistic Models with Differential Equations (BC only)" },
+      ] },
     ] },
     { id: "ap-precalc", name: "AP Precalculus", color: "--precalc", units: [
       { n: 1, title: "Polynomial and Rational Functions", lessons: [
@@ -102,17 +107,6 @@ function buildHeader() {
     return `<a href="${courseHref(c)}"${current}><span class="dot" style="--c: var(${c.color})"></span>${esc(c.name)}${soon}</a>`;
   }).join("");
 
-  // Notes menu: the current course's lessons, or every course's on the home page
-  const notesCourses = (here ? [here] : SITE.courses).filter(lessonCount);
-  let noteLinks = notesCourses.map((c) => {
-    const heading = here ? "" : `<p class="menu-heading">${esc(c.name)}</p>`;
-    const items = c.units.flatMap((u) => u.lessons.map((l) => {
-      const current = l.id === page.lesson ? ' aria-current="page"' : "";
-      return `<a href="${lessonHref(c, u, l)}"${current}><span class="menu-num">${esc(l.num)}</span>${esc(l.title)}</a>`;
-    })).join("");
-    return heading + items;
-  }).join("");
-  if (!noteLinks) noteLinks = '<p class="menu-empty">Notes for this course are coming soon.</p>';
 
   slot.outerHTML = `
   <header class="site-header${page.page === "lesson" ? " slim" : ""}">
@@ -120,7 +114,6 @@ function buildHeader() {
       <a class="brand" href="${ROOT}index.html"><strong>Mr. Binschus</strong><span>Math &amp; Physics</span></a>
       <nav class="site-nav" aria-label="Main">
         <details class="menu"><summary>Courses</summary><div class="menu-panel">${courseLinks}</div></details>
-        <details class="menu"><summary>Notes</summary><div class="menu-panel">${noteLinks}</div></details>
         <button class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
           <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
           <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
