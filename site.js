@@ -72,6 +72,7 @@ const SITE = {
       { n: 1, title: "Polynomial and Rational Functions", lessons: [
         { id: "1-2-rates-of-change", num: "1.2", title: "Rates of Change" },
         { id: "1-5-zeros", num: "1.5", title: "Using Zeros to Write Polynomial Functions" },
+        { id: "1-7-rational-functions", num: "1.7–1.10", title: "Rational Functions: End Behavior, Zeros, Vertical Asymptotes, and Holes" },
         { id: "1-11-long-division", num: "1.11", title: "Polynomial Long Division" },
         { id: "1-11-synthetic-division", num: "1.11", title: "Synthetic Division" },
       ] },
