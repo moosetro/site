@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Topic 1.11 – Slant Asymptotes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=STIX+Two+Text:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+/* Same look as the Topic 1.11 decks: dark-first, follows the light/dark setting.
+   Fixed 1920 x 1080 canvas scaled to the window; titles 76px, body 44px, nothing under 40px. */
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-700-italic.woff2) format("woff2");font-weight:700;font-style:italic}
+:root{
+  --bg:#0d1221;--panel:#171f37;--panel2:#1d2643;--line:rgba(255,255,255,.1);
+  --ink:#eef1f8;--muted:#a7b1cf;--curve:#5aa9ff;--secant:#ff9f43;--tangent:#2ee6a6;
+  --a:#ff6b9a;--b:#ffd166;--accent:#9b8cff;--grid:rgba(255,255,255,.07);--axis:rgba(255,255,255,.5);
+  --shadow:0 20px 50px rgba(0,0,0,.35);color-scheme:dark;--onaccent:#0d1221;
+  --display:'Space Grotesk',"Atkinson Hyperlegible",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,sans-serif;
+  --math:'STIX Two Text','Cambria Math',Cambria,Georgia,serif;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f6f4ee;--panel:#ffffff;--panel2:#f1eee6;--line:rgba(0,0,0,.11);
+  --ink:#1a2134;--muted:#535d78;--curve:#1A62BE;--secant:#B34700;--tangent:#047857;
+  --a:#B8245A;--b:#8A6100;--accent:#5a46d6;--grid:rgba(0,0,0,.08);--axis:rgba(0,0,0,.5);
+  --shadow:0 14px 34px rgba(0,0,0,.08);color-scheme:light;--onaccent:#fff}}
+:root[data-theme="light"]{
+  --bg:#f6f4ee;--panel:#ffffff;--panel2:#f1eee6;--line:rgba(0,0,0,.11);
+  --ink:#1a2134;--muted:#535d78;--curve:#1A62BE;--secant:#B34700;--tangent:#047857;
+  --a:#B8245A;--b:#8A6100;--accent:#5a46d6;--grid:rgba(0,0,0,.08);--axis:rgba(0,0,0,.5);
+  --shadow:0 14px 34px rgba(0,0,0,.08);color-scheme:light;--onaccent:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden}
+#deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%);transform-origin:center}
+.slide{position:absolute;inset:0;padding:44px 90px 116px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:translateX(70px);overflow:hidden;
+  transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s linear .7s}
+.slide.past{transform:translateX(-70px)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.wrap{max-width:1740px;width:100%;margin:auto;position:relative;z-index:1}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:76px;line-height:1.08;margin-bottom:.35em}
+h3{font-size:48px;margin-bottom:.25em}
+.kicker{color:var(--accent);font-size:40px;font-weight:700;margin-bottom:.35em}
+p,li{font-size:44px;line-height:1.35;margin:.3em 0}
+.muted{color:var(--muted)}
+i{font-family:var(--math);font-style:italic}
+.mathy,.prob{font-family:var(--math);font-weight:500}
+.mathy,.nw{white-space:nowrap}
+.prob{font-size:64px}
+sup{font-size:.62em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em;line-height:1.25}
+.frac>span:first-child{border-bottom:.05em solid currentColor;padding:0 .3em .06em}
+.frac>span:last-child{padding:.06em .3em 0}
+.sm .frac,.frac.sm{font-size:max(40px,.82em)}
+.eq{font-family:var(--math);font-size:52px;line-height:1.6}
+.ca{color:var(--a)}.cb{color:var(--b)}.cs{color:var(--secant)}.ct{color:var(--tangent)}.cc{color:var(--curve)}.cx{color:var(--accent)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:60px;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px 30px;box-shadow:var(--shadow)}
+.plotbox{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:8px;box-shadow:var(--shadow);width:max-content}
+.callout{border-left:8px solid var(--tangent);background:var(--panel2);padding:14px 26px;border-radius:0 14px 14px 0;margin-top:22px}
+.callout.s{border-color:var(--secant)}.callout.x{border-color:var(--accent)}.callout.a{border-color:var(--a)}
+.callout p{margin:.15em 0}
+[data-step]{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+[data-step].show{opacity:1;transform:none}
+.num{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--accent);color:var(--onaccent);font-weight:700;font-size:40px;margin-right:.35em;vertical-align:.08em;font-family:var(--body)}
+.eqline{font-family:var(--math);font-size:48px;margin:.3em 0;padding:.15em .5em;background:var(--panel2);border-radius:12px;display:inline-block}
+
+/* hero */
+.hero h1{font-size:150px;line-height:1;margin:.1em 0 .2em}
+.hero .lead{font-size:52px;color:var(--muted);max-width:24ch}
+.grad{background:linear-gradient(90deg,var(--secant),var(--tangent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-art{position:absolute;right:40px;top:50%;transform:translateY(-50%) rotate(-4deg);opacity:.2;pointer-events:none}
+.agenda{display:flex;gap:16px;flex-wrap:wrap;margin-top:40px}
+.agenda span{font-size:40px;padding:6px 24px;border-radius:999px;border:2px solid var(--line);background:var(--panel)}
+
+/* card grids */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.stepcard{border-top:8px solid var(--accent)}
+.stepcard h3{font-size:46px}
+.stepcard p{margin:.15em 0}
+.top-s{border-top-color:var(--secant)}.top-t{border-top-color:var(--tangent)}.top-a{border-top-color:var(--a)}.top-c{border-top-color:var(--curve)}.top-x{border-top-color:var(--accent)}
+
+/* plots */
+svg.plot{display:block}
+.plot .gl{stroke:var(--grid);stroke-width:1.5}
+.plot .ax{stroke:var(--axis);stroke-width:2.5}
+.plot .tk{fill:var(--muted);font:500 40px var(--body);paint-order:stroke;stroke:var(--panel);stroke-width:10px;stroke-linejoin:round}
+.plot .curve{fill:none;stroke:var(--curve);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.plot .ghost{fill:none;stroke:var(--muted);stroke-width:4;stroke-dasharray:3 12;stroke-linecap:round;opacity:.7}
+.plot .va{stroke:var(--secant);stroke-width:4.5;stroke-dasharray:16 12}
+.plot .ha{stroke:var(--tangent);stroke-width:4.5;stroke-dasharray:16 12}
+.plot .sl{stroke:var(--tangent);stroke-width:4.5;stroke-dasharray:16 12}
+.plot .hole{fill:var(--panel);stroke:var(--a);stroke-width:6}
+.plot .dot{fill:var(--accent);stroke:var(--panel);stroke-width:4}
+.plot .lbl{font:700 40px var(--body);paint-order:stroke;stroke:var(--panel);stroke-width:12px;stroke-linejoin:round}
+.plot .tr{fill:var(--ink);stroke:var(--panel);stroke-width:4}
+.plot .fx{transition:opacity .45s ease}
+.plot .off{opacity:0}
+
+/* worked examples */
+.exhead{display:flex;align-items:center;gap:.3em;flex-wrap:nowrap;font-size:60px;margin-bottom:18px;min-height:170px}
+.exgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:start}
+.frows{display:flex;flex-direction:column}
+.frow{display:grid;grid-template-columns:400px minmax(0,1fr);align-items:center;min-height:72px;border-bottom:2px solid var(--line);padding:4px 0}
+.frow .fl{font-size:40px;font-weight:700;color:var(--muted)}
+.frow .fa{font-size:46px;font-family:var(--math)}
+.frow .fa .w{font-family:var(--body);font-size:42px}
+.frow .fa.ca,.frow .fa.cs,.frow .fa.ct,.frow .fa.cx{font-weight:600}
+.cancel{position:relative;color:var(--a)}
+.cancel::after{content:"";position:absolute;left:-4%;right:-4%;top:52%;border-top:.07em solid var(--a);transform:rotate(-12deg)}
+
+/* checks */
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:10px}
+.choice{font-size:44px;padding:16px 26px;border-radius:18px;border:3px solid var(--line);background:var(--panel);transition:border-color .4s,opacity .4s,background .4s}
+.choice b{color:var(--accent);margin-right:.4em}
+.picked .choice{opacity:.45}
+.picked .choice.right{opacity:1;border-color:var(--tangent);background:color-mix(in srgb,var(--tangent) 12%,var(--panel))}
+.hacard{text-align:center}
+.hacard .prob{font-size:58px;margin:10px 0}
+.hacard p{font-size:44px}
+
+/* sim */
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:44px;align-items:start}
+.ctl{display:flex;flex-direction:column;gap:14px}
+.crow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.crow .lab{font-size:40px;font-weight:700;min-width:150px}
+.chip{font:500 42px var(--math);color:var(--ink);background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:2px 14px;cursor:pointer;min-height:64px}
+.chip i{font-family:var(--math)}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,var(--panel))}
+.chip:focus-visible,.btn:focus-visible,#nav button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.btn{font:700 42px var(--body);color:var(--onaccent);background:var(--accent);border:0;border-radius:14px;padding:6px 30px;cursor:pointer;min-height:68px}
+.btn.ghostbtn{background:var(--panel2);color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}
+.formula{font-family:var(--math);font-size:56px;text-align:center;min-height:140px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.readout{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.readout div{font-size:40px;line-height:1.3;min-height:52px}
+.readout .k{font-weight:700}
+.predict{font-size:40px;color:var(--muted);margin:0}
+.warn{color:var(--a);font-size:40px;font-weight:700;min-height:52px;margin:0}
+
+/* chrome */
+#progress{position:fixed;top:0;left:0;height:6px;background:linear-gradient(90deg,var(--accent),var(--tangent));z-index:20;transition:width .5s}
+#nav{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;z-index:20;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:14px;padding:8px;backdrop-filter:blur(8px)}
+#nav button{background:transparent;border:0;color:var(--ink);font:600 22px var(--body);padding:8px 11px;border-radius:9px;cursor:pointer;min-width:48px;min-height:48px}
+#nav button:hover{background:var(--panel2)}
+#nav .count{font:700 20px var(--body);color:var(--ink);min-width:4.5em}
+#nav .dots{display:flex;gap:4px;margin:0 4px;flex-wrap:wrap;max-width:200px}
+#nav .dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:background .3s}
+#nav .dots i.on{background:var(--accent)}
+#jump{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:700 64px var(--body);background:var(--panel);border:2px solid var(--accent);border-radius:18px;padding:12px 36px;z-index:40;display:none}
+#menu{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);z-index:30;display:none;overflow:auto;padding:40px 20px}
+#menu.open{display:block}
+#menu .grid{max-width:1300px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+#menu button{text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:16px;font:600 22px var(--body);cursor:pointer}
+#menu button:hover,#menu button.cur{border-color:var(--accent)}
+#menu button span{display:block;color:var(--muted);font-size:18px;margin-bottom:4px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+/* Topic 1.11 slant asymptotes additions */
+.exhead .w{font-family:var(--body)}
+.frow{grid-template-columns:360px minmax(0,1fr)}
+.dtable{display:flex;flex-direction:column;gap:18px;margin-top:6px}
+.drow{display:grid;grid-template-columns:340px 1fr;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px 34px;box-shadow:var(--shadow)}
+.drow span{font-size:46px}
+.drow .dk{font-family:var(--math);font-size:56px;font-weight:500}
+.drow.hot{border:4px solid var(--tangent)}
+.syn{display:inline-grid;grid-template-columns:auto repeat(var(--n),130px);font:500 56px var(--math);text-align:center;align-items:center}
+.syn>span{padding:4px 0}
+.syn .c{padding:0 26px 0 14px;border-right:4px solid var(--ink);color:var(--secant);font-weight:600}
+.syn .pr{color:var(--muted)}
+.syn .bar{border-top:4px solid var(--ink);font-weight:600}
+.syn .lb{font:700 40px var(--body);color:var(--muted)}
+.ld{display:inline-grid;grid-template-columns:auto repeat(4,auto);font:500 50px var(--math);align-items:end}
+.ld>span{padding:2px 12px;text-align:right;white-space:nowrap}
+.ld .dv{border-right:4px solid var(--ink);border-bottom-right-radius:26px;padding-right:22px}
+.ld .dd{border-top:4px solid var(--ink)}
+.ld .q{color:var(--tangent);font-weight:600}
+.ld .sub{color:var(--muted)}
+.ld .ul{border-top:3px solid var(--muted)}
+.plot .gap{stroke:var(--b);stroke-width:7;stroke-linecap:round}
+.plot path.sl{fill:none}
+.lim{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;margin-right:.12em;font-family:var(--math);font-style:normal}
+.lim .u{font-size:max(36px,.6em);margin-top:.1em;white-space:nowrap}
+.frow .fa .lim{margin:4px .12em 4px 0}
+</style>
+</head><body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide" id="s-title" data-title="Title">
+  <div class="wrap hero">
+    <div class="kicker">AP Precalculus · Topic 1.11</div>
+    <h1>Slant<br><span class="grad">Asymptotes</span></h1>
+    <p class="lead">When the top wins by one power, divide. The quotient is the line the graph follows.</p>
+    <div class="agenda"><span>What a slant asymptote is</span><span>The degree check</span><span>Graphing in 9 steps</span></div>
+  </div>
+  <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+</section>
+
+<!-- 2 WHAT IS IT -->
+<section class="slide" id="s-what" data-title="What is a slant asymptote?" data-steps="3">
+  <div class="wrap split" style="grid-template-columns:minmax(0,1fr) auto">
+    <div>
+      <div class="kicker">What is a slant asymptote?</div>
+      <h2>Some graphs never level off</h2>
+      <p data-step="1">When the top's degree is <b>exactly one more</b> than the bottom's, the far ends follow a slanted line <span class="mathy"><i>y</i> = <i>mx</i> + <i>b</i></span>.</p>
+      <p data-step="2" class="eq" style="font-size:56px;margin:.1em 0"><span class="frac"><span><i>x</i><sup>2</sup> + 1</span><span><i>x</i></span></span> = <span class="ct"><i>x</i></span> + <span class="frac"><span>1</span><span><i>x</i></span></span>, &nbsp;so <b class="ct"><i>y</i> = <i>x</i></b></p>
+      <div class="callout" data-step="3"><p>That line is the <b class="ct">slant</b> (or <b class="ct">oblique</b>) asymptote. To find it, <b>divide</b>. The quotient is the asymptote. Throw away the remainder.</p></div>
+    </div>
+    <div class="plotbox" id="gWhat"></div>
+  </div>
+</section>
+
+<!-- 3 WHY DROP THE REMAINDER -->
+<section class="slide" id="s-why" data-title="Why throw away the remainder?" data-steps="4">
+  <div class="wrap split" style="grid-template-columns:minmax(0,1fr) auto">
+    <div>
+      <div class="kicker">What is a slant asymptote?</div>
+      <h2>Why throw away the remainder?</h2>
+      <p class="eq" style="font-size:52px;margin:0"><i>f</i>(<i>x</i>) = <span class="ct">quotient</span> + <span class="frac sm"><span class="cb">remainder</span><span>divisor</span></span></p>
+      <div data-step="1" style="display:flex;gap:16px;margin:10px 0 4px">
+        <div class="card" style="padding:10px 26px;text-align:center"><p class="mathy" style="margin:0"><i>x</i> = 1</p><p class="mathy cb" style="margin:0"><span class="frac sm"><span>1</span><span><i>x</i></span></span> = 1</p></div>
+        <div class="card" style="padding:10px 26px;text-align:center" data-step="2"><p class="mathy" style="margin:0"><i>x</i> = 10</p><p class="mathy cb" style="margin:0"><span class="frac sm"><span>1</span><span><i>x</i></span></span> = 0.1</p></div>
+        <div class="card" style="padding:10px 26px;text-align:center" data-step="2"><p class="mathy" style="margin:0"><i>x</i> = 100</p><p class="mathy cb" style="margin:0"><span class="frac sm"><span>1</span><span><i>x</i></span></span> = 0.01</p></div>
+      </div>
+      <p data-step="3">The <b class="cb">remainder part</b> shrinks toward 0 as <span class="mathy"><i>x</i> → ±∞</span>. Only the quotient is left.</p>
+      <div class="callout x" data-step="4"><p><b>Which division?</b> Divisor like <span class="mathy"><i>x</i> − <i>c</i></span>: <b>synthetic</b>. Any other divisor: <b>long division</b>.</p></div>
+    </div>
+    <div class="plotbox" id="gWhy"></div>
+  </div>
+</section>
+
+<!-- 4 DEGREE CHECK -->
+<section class="slide" id="s-degree" data-title="The degree check" data-steps="4">
+  <div class="wrap">
+    <div class="kicker">Degree check</div>
+    <h2>Top degree <i>n</i>, bottom degree <i>d</i></h2>
+    <div class="dtable">
+      <div class="drow" data-step="1"><span class="dk"><i>n</i> &lt; <i>d</i></span><span>horizontal asymptote <b class="ct"><i>y</i> = 0</b></span></div>
+      <div class="drow" data-step="2"><span class="dk"><i>n</i> = <i>d</i></span><span>horizontal asymptote <b class="ct"><i>y</i> = ratio of leading coefficients</b></span></div>
+      <div class="drow hot" data-step="3"><span class="dk"><i>n</i> = <i>d</i> + 1</span><span><b class="ct">slant asymptote</b>: divide</span></div>
+      <div class="drow" data-step="4"><span class="dk"><i>n</i> ≥ <i>d</i> + 2</span><span><b class="cs">no line asymptote</b> (the end behavior curves)</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 CHECK: WHICH KIND -->
+<section class="slide" id="s-check1" data-title="Check: which kind of asymptote?" data-steps="4">
+  <div class="wrap">
+    <div class="kicker">Check</div>
+    <h2>Which kind of end behavior?</h2>
+    <div class="grid2" style="gap:24px">
+      <div class="card hacard"><p class="prob"><span class="frac"><span><i>x</i><sup>2</sup> − 4</span><span><i>x</i> + 1</span></span></p><p data-step="1"><i>n</i> = 2, <i>d</i> = 1 &nbsp;→ <b class="ct">slant: divide</b></p></div>
+      <div class="card hacard"><p class="prob"><span class="frac"><span>2<i>x</i><sup>2</sup> + 1</span><span><i>x</i><sup>2</sup> − 3</span></span></p><p data-step="2"><i>n</i> = <i>d</i> = 2 &nbsp;→ <b class="ct"><i>y</i> = 2</b></p></div>
+      <div class="card hacard"><p class="prob"><span class="frac"><span><i>x</i><sup>4</sup></span><span><i>x</i> + 2</span></span></p><p data-step="3"><i>n</i> = 4, <i>d</i> = 1 &nbsp;→ <b class="cs">no line asymptote</b></p></div>
+      <div class="card hacard"><p class="prob"><span class="frac"><span>3<i>x</i></span><span><i>x</i><sup>2</sup> + 1</span></span></p><p data-step="4"><i>n</i> = 1, <i>d</i> = 2 &nbsp;→ <b class="ct"><i>y</i> = 0</b></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 STEPS 1-4 -->
+<section class="slide" id="s-steps1" data-title="Graphing steps 1–4" data-steps="4">
+  <div class="wrap">
+    <div class="kicker">Graphing with a slant asymptote</div>
+    <h2>Steps 1–4: same start as before</h2>
+    <div class="grid2">
+      <div class="card stepcard top-x" data-step="1"><h3><span class="num">1</span>Factor first</h3><p>Factor the top and bottom completely, before anything else.</p></div>
+      <div class="card stepcard top-c" data-step="2"><h3><span class="num">2</span>Domain</h3><p>Set the <b>original</b> denominator = 0. Those <i>x</i>-values are not allowed.</p></div>
+      <div class="card stepcard top-a" data-step="3"><h3><span class="num">3</span>Holes</h3><p>A factor that <b>cancels</b> makes a hole. Find <i>y</i> with the simplified function. Open circle.</p></div>
+      <div class="card stepcard top-s" data-step="4"><h3><span class="num">4</span>Vertical asymptotes</h3><p>Zeros of the denominator <b>left after canceling</b>. Cancels → hole. Stays → asymptote.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 7 STEPS 5-6 -->
+<section class="slide" id="s-steps5" data-title="Steps 5–6: slant asymptote, end behavior" data-steps="2">
+  <div class="wrap">
+    <div class="kicker">Graphing with a slant asymptote</div>
+    <h2>Steps 5–6: the new part</h2>
+    <div class="grid2">
+      <div class="card stepcard top-t" data-step="1"><h3><span class="num">5</span>Slant asymptote</h3><p>Divide top by bottom. Write the quotient as <span class="mathy"><i>y</i> = <i>mx</i> + <i>b</i></span> and <b>drop the remainder</b>.</p><p>Draw it as a <b class="ct">dashed line</b>.</p></div>
+      <div class="card stepcard top-t" data-step="2"><h3><span class="num">6</span>End behavior</h3><p>Far out, the graph follows <span class="mathy"><i>y</i> = <i>mx</i> + <i>b</i></span>.</p><p>If <span class="mathy"><i>m</i> &gt; 0</span>:</p><p class="mathy" style="font-size:46px"><span class="nw"><span class="lim"><span>lim</span><span class="u"><i>x</i>→−∞</span></span> <i>f</i>(<i>x</i>) = −∞</span> &nbsp; <span class="nw"><span class="lim"><span>lim</span><span class="u"><i>x</i>→∞</span></span> <i>f</i>(<i>x</i>) = ∞</span></p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 8 STEPS 7-9 -->
+<section class="slide" id="s-steps7" data-title="Steps 7–9: intercepts, setup, sketch" data-steps="3">
+  <div class="wrap">
+    <div class="kicker">Graphing with a slant asymptote</div>
+    <h2>Steps 7–9: intercepts, setup, sketch</h2>
+    <div class="grid3" style="grid-template-columns:1fr 1fr 1.15fr;align-items:start">
+      <div class="card stepcard top-x" data-step="1"><h3><span class="num">7</span>Intercepts</h3><p><i>x</i>: simplified top = 0. A zero that is also a hole doesn't count.</p><p><i>y</i>: find <i>f</i>(0), if 0 is in the domain.</p></div>
+      <div class="card stepcard top-x" data-step="2"><h3><span class="num">8</span>Long division setup</h3><p>Fill missing powers with 0s:</p><p class="mathy" style="font-size:42px"><i>x</i><sup>3</sup> + 3<i>x</i><sup>2</sup> + <b class="cx">0<i>x</i> + 0</b></p><p>Stop when what's left has a smaller power than the divisor.</p></div>
+      <div class="card stepcard top-c" data-step="3"><h3><span class="num">9</span>Sketch it</h3><p>1. Dashed lines: vertical and slant asymptotes.</p><p>2. Plot intercepts and holes.</p><p>3. Check a point on each side of each vertical asymptote.</p><p>4. Connect, bending toward the asymptotes.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9-10 EXAMPLE 1 (built by script) -->
+<section class="slide" id="s-ex1" data-title="Example 1: features" data-steps="7"></section>
+<section class="slide" id="s-ex1d" data-title="Example 1: divide and sketch" data-steps="7"></section>
+<!-- 11-12 EXAMPLE 2 -->
+<section class="slide" id="s-ex2" data-title="Example 2: features" data-steps="7"></section>
+<section class="slide" id="s-ex2d" data-title="Example 2: divide and sketch" data-steps="7"></section>
+
+<!-- 13 CHECK: SPOT THE MISTAKE -->
+<section class="slide" id="s-check2" data-title="Check: spot the mistake" data-steps="3">
+  <div class="wrap">
+    <div class="kicker">Check · Spot the mistake</div>
+    <h2 style="margin-bottom:.1em">Agree or disagree?</h2>
+    <p style="display:flex;align-items:center;gap:.3em;font-size:52px;margin:0 0 .4em">“The slant asymptote of <span class="prob" style="font-size:56px"><span class="frac"><span><i>x</i><sup>2</sup> + 5<i>x</i> + 7</span><span><i>x</i> + 2</span></span></span> is <span class="nw"><i>y</i> = <i>x</i> + 7.”</span></p>
+    <div class="split" style="grid-template-columns:auto minmax(0,1fr);gap:70px;align-items:start">
+      <div>
+        <p class="muted" style="margin:0 0 8px"><b>Their work</b></p>
+        <div id="synWrong"></div>
+      </div>
+      <div>
+        <p data-step="1">The divisor is <span class="mathy"><i>x</i> + 2</span>, so <b class="cs"><i>c</i> = −2</b>, not 2.</p>
+        <div data-step="2" id="synRight"></div>
+        <div class="callout" data-step="3"><p>Disagree. <b class="ct">Slant asymptote: <i>y</i> = <i>x</i> + 3</b> <span class="muted">(drop the remainder 1)</span></p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 14-15 EXAMPLE 3 -->
+<section class="slide" id="s-ex3" data-title="Example 3: features" data-steps="7"></section>
+<section class="slide" id="s-ex3d" data-title="Example 3: long division and sketch" data-steps="7">
+  <div class="wrap">
+    <div class="kicker">Example 3 · Slant asymptote: long division</div>
+    <div class="exhead prob" style="min-height:130px"><span><i>h</i>(<i>x</i>) = <span class="frac"><span><i>x</i><sup>3</sup> + 3<i>x</i><sup>2</sup></span><span><i>x</i><sup>2</sup> + 2<i>x</i> − 3</span></span></span></div>
+    <div class="exgrid">
+      <div>
+        <div class="ld">
+          <span></span><span></span><span></span><span class="q" data-step="2"><i>x</i></span><span class="q" data-step="4">+ 1</span>
+          <span class="dv" data-step="1"><i>x</i><sup>2</sup> + 2<i>x</i> − 3</span><span class="dd" data-step="1"><i>x</i><sup>3</sup></span><span class="dd" data-step="1">+ 3<i>x</i><sup>2</sup></span><span class="dd cx" data-step="1">+ 0<i>x</i></span><span class="dd cx" data-step="1">+ 0</span>
+          <span></span><span class="sub" data-step="3">−(<i>x</i><sup>3</sup></span><span class="sub" data-step="3">+ 2<i>x</i><sup>2</sup></span><span class="sub" data-step="3">− 3<i>x</i>)</span><span></span>
+          <span></span><span></span><span class="ul" data-step="3"><i>x</i><sup>2</sup></span><span class="ul" data-step="3">+ 3<i>x</i></span><span class="ul" data-step="3">+ 0</span>
+          <span></span><span></span><span class="sub" data-step="5">−(<i>x</i><sup>2</sup></span><span class="sub" data-step="5">+ 2<i>x</i></span><span class="sub" data-step="5">− 3)</span>
+          <span></span><span></span><span></span><span class="ul cb" data-step="5"><i>x</i></span><span class="ul cb" data-step="5">+ 3</span>
+        </div>
+        <p data-step="6" style="margin-top:14px">Quotient <b class="ct"><i>x</i> + 1</b>, remainder <span class="cb"><i>x</i> + 3</span></p>
+        <p data-step="6"><b class="ct">Slant asymptote: <i>y</i> = <i>x</i> + 1</b></p>
+      </div>
+      <div class="plotbox" id="g-s-ex3d"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 TRY IT -->
+<section class="slide" id="s-sim" data-title="Try It: Slant Asymptote Explorer">
+  <div class="wrap">
+    <div class="kicker">Try It · Slant Asymptote Explorer</div>
+    <h2 style="margin-bottom:.2em">Build it, predict the line, then Run</h2>
+    <div class="simgrid">
+      <div class="ctl">
+        <div class="crow" role="group" aria-label="x term on top"><span class="lab"><i>x</i>-term</span><span id="bChips" class="crow"></span></div>
+        <div class="crow" role="group" aria-label="number on top"><span class="lab">Number</span><span id="cChips" class="crow"></span></div>
+        <div class="crow" role="group" aria-label="bottom"><span class="lab">Bottom</span><span id="kChips" class="crow"></span></div>
+        <p class="predict" id="simPrompt">Predict: what line will the ends follow?</p>
+        <div class="crow"><button class="btn" id="simRun" type="button">▶ Run</button><button class="btn ghostbtn" id="simClear" type="button">Clear</button></div>
+        <div class="readout" id="simOut" aria-live="polite"></div>
+      </div>
+      <div>
+        <div class="formula" id="simF"></div>
+        <div class="plotbox" id="gSim"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 17 CONNECTING BACK: PROBLEM -->
+<section class="slide" id="s-cb1" data-title="Connecting Back: when the top wins by two" data-steps="1">
+  <div class="wrap">
+    <div class="kicker">Connecting Back · Uses Topic 1.6 (polynomial end behavior)</div>
+    <h2>When the top wins by two</h2>
+    <p class="eq" style="font-size:72px;text-align:center;margin:.1em 0"><i>p</i>(<i>x</i>) = <span class="frac"><span><i>x</i><sup>3</sup> + 2</span><span><i>x</i></span></span></p>
+    <p style="text-align:center"><i>n</i> = 3 and <i>d</i> = 1, so <i>n</i> ≥ <i>d</i> + 2: <b class="cs">no line asymptote</b>.</p>
+    <div class="callout x" data-step="1"><p><b>Think:</b> then what <i>does</i> the graph follow far out? Divide and see what's left.</p></div>
+  </div>
+</section>
+
+<!-- 18 CONNECTING BACK: SOLUTION -->
+<section class="slide" id="s-cb2" data-title="Connecting Back: solution" data-steps="3">
+  <div class="wrap split" style="grid-template-columns:minmax(0,1fr) auto">
+    <div>
+      <div class="kicker">Connecting Back · Solution</div>
+      <h2>Divide anyway</h2>
+      <p data-step="1">Divide by <i>x</i> (fill in 0s): <span class="mathy"><i>x</i><sup>2</sup></span>, remainder 2</p>
+      <p data-step="1" class="eq" style="font-size:56px"><i>p</i>(<i>x</i>) = <span class="ct"><i>x</i><sup>2</sup></span> + <span class="frac"><span>2</span><span><i>x</i></span></span></p>
+      <p data-step="2">Far out, <span class="mathy"><span class="frac sm"><span>2</span><span><i>x</i></span></span></span> is almost 0, so <span class="mathy"><i>p</i>(<i>x</i>) ≈ <i>x</i><sup>2</sup></span>.</p>
+      <div class="callout" data-step="3"><p>The ends follow the <b class="ct">parabola <i>y</i> = <i>x</i><sup>2</sup></b>, not a line. Like an even-degree polynomial: <span class="mathy"><span class="nw"><span class="lim"><span>lim</span><span class="u"><i>x</i>→−∞</span></span> <i>p</i>(<i>x</i>) = ∞</span></span> and <span class="mathy"><span class="nw"><span class="lim"><span>lim</span><span class="u"><i>x</i>→∞</span></span> <i>p</i>(<i>x</i>) = ∞</span></span>.</p></div>
+    </div>
+    <div class="plotbox" id="gCB"></div>
+  </div>
+</section>
+
+<!-- 19 SUMMARY -->
+<section class="slide" id="s-summary" data-title="Summary">
+  <div class="wrap">
+    <div class="kicker">Summary</div>
+    <h2>What to remember</h2>
+    <div class="grid2">
+      <div class="card stepcard top-x"><h3>Degree check</h3><p><i>n</i> = <i>d</i> + 1 → slant asymptote. <i>n</i> ≥ <i>d</i> + 2 → no line asymptote.</p></div>
+      <div class="card stepcard top-t"><h3>Divide</h3><p>Quotient = slant asymptote. Drop the remainder.</p></div>
+      <div class="card stepcard top-c"><h3>Which division?</h3><p>Divisor <span class="mathy"><i>x</i> − <i>c</i></span>: synthetic. Anything else: long division (fill in 0s).</p></div>
+      <div class="card stepcard top-a"><h3>Factor first</h3><p><span class="ca">Cancels → hole.</span> <span class="cs">Stays → vertical asymptote.</span></p></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav">
+  <button id="bMenu" title="Slide list (O)" aria-label="Slide list">☰</button>
+  <button id="bPrev" title="Back (←)" aria-label="Back">←</button>
+  <span class="dots" id="dots"></span>
+  <button class="count" id="count" title="Slide list, or type a number and press Enter" aria-label="Slide list"></button>
+  <button id="bNext" title="Next (→)" aria-label="Next">→</button>
+  <button id="bTheme" title="Light/dark (T)" aria-label="Light or dark">◐</button>
+  <button id="bFull" title="Full screen (F)" aria-label="Full screen">⛶</button>
+</div>
+<div id="jump" aria-live="polite"></div>
+<div id="menu"><div class="grid" id="menuGrid"></div></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function S(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const H={};
+const mn=s=>String(s).replace(/-/g,'−');
+/* up to three decimals, trailing zeros dropped */
+const f3=v=>{let s=(Math.round(v*1000)/1000).toFixed(3).replace(/\.?0+$/,'');if(s==='-0')s='0';return mn(s);};
+const frac=(n,d,cls='')=>`<span class="frac ${cls}"><span>${n}</span><span>${d}</span></span>`;
+const X='<i>x</i>';
+
+/* ---------- graph helper ---------- */
+function Graph(host,o){
+  const W=o.w,HH=o.h,l=o.l??64,r=16,t=16,b=58;
+  const svg=S('svg',{viewBox:`0 0 ${W} ${HH}`,width:W,height:HH,class:'plot',role:'img','aria-label':o.label||'graph'},host);
+  const sx=x=>l+(x-o.x0)/(o.x1-o.x0)*(W-l-r),sy=y=>t+(o.y1-y)/(o.y1-o.y0)*(HH-t-b);
+  const gx=o.gx||1,gy=o.gy||1;
+  for(let x=Math.ceil(o.x0/gx)*gx;x<=o.x1;x+=gx)S('line',{x1:sx(x),x2:sx(x),y1:t,y2:HH-b,class:'gl'},svg);
+  for(let y=Math.ceil(o.y0/gy)*gy;y<=o.y1;y+=gy)S('line',{x1:l,x2:W-r,y1:sy(y),y2:sy(y),class:'gl'},svg);
+  const xs=o.xs||2,ys=o.ys||2;
+  for(let x=Math.ceil(o.x0/xs)*xs;x<=o.x1;x+=xs){if(x===0||x===o.x0||x===o.x1)continue;S('text',{x:sx(x),y:Math.min(HH-6,sy(0)+44),'text-anchor':'middle',class:'tk'},svg).textContent=mn(x);}
+  for(let y=Math.ceil(o.y0/ys)*ys;y<=o.y1;y+=ys){if(y===0||y===o.y1||y===o.y0)continue;S('text',{x:Math.max(46,sx(0)-12),y:sy(y)+14,'text-anchor':'end',class:'tk'},svg).textContent=mn(y);}
+  S('line',{x1:l,x2:W-r,y1:sy(0),y2:sy(0),class:'ax'},svg);S('line',{x1:sx(0),x2:sx(0),y1:t,y2:HH-b,class:'ax'},svg);
+  const id='c'+Math.random().toString(36).slice(2);
+  const cp=S('clipPath',{id},S('defs',{},svg));S('rect',{x:l,y:t,width:W-l-r,height:HH-t-b},cp);
+  const back=S('g',{'clip-path':`url(#${id})`},svg),g=S('g',{'clip-path':`url(#${id})`},svg),top=S('g',{},svg);
+  const span=o.y1-o.y0,lo=o.y0-3*span,hi=o.y1+3*span;
+  function pathD(fn,a,bb,n=600){let d='',pen=false;for(let i=0;i<=n;i++){const x=a+(bb-a)*i/n,y=fn(x);if(!isFinite(y)){pen=false;continue;}const Y=sy(Math.max(lo,Math.min(hi,y)));d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+Y.toFixed(1);pen=true;}return d;}
+  const G={svg,sx,sy,g,back,top,o,
+    pieces(fn,breaks){const pts=[o.x0,...breaks.slice().sort((p,q)=>p-q),o.x1];const out=[];
+      for(let k=0;k<pts.length-1;k++){const a=pts[k]+(k?1e-4:0),bb=pts[k+1]-(k<pts.length-2?1e-4:0);out.push(pathD(fn,a,bb));}return out;},
+    curve(fn,breaks,cls='curve fx'){return G.pieces(fn,breaks).map(d=>S('path',{d,class:cls},g));},
+    vline(x,cls='va'){return S('line',{x1:sx(x),x2:sx(x),y1:0,y2:HH,class:cls+' fx'},g);},
+    hline(y,cls='ha'){return S('line',{x1:0,x2:W,y1:sy(y),y2:sy(y),class:cls+' fx'},g);},
+    line(m,c,cls='sl'){return S('line',{x1:sx(o.x0),y1:sy(m*o.x0+c),x2:sx(o.x1),y2:sy(m*o.x1+c),class:cls+' fx'},g);},
+    dot(x,y){return S('circle',{cx:sx(x),cy:sy(y),r:13,class:'dot fx'},top);},
+    hole(x,y){return S('circle',{cx:sx(x),cy:sy(y),r:14,class:'hole fx'},top);},
+    text(x,y,txt,color,anchor='start'){const e=S('text',{x:sx(x),y:sy(y),class:'lbl fx','text-anchor':anchor,fill:color},top);e.textContent=txt;return e;}
+  };
+  return G;
+}
+function drawIn(el,dur){if(RM)return;const L=el.getTotalLength();if(!L)return;el.style.transition='none';el.style.strokeDasharray=L;el.style.strokeDashoffset=L;el.getBoundingClientRect();
+  el.style.transition=`stroke-dashoffset ${dur}ms cubic-bezier(.4,0,.2,1)`;el.style.strokeDashoffset=0;setTimeout(()=>{el.style.strokeDasharray='';el.style.strokeDashoffset='';el.style.transition='';},dur+60);}
+const vis=(els,on)=>[].concat(els).forEach(e=>e.classList.toggle('off',!on));
+/* elements that show from step n on; curves draw in when first shown */
+function stepper(items){return function(n,dir){items.forEach(it=>{const on=n>=it.at,was=!it.els[0].classList.contains('off');vis(it.els,on);if(on&&!was&&dir===1&&it.draw)it.els.forEach(e=>e.tagName==='path'&&drawIn(e,1100));});};}
+
+/* ---------- hero art ---------- */
+(()=>{const G=Graph($('#heroArt'),{w:680,h:680,x0:-5,x1:5,y0:-5,y1:5,label:'decoration'});
+  G.curve(x=>x+1/x,[0]);G.vline(0);G.line(1,0);$$('.tk',G.svg).forEach(e=>e.remove());})();
+
+/* ---------- slide 2: what is it ---------- */
+(()=>{const G=Graph($('#gWhat'),{w:680,h:680,x0:-5,x1:5,y0:-7,y1:7,label:'graph of (x squared + 1)/x with slant asymptote y = x'});
+  const c=G.curve(x=>x+1/x,[0]);
+  const sl=[G.line(1,0),G.text(4.8,2.6,'y = x','var(--tangent)','end')];
+  const st=stepper([{at:2,els:sl}]);
+  H['s-what']={enter(){c.forEach(p=>drawIn(p,900));},step(n,d){st(n,d);if(n===2&&d===1)drawIn(sl[0],800);}};})();
+
+/* ---------- slide 3: why drop the remainder ---------- */
+(()=>{const G=Graph($('#gWhy'),{w:680,h:680,x0:-5,x1:5,y0:-7,y1:7,label:'graph of x + 1/x; the gap to the line y = x shrinks as x grows'});
+  G.line(1,0);G.curve(x=>x+1/x,[0]);
+  const gap=x=>S('line',{x1:G.sx(x),x2:G.sx(x),y1:G.sy(x),y2:G.sy(x+1/x),class:'gap fx'},G.top);
+  const g1=[gap(1),gap(-1),G.text(1.25,2.6,'1','var(--b)','start')];
+  const g2=[gap(2),gap(4),gap(-2),gap(-4)];
+  const st=stepper([{at:1,els:g1},{at:2,els:g2}]);
+  H['s-why']={step:st};})();
+
+/* ---------- check 1 ---------- */
+
+/* ---------- synthetic division table ---------- */
+/* st = {setup, b0, c1, c2, lab} reveal steps, or null to show everything */
+function synth(c,co,pr,re,st){
+  const n=co.length,A=k=>st?` data-step="${st[k]}"`:'';
+  let h=`<div class="syn" style="--n:${n}">`;
+  h+=`<span class="c"${A('setup')} style="grid-row:1/3;grid-column:1">${mn(c)}</span>`;
+  co.forEach((v,i)=>h+=`<span${A('setup')} style="grid-row:1;grid-column:${i+2}">${mn(v)}</span>`);
+  pr.forEach((v,i)=>h+=`<span class="pr"${A(i?'c2':'c1')} style="grid-row:2;grid-column:${i+3}">${mn(v)}</span>`);
+  re.forEach((v,i)=>h+=`<span class="bar${i===n-1?' cb':' ct'}"${A(i===0?'b0':i===1?'c1':'c2')} style="grid-row:3;grid-column:${i+2}">${mn(v)}</span>`);
+  ['<i>x</i>','const','R'].forEach((v,i)=>h+=`<span class="lb"${A('lab')} style="grid-row:4;grid-column:${i+2}">${v}</span>`);
+  return h+'</div>';}
+$('#synWrong').innerHTML=synth(2,[1,5,7],[2,14],[1,7,21],null);
+$('#synRight').innerHTML=synth(-2,[1,5,7],[-2,-6],[1,3,1],null);
+
+/* ---------- worked examples ---------- */
+const LIMI=(to,n,val)=>`<span class="nw"><span class="lim"><span>lim</span><span class="u">${X}→${to}</span></span> <i>${n}</i>(${X}) = ${val}</span>`;
+const BE=(nm)=>`${LIMI('−∞',nm,'−∞')}<br>${LIMI('∞',nm,'∞')}`;
+const W=s=>`<span class="w">${s}</span>`;
+const EX={
+  's-ex1':{k:'Example 1',name:'f',top:`${X}<sup>2</sup> − ${X} − 14`,bot:`${X} + 4`,
+    fac:` <span class="w muted" style="font-size:44px">doesn't factor, so nothing cancels</span>`,
+    fn:x=>(x*x-x-14)/(x+4),win:{x0:-12,x1:8,y0:-20,y1:8,xs:4,ys:4,gx:2,gy:2},
+    rows:['Domain',`${X} ≠ −4`,'cc','Holes',W('none'),'ca','Vertical asymptote',`${X} = −4`,'cs',
+      '<i>x</i>-intercepts',`${X} = ${frac('1 ± √57','2','sm')} ≈ 4.275, −3.275`,'cx',
+      '<i>y</i>-intercept',`(0, −${frac(7,2,'sm')})`,'cx','End behavior',BE('f'),'ct'],
+    va:[-4],holes:[],xi:[(1+Math.sqrt(57))/2,(1-Math.sqrt(57))/2],yi:-3.5,
+    lab:{va:[[-4.4,6.4,'end']],hole:null,sl:[7.8,-6,'end']},
+    div:{c:-4,co:[1,-1,-14],pr:[-4,20],re:[1,-5,6],m:1,b:-5,q:`${X} − 5`,R:'6',tail:`<i>f</i>(${X}) = ${X} − 5 + ${frac(6,`${X} + 4`,'sm')}`}},
+  's-ex2':{k:'Example 2',name:'g',top:`3${X}<sup>2</sup> − 7${X}`,bot:`${X} − 3`,
+    fac:` = ${frac(`${X}(3${X} − 7)`,`${X} − 3`)} <span class="w muted" style="font-size:44px">nothing cancels</span>`,
+    fn:x=>(3*x*x-7*x)/(x-3),win:{x0:-4,x1:10,y0:-12,y1:36,xs:2,ys:8,gx:1,gy:4},
+    rows:['Domain',`${X} ≠ 3`,'cc','Holes',W('none'),'ca','Vertical asymptote',`${X} = 3`,'cs',
+      '<i>x</i>-intercepts',`(0, 0) ${W('and')} (${frac(7,3,'sm')}, 0)`,'cx',
+      '<i>y</i>-intercept','(0, 0)','cx','End behavior',BE('g'),'ct'],
+    va:[3],holes:[],xi:[0,7/3],yi:0,
+    lab:{va:[[3.3,32,'start']],hole:null,sl:[9.8,12,'end']},
+    div:{c:3,co:[3,-7,0],pr:[9,6],re:[3,2,6],m:3,b:2,q:`3${X} + 2`,R:'6',tail:`<i>g</i>(${X}) = 3${X} + 2 + ${frac(6,`${X} − 3`,'sm')}`}},
+  's-ex3':{k:'Example 3',name:'h',top:`${X}<sup>3</sup> + 3${X}<sup>2</sup>`,bot:`${X}<sup>2</sup> + 2${X} − 3`,
+    fac:` = ${frac(`${X}<sup>2</sup>(<span class="cn">${X} + 3</span>)`,`(<span class="cn">${X} + 3</span>)(${X} − 1)`)} = ${frac(`${X}<sup>2</sup>`,`${X} − 1`)}`,
+    fn:x=>x*x/(x-1),win:{x0:-6,x1:6,y0:-8,y1:10,xs:2,ys:4,gx:1,gy:1},
+    rows:['Domain',`${X} ≠ −3, ${X} ≠ 1`,'cc','Hole',`${X} = −3 ${W('→')} (−3, −${frac(9,4,'sm')})`,'ca','Vertical asymptote',`${X} = 1`,'cs',
+      '<i>x</i>-intercept',`(0, 0) ${W('(<i>x</i> = −3 is a hole)')}`,'cx',
+      '<i>y</i>-intercept','(0, 0)','cx','End behavior',BE('h'),'ct'],
+    va:[1],holes:[[-3,-2.25]],xi:[0],yi:0,
+    lab:{va:[[1.25,9.1,'start']],hole:[-2.7,-3.4,'start','hole'],sl:[5.8,2.2,'end']},
+    div:null},
+};
+function exGraph(host,E,sid){
+  const G=Graph(host,{w:700,h:640,...E.win,label:`graph of ${E.name}(x)`});
+  const c=G.curve(E.fn,E.va);
+  const vaEls=[];E.va.forEach((v,i)=>{vaEls.push(G.vline(v));const L=E.lab.va[i];vaEls.push(G.text(L[0],L[1],mn('x = '+v),'var(--secant)',L[2]));});
+  const holeEls=E.holes.map(([x,y])=>G.hole(x,y));if(E.lab.hole)holeEls.push(G.text(E.lab.hole[0],E.lab.hole[1],E.lab.hole[3],'var(--a)',E.lab.hole[2]));
+  const xiEls=E.xi.map(x=>G.dot(x,0)),yiEls=[G.dot(0,E.yi)];
+  const m=E.div?E.div.m:1,b=E.div?E.div.b:1;
+  const sl=[G.line(m,b),G.text(E.lab.sl[0],E.lab.sl[1],mn(`y = ${m===1?'':m}x ${b<0?'- '+(-b):'+ '+b}`),'var(--tangent)',E.lab.sl[2])];
+  return {G,c,vaEls,holeEls,xiEls,yiEls,sl};}
+Object.entries(EX).forEach(([sid,E])=>{
+  /* features slide */
+  const sec=document.getElementById(sid);
+  let rows='';for(let i=0;i<E.rows.length;i+=3)rows+=`<div class="frow"><span class="fl">${E.rows[i]}</span><span class="fa ${E.rows[i+2]}" data-step="${i/3+2}">${E.rows[i+1]}</span></div>`;
+  sec.innerHTML=`<div class="wrap">
+    <div class="kicker">${E.k} · Factor &amp; simplify, then the features</div>
+    <div class="exhead prob"><span><i>${E.name}</i>(${X}) = ${frac(E.top,E.bot)}</span><span data-step="1">${E.fac}</span></div>
+    <div class="exgrid"><div class="frows">${rows}</div><div class="plotbox" id="g-${sid}"></div></div></div>`;
+  const A=exGraph($('#g-'+sid),E,sid);
+  vis([...A.c,...A.sl],false);
+  const items=[{at:4,els:A.vaEls},{at:6,els:A.yiEls}];
+  if(A.holeEls.length)items.push({at:3,els:A.holeEls});if(A.xiEls.length)items.push({at:5,els:A.xiEls});
+  const st=stepper(items);
+  H[sid]={step(n,d){st(n,d);$$('.cn',sec).forEach(e=>e.classList.toggle('cancel',n>=1));}};
+  /* divide-and-sketch slide */
+  const sid2=sid+'d',sec2=document.getElementById(sid2);
+  if(E.div){const D=E.div;
+    sec2.innerHTML=`<div class="wrap">
+      <div class="kicker">${E.k} · Slant asymptote: synthetic division</div>
+      <div class="exhead prob" style="min-height:130px"><span><i>${E.name}</i>(${X}) = ${frac(E.top,E.bot)}</span></div>
+      <div class="exgrid"><div>
+        <p class="muted" style="margin:0 0 10px" data-step="1">Divisor ${X} ${D.c<0?'+ '+(-D.c):'− '+D.c}, so <i>c</i> = ${mn(D.c)}${D.co.includes(0)?'. Fill the missing constant with 0.':'.'}</p>
+        ${synth(D.c,D.co,D.pr,D.re,{setup:1,b0:2,c1:3,c2:4,lab:5})}
+        <p data-step="5" style="margin-top:14px">Quotient <b class="ct">${D.q}</b>, remainder <span class="cb">${D.R}</span></p>
+        <p data-step="6"><b class="ct">Slant asymptote: <i>y</i> = ${D.q}</b></p>
+        <p data-step="7" class="mathy" style="font-size:46px">${D.tail}</p>
+      </div><div class="plotbox" id="g-${sid2}"></div></div></div>`;}
+  const B=exGraph($('#g-'+sid2),E,sid2);
+  const st2=stepper([{at:6,els:B.sl},{at:7,els:B.c,draw:true}]);
+  H[sid2]={step(n,d){st2(n,d);if(n===6&&d===1)drawIn(B.sl[0],800);}};
+});
+
+/* ---------- connecting back graph ---------- */
+(()=>{const G=Graph($('#gCB'),{w:640,h:720,x0:-4,x1:4,y0:-6,y1:14,ys:4,gy:2,label:'graph of p(x) = x squared + 2/x, whose ends follow the parabola y = x squared'});
+  const va=[G.vline(0)];
+  const c=G.curve(x=>x*x+2/x,[0]);
+  const par=G.curve(x=>x*x,[],'sl fx');
+  const pl=G.text(-1.0,12.5,'y = x²','var(--tangent)','end');
+  const st=stepper([{at:1,els:[...va,...c],draw:true},{at:3,els:[...par,pl]}]);
+  H['s-cb2']={step(n,d){st(n,d);if(n===3&&d===1)par.forEach(p=>drawIn(p,900));}};})();
+
+/* ---------- Try It: Slant Asymptote Explorer ---------- */
+(()=>{
+  const BS=[-1,2,4],CS=[-6,0,3],KS=[-2,1,3];let b=2,c=3,k=1;
+  const sgn=(v,unit)=>v===0?'':(v<0?' − ':' + ')+(Math.abs(v)===1&&unit?'':Math.abs(v))+unit;
+  const topS=()=>`${X}<sup>2</sup>${sgn(b,X)}${sgn(c,'')}`,botS=()=>k<0?`${X} + ${-k}`:`${X} − ${k}`;
+  const lineS=q0=>`${X}${sgn(q0,'')}`;
+  const G=Graph($('#gSim'),{w:820,h:570,x0:-8,x1:8,y0:-10,y1:14,xs:4,ys:4,gx:2,gy:2,label:'graph area for the function you build, with its slant asymptote'});
+  let live=[],ghost=[],anim=0,tm=0;
+  function chips(host,vals,get,set,fmt,name){host.innerHTML='';vals.forEach(v=>{const btn=document.createElement('button');btn.type='button';btn.className='chip';btn.innerHTML=fmt(v);
+    btn.setAttribute('aria-pressed',v===get());btn.setAttribute('aria-label',name+' '+fmt(v).replace(/<[^>]+>/g,''));
+    btn.onclick=()=>{set(v);draw();changed();};host.appendChild(btn);});}
+  function draw(){chips($('#bChips'),BS,()=>b,v=>b=v,v=>`${v<0?'−':'+'} ${Math.abs(v)===1?'':Math.abs(v)}${X}`,'x term');
+    chips($('#cChips'),CS,()=>c,v=>c=v,v=>`${v<0?'−':'+'} ${Math.abs(v)}`,'number');
+    chips($('#kChips'),KS,()=>k,v=>k=v,v=>v<0?`${X} + ${-v}`:`${X} − ${v}`,'bottom');}
+  function stash(){const ps=live.filter(e=>e.tagName==='path');if(ps.length){ghost.forEach(e=>e.remove());ghost=ps.map(p=>{p.setAttribute('class','ghost');p.style.strokeDasharray='';p.style.strokeDashoffset='';G.back.appendChild(p);return p;});}
+    live.filter(e=>e.tagName!=='path').forEach(e=>e.remove());live=[];}
+  function changed(){cancelAnimationFrame(anim);clearTimeout(tm);$('#simRun').disabled=false;$('#simF').innerHTML=`<span><i>f</i>(${X}) = ${frac(topS(),botS())}</span>`;
+    $('#simOut').innerHTML='';stash();$('#simPrompt').textContent='Predict: what line will the ends follow?';}
+  const set=L=>$('#simOut').innerHTML=L.map(s=>`<div>${s}</div>`).join('');
+  function run(){cancelAnimationFrame(anim);clearTimeout(tm);stash();
+    const q0=b+k,R=k*k+b*k+c,f=x=>(x*x+b*x+c)/(x-k),q=x=>x+q0;
+    $('#simPrompt').textContent='Watch the gap between the graph and the line.';$('#simRun').disabled=true;
+    const L=[`<span class="k">Divide:</span> quotient ${lineS(q0)}, remainder ${mn(R)}`];
+    if(R===0)L.push(`<span class="k ca">Remainder 0:</span> (${botS()}) cancels`);
+    else L.push(`<span class="k ct">Slant asymptote:</span> <i>y</i> = ${lineS(q0)}`);
+    set(L);
+    const ln=G.line(1,q0);live.push(ln);drawIn(ln,700);
+    const fn=R===0?q:f,br=R===0?[]:[k];
+    const paths=G.pieces(fn,br).map(d=>S('path',{d,class:'curve'},G.g));live.push(...paths);
+    const lens=paths.map(p=>p.getTotalLength()),tot=lens.reduce((a,c2)=>a+c2,0)||1;
+    paths.forEach((p,i)=>{p.style.strokeDasharray=lens[i];p.style.strokeDashoffset=lens[i];});
+    const tracer=S('circle',{r:12,class:'tr'},G.top),gl=S('line',{class:'gap'},G.top);live.push(tracer,gl);tracer.style.opacity=0;
+    const dur=RM?0:4200;
+    tm=setTimeout(()=>{const t0=performance.now();
+      function frame(now){const u=dur?Math.min(1,(now-t0)/dur):1,x=-8+16*u;
+        let rest=u*tot;paths.forEach((p,i)=>{const s=Math.max(0,Math.min(lens[i],rest));p.style.strokeDashoffset=lens[i]-s;rest-=lens[i];});
+        const y=fn(x),ok=isFinite(y)&&y>-10&&y<14&&Math.abs(x-k)>0.12;
+        tracer.style.opacity=ok?1:0;gl.style.opacity=ok&&R!==0?1:0;
+        if(ok){tracer.setAttribute('cx',G.sx(x));tracer.setAttribute('cy',G.sy(y));
+          gl.setAttribute('x1',G.sx(x));gl.setAttribute('x2',G.sx(x));gl.setAttribute('y1',G.sy(y));gl.setAttribute('y2',G.sy(q(x)));}
+        if(R!==0&&Math.abs(x-k)>0.12)set([...L,`<span class="k cb">Gap</span> at ${X} = ${f3(x)}: ${frac(mn(R),botS(),'sm')} = <b class="cb">${f3(R/(x-k))}</b>`]);
+        if(u<1){anim=requestAnimationFrame(frame);return;}
+        tracer.remove();gl.remove();paths.forEach(p=>{p.style.strokeDasharray='';p.style.strokeDashoffset='';});
+        if(R===0){const h=G.hole(k,q(k));live.push(h);set([...L,`<span class="k ca">Hole</span> at (${mn(k)}, ${mn(q(k))}). The graph <i>is</i> the line.`]);}
+        else{const v=G.vline(k);live.push(v);set([...L,`<span class="k cb">Far out, the gap → 0.</span> The ends hug <i>y</i> = ${lineS(q0)}.`]);}
+        $('#simRun').disabled=false;$('#simPrompt').textContent='Change something, predict, and Run again.';}
+      anim=requestAnimationFrame(frame);},RM?0:700);}
+  $('#simRun').onclick=run;
+  $('#simClear').onclick=()=>{ghost.forEach(e=>e.remove());ghost=[];changed();};
+  draw();changed();
+  H['s-sim']={leave(){cancelAnimationFrame(anim);clearTimeout(tm);$('#simRun').disabled=false;}};
+})();
+
+/* ---------- deck engine (same as the Topic 1.7–1.10 deck: click-to-advance and slide jump) ---------- */
+const slides=$$('.slide');let cur=-1,step=0;
+const maxStep=i=>+(slides[i].dataset.steps||0);
+function hook(i,name,...a){const h=H[slides[i].id];if(h&&h[name])h[name](...a);}
+function go(i,s,dir){i=Math.max(0,Math.min(slides.length-1,i));const changed=i!==cur;
+  if(changed){if(cur>=0)hook(cur,'leave');slides.forEach((el,k)=>{el.classList.toggle('active',k===i);el.classList.toggle('past',k<i);});cur=i;}
+  step=s;$$('[data-step]',slides[cur]).forEach(el=>el.classList.toggle('show',+el.dataset.step<=step));
+  if(changed)hook(cur,'enter');
+  hook(cur,'step',step,dir);ui();}
+function next(){if(step<maxStep(cur))go(cur,step+1,1);else if(cur<slides.length-1)go(cur+1,0,1);}
+function prev(){if(step>0)go(cur,step-1,-1);else if(cur>0)go(cur-1,maxStep(cur-1),-1);}
+function ui(){$('#progress').style.width=((cur+(step+1)/(maxStep(cur)+1))/slides.length*100)+'%';
+  $('#count').textContent=`${cur+1} / ${slides.length}`;
+  const m=maxStep(cur),dots=$('#dots');dots.innerHTML='';for(let k=1;k<=m;k++){const i=document.createElement('i');if(k<=step)i.className='on';dots.appendChild(i);}
+  try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  $$('#menuGrid button').forEach((b,k)=>b.classList.toggle('cur',k===cur));}
+slides.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<span>${i+1}</span>${s.dataset.title||''}`;b.onclick=()=>{toggleMenu(false);go(i,0,0);};$('#menuGrid').appendChild(b);});
+function toggleMenu(v){$('#menu').classList.toggle('open',v===undefined?!$('#menu').classList.contains('open'):v);}
+function theme(){const r=document.documentElement;const now=r.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');r.dataset.theme=now==='light'?'dark':'light';}
+function full(){try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+$('#bNext').onclick=e=>{next();e.currentTarget.blur();};$('#bPrev').onclick=e=>{prev();e.currentTarget.blur();};
+$('#bMenu').onclick=e=>{toggleMenu();e.currentTarget.blur();};$('#count').onclick=e=>{toggleMenu();e.currentTarget.blur();};
+$('#bTheme').onclick=e=>{theme();e.currentTarget.blur();};$('#bFull').onclick=e=>{full();e.currentTarget.blur();};
+$('#menu').onclick=e=>{if(e.target.id==='menu')toggleMenu(false);};
+/* click anywhere on a slide (not on a control) to step forward */
+$('#deck').addEventListener('click',e=>{if(e.target.closest('button,a,input,select,#s-sim .simgrid'))return;next();});
+let jumpBuf='',jumpT=0;
+function showJump(){const j=$('#jump');j.style.display=jumpBuf?'block':'none';j.textContent='Go to slide '+jumpBuf;}
+addEventListener('keydown',e=>{const tag=e.target.tagName;
+  if(e.key==='PageDown'){e.preventDefault();next();return;}if(e.key==='PageUp'){e.preventDefault();prev();return;}
+  if(['INPUT','SELECT','TEXTAREA'].includes(tag))return;
+  if(/^[0-9]$/.test(e.key)){jumpBuf=(jumpBuf+e.key).slice(-2);showJump();clearTimeout(jumpT);jumpT=setTimeout(()=>{jumpBuf='';showJump();},2500);return;}
+  if(e.key==='Enter'&&jumpBuf){e.preventDefault();const n=parseInt(jumpBuf,10);jumpBuf='';showJump();if(n>=1&&n<=slides.length)go(n-1,0,0);return;}
+  if(tag==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  if(e.key==='Escape'){toggleMenu(false);jumpBuf='';showJump();return;}
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')go(0,0,0);else if(e.key==='End')go(slides.length-1,0,0);
+  else if(e.key==='o'||e.key==='O')toggleMenu();else if(e.key==='t'||e.key==='T')theme();else if(e.key==='f'||e.key==='F')full();});
+let tx=0,ty=0,tOK=false;
+addEventListener('touchstart',e=>{tOK=!e.target.closest('button,#s-sim .simgrid');tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+addEventListener('touchend',e=>{if(!tOK)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3)dx<0?next():prev();},{passive:true});
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);$('#deck').style.transform=`translate(-50%,-50%) scale(${k})`;
+  const nv=$('#nav');nv.style.transformOrigin='bottom right';nv.style.transform=`scale(${Math.max(.62,Math.min(1,k))})`;}
+addEventListener('resize',fit);fit();
+go((parseInt(location.hash.slice(1))||1)-1,0,0);
+</script>
+</body></html>

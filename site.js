@@ -73,11 +73,19 @@ const SITE = {
         { id: "1-2-rates-of-change", num: "1.2", title: "Rates of Change" },
         { id: "1-5-zeros", num: "1.5", title: "Using Zeros to Write Polynomial Functions" },
         { id: "1-7-rational-functions", num: "1.7–1.10", title: "Rational Functions: End Behavior, Zeros, Vertical Asymptotes, and Holes" },
+        { id: "1-9-limits-at-asymptotes", num: "1.9", title: "Limits at Vertical Asymptotes" },
         { id: "1-11-long-division", num: "1.11", title: "Polynomial Long Division" },
         { id: "1-11-synthetic-division", num: "1.11", title: "Synthetic Division" },
+        { id: "1-11-slant-asymptotes", num: "1.11", title: "Slant Asymptotes" },
+        { id: "1-11-review", num: "1.1–1.11", title: "Unit 1 Review: Forms, Features, and the Binomial Theorem" },
       ] },
     ] },
-    { id: "algebra-2", name: "Algebra 2", color: "--algebra", units: [] },
+    { id: "algebra-2", name: "Algebra 2", color: "--algebra", units: [
+      { n: 3, title: "Polynomial Functions", lessons: [
+        { id: "3-6-polynomial-roundup", num: "3.6", title: "Multiplying Polynomials & Graphing Polynomials from Zeros" },
+        { id: "3-7-graphing-polynomials", num: "3.7", title: "Graphing Polynomial Functions" },
+      ] },
+    ] },
   ],
 };
 

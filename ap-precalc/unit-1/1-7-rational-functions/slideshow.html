@@ -216,11 +216,14 @@ svg.plot{display:block}
     <div>
       <div class="kicker">Vertical &amp; horizontal asymptotes</div>
       <h2>An asymptote is a line the graph gets closer and closer to</h2>
-      <p data-step="1"><b class="cs">Vertical: <i>x</i> = 2.</b> The graph shoots up or down beside it.</p>
-      <p data-step="2"><b class="ct">Horizontal: <i>y</i> = 3.</b> The graph levels off toward it at the far left and right.</p>
+      <p data-step="1"><b class="cs">Vertical: <i>x</i> = −3.</b> The graph shoots up or down beside it.</p>
+      <p data-step="2"><b class="ct">Horizontal: <i>y</i> = 1.</b> The graph levels off toward it at the far left and right.</p>
       <div class="callout x" data-step="3"><p>A graph never crosses a vertical asymptote. It can cross a horizontal one in the middle. The horizontal one only describes the ends.</p></div>
     </div>
-    <div class="plotbox" id="gAsym"></div>
+    <div>
+      <p class="eq" style="font-size:48px;text-align:center;margin:0 0 12px"><i>f</i>(<i>x</i>) = <span class="frac"><span><i>x</i> + 4</span><span><i>x</i> + 3</span></span></p>
+      <div class="plotbox" id="gAsym"></div>
+    </div>
   </div>
 </section>
 
@@ -465,9 +468,9 @@ function stepper(items){return function(n,dir){items.forEach(it=>{const on=n>=it
   H['s-recip']={enter(){c.forEach(p=>drawIn(p,900));},step:st};})();
 
 /* ---------- slide 4: asymptotes ---------- */
-(()=>{const G=Graph($('#gAsym'),{w:720,h:720,x0:-3,x1:7,y0:-2,y1:8,label:'graph with vertical asymptote x = 2 and horizontal asymptote y = 3'});
-  const c=G.curve(x=>3+1/(x-2),[2]);
-  const st=stepper([{at:1,els:[G.vline(2),G.text(1.75,7.25,'x = 2','var(--secant)','end')]},{at:2,els:[G.hline(3),G.text(-2.8,3.45,'y = 3','var(--tangent)','start')]}]);
+(()=>{const G=Graph($('#gAsym'),{w:720,h:720,x0:-8,x1:2,y0:-4,y1:6,label:'graph of f(x) = (x + 4)/(x + 3) with vertical asymptote x = −3 and horizontal asymptote y = 1'});
+  const c=G.curve(x=>(x+4)/(x+3),[-3]);
+  const st=stepper([{at:1,els:[G.vline(-3),G.text(-3.25,5.25,'x = −3','var(--secant)','end')]},{at:2,els:[G.hline(1),G.text(-7.8,1.45,'y = 1','var(--tangent)','start')]}]);
   H['s-asym']={enter(){c.forEach(p=>drawIn(p,900));},step:st};})();
 
 /* ---------- slide 5: holes ---------- */

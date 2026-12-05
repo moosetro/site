@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Unit 1 Review – Forms, Features, and the Binomial Theorem</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=STIX+Two+Text:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
+<style>
+/* Same look as the Topic 1.11 decks: dark-first, follows the light/dark setting.
+   Fixed 1920 x 1080 canvas scaled to the window; titles 76px, body 44px, nothing under 40px. */
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2");font-weight:400}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2");font-weight:700}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-400-italic.woff2) format("woff2");font-weight:400;font-style:italic}
+@font-face{font-family:"Atkinson Hyperlegible";src:url(../../../fonts/atkinson-hyperlegible-latin-700-italic.woff2) format("woff2");font-weight:700;font-style:italic}
+:root{
+  --bg:#0d1221;--panel:#171f37;--panel2:#1d2643;--line:rgba(255,255,255,.1);
+  --ink:#eef1f8;--muted:#a7b1cf;--curve:#5aa9ff;--secant:#ff9f43;--tangent:#2ee6a6;
+  --a:#ff6b9a;--b:#ffd166;--accent:#9b8cff;--grid:rgba(255,255,255,.07);--axis:rgba(255,255,255,.5);
+  --shadow:0 20px 50px rgba(0,0,0,.35);color-scheme:dark;--onaccent:#0d1221;
+  --display:'Space Grotesk',"Atkinson Hyperlegible",system-ui,sans-serif;--body:"Atkinson Hyperlegible",system-ui,sans-serif;
+  --math:'STIX Two Text','Cambria Math',Cambria,Georgia,serif;
+}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"]){
+  --bg:#f6f4ee;--panel:#ffffff;--panel2:#f1eee6;--line:rgba(0,0,0,.11);
+  --ink:#1a2134;--muted:#535d78;--curve:#1A62BE;--secant:#B34700;--tangent:#047857;
+  --a:#B8245A;--b:#8A6100;--accent:#5a46d6;--grid:rgba(0,0,0,.08);--axis:rgba(0,0,0,.5);
+  --shadow:0 14px 34px rgba(0,0,0,.08);color-scheme:light;--onaccent:#fff}}
+:root[data-theme="light"]{
+  --bg:#f6f4ee;--panel:#ffffff;--panel2:#f1eee6;--line:rgba(0,0,0,.11);
+  --ink:#1a2134;--muted:#535d78;--curve:#1A62BE;--secant:#B34700;--tangent:#047857;
+  --a:#B8245A;--b:#8A6100;--accent:#5a46d6;--grid:rgba(0,0,0,.08);--axis:rgba(0,0,0,.5);
+  --shadow:0 14px 34px rgba(0,0,0,.08);color-scheme:light;--onaccent:#fff}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--body);overflow:hidden}
+#deck{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%);transform-origin:center}
+.slide{position:absolute;inset:0;padding:44px 90px 116px;display:flex;flex-direction:column;
+  opacity:0;visibility:hidden;transform:translateX(70px);overflow:hidden;
+  transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s linear .7s}
+.slide.past{transform:translateX(-70px)}
+.slide.active{opacity:1;visibility:visible;transform:none;transition:opacity .55s ease,transform .7s cubic-bezier(.2,.8,.2,1),visibility 0s}
+.wrap{max-width:1740px;width:100%;margin:auto;position:relative;z-index:1}
+h1,h2,h3{font-family:var(--display);margin:0;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:76px;line-height:1.08;margin-bottom:.35em}
+h3{font-size:48px;margin-bottom:.25em}
+.kicker{color:var(--accent);font-size:40px;font-weight:700;margin-bottom:.35em}
+p,li{font-size:44px;line-height:1.35;margin:.3em 0}
+.muted{color:var(--muted)}
+i{font-family:var(--math);font-style:italic}
+.mathy,.prob{font-family:var(--math);font-weight:500}
+.mathy,.nw{white-space:nowrap}
+.prob{font-size:64px}
+sup{font-size:.62em;line-height:0}
+.frac{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em;line-height:1.25}
+.frac>span:first-child{border-bottom:.05em solid currentColor;padding:0 .3em .06em}
+.frac>span:last-child{padding:.06em .3em 0}
+.sm .frac,.frac.sm{font-size:max(40px,.82em)}
+.eq{font-family:var(--math);font-size:52px;line-height:1.6}
+.ca{color:var(--a)}.cb{color:var(--b)}.cs{color:var(--secant)}.ct{color:var(--tangent)}.cc{color:var(--curve)}.cx{color:var(--accent)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:60px;align-items:center}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:20px 30px;box-shadow:var(--shadow)}
+.plotbox{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:8px;box-shadow:var(--shadow);width:max-content}
+.callout{border-left:8px solid var(--tangent);background:var(--panel2);padding:14px 26px;border-radius:0 14px 14px 0;margin-top:22px}
+.callout.s{border-color:var(--secant)}.callout.x{border-color:var(--accent)}.callout.a{border-color:var(--a)}
+.callout p{margin:.15em 0}
+[data-step]{opacity:0;transform:translateY(14px);transition:opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+[data-step].show{opacity:1;transform:none}
+.num{display:inline-grid;place-items:center;width:1.5em;height:1.5em;border-radius:50%;background:var(--accent);color:var(--onaccent);font-weight:700;font-size:40px;margin-right:.35em;vertical-align:.08em;font-family:var(--body)}
+.eqline{font-family:var(--math);font-size:48px;margin:.3em 0;padding:.15em .5em;background:var(--panel2);border-radius:12px;display:inline-block}
+
+/* hero */
+.hero h1{font-size:150px;line-height:1;margin:.1em 0 .2em}
+.hero .lead{font-size:52px;color:var(--muted);max-width:24ch}
+.grad{background:linear-gradient(90deg,var(--secant),var(--tangent));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-art{position:absolute;right:40px;top:50%;transform:translateY(-50%) rotate(-4deg);opacity:.2;pointer-events:none}
+.agenda{display:flex;gap:16px;flex-wrap:wrap;margin-top:40px}
+.agenda span{font-size:40px;padding:6px 24px;border-radius:999px;border:2px solid var(--line);background:var(--panel)}
+
+/* card grids */
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px}
+.stepcard{border-top:8px solid var(--accent)}
+.stepcard h3{font-size:46px}
+.stepcard p{margin:.15em 0}
+.top-s{border-top-color:var(--secant)}.top-t{border-top-color:var(--tangent)}.top-a{border-top-color:var(--a)}.top-c{border-top-color:var(--curve)}.top-x{border-top-color:var(--accent)}
+
+/* plots */
+svg.plot{display:block}
+.plot .gl{stroke:var(--grid);stroke-width:1.5}
+.plot .ax{stroke:var(--axis);stroke-width:2.5}
+.plot .tk{fill:var(--muted);font:500 40px var(--body);paint-order:stroke;stroke:var(--panel);stroke-width:10px;stroke-linejoin:round}
+.plot .curve{fill:none;stroke:var(--curve);stroke-width:6;stroke-linecap:round;stroke-linejoin:round}
+.plot .ghost{fill:none;stroke:var(--muted);stroke-width:4;stroke-dasharray:3 12;stroke-linecap:round;opacity:.7}
+.plot .va{stroke:var(--secant);stroke-width:4.5;stroke-dasharray:16 12}
+.plot .ha{stroke:var(--tangent);stroke-width:4.5;stroke-dasharray:16 12}
+.plot .sl{stroke:var(--tangent);stroke-width:4.5;stroke-dasharray:16 12}
+.plot .hole{fill:var(--panel);stroke:var(--a);stroke-width:6}
+.plot .dot{fill:var(--accent);stroke:var(--panel);stroke-width:4}
+.plot .lbl{font:700 40px var(--body);paint-order:stroke;stroke:var(--panel);stroke-width:12px;stroke-linejoin:round}
+.plot .tr{fill:var(--ink);stroke:var(--panel);stroke-width:4}
+.plot .fx{transition:opacity .45s ease}
+.plot .off{opacity:0}
+
+/* worked examples */
+.exhead{display:flex;align-items:center;gap:.3em;flex-wrap:nowrap;font-size:60px;margin-bottom:18px;min-height:170px}
+.exgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:48px;align-items:start}
+.frows{display:flex;flex-direction:column}
+.frow{display:grid;grid-template-columns:400px minmax(0,1fr);align-items:center;min-height:72px;border-bottom:2px solid var(--line);padding:4px 0}
+.frow .fl{font-size:40px;font-weight:700;color:var(--muted)}
+.frow .fa{font-size:46px;font-family:var(--math)}
+.frow .fa .w{font-family:var(--body);font-size:42px}
+.frow .fa.ca,.frow .fa.cs,.frow .fa.ct,.frow .fa.cx{font-weight:600}
+.cancel{position:relative;color:var(--a)}
+.cancel::after{content:"";position:absolute;left:-4%;right:-4%;top:52%;border-top:.07em solid var(--a);transform:rotate(-12deg)}
+
+/* checks */
+.choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:10px}
+.choice{font-size:44px;padding:16px 26px;border-radius:18px;border:3px solid var(--line);background:var(--panel);transition:border-color .4s,opacity .4s,background .4s}
+.choice b{color:var(--accent);margin-right:.4em}
+.picked .choice{opacity:.45}
+.picked .choice.right{opacity:1;border-color:var(--tangent);background:color-mix(in srgb,var(--tangent) 12%,var(--panel))}
+.hacard{text-align:center}
+.hacard .prob{font-size:58px;margin:10px 0}
+.hacard p{font-size:44px}
+
+/* sim */
+.simgrid{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:44px;align-items:start}
+.ctl{display:flex;flex-direction:column;gap:14px}
+.crow{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.crow .lab{font-size:40px;font-weight:700;min-width:150px}
+.chip{font:500 42px var(--math);color:var(--ink);background:var(--panel);border:3px solid var(--line);border-radius:14px;padding:2px 14px;cursor:pointer;min-height:64px}
+.chip i{font-family:var(--math)}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 20%,var(--panel))}
+.chip:focus-visible,.btn:focus-visible,#nav button:focus-visible{outline:4px solid var(--accent);outline-offset:3px}
+.btn{font:700 42px var(--body);color:var(--onaccent);background:var(--accent);border:0;border-radius:14px;padding:6px 30px;cursor:pointer;min-height:68px}
+.btn.ghostbtn{background:var(--panel2);color:var(--ink);border:2px solid var(--line)}
+.btn[disabled]{opacity:.5;cursor:default}
+.formula{font-family:var(--math);font-size:56px;text-align:center;min-height:140px;display:flex;align-items:center;justify-content:center;margin-bottom:8px}
+.readout{display:flex;flex-direction:column;gap:2px;margin-top:6px}
+.readout div{font-size:40px;line-height:1.3;min-height:52px}
+.readout .k{font-weight:700}
+.predict{font-size:40px;color:var(--muted);margin:0}
+.warn{color:var(--a);font-size:40px;font-weight:700;min-height:52px;margin:0}
+
+/* chrome */
+#progress{position:fixed;top:0;left:0;height:6px;background:linear-gradient(90deg,var(--accent),var(--tangent));z-index:20;transition:width .5s}
+#nav{position:fixed;right:calc(14px + env(safe-area-inset-right,0px));bottom:calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:6px;align-items:center;z-index:20;background:color-mix(in srgb,var(--panel) 90%,transparent);border:1px solid var(--line);border-radius:14px;padding:8px;backdrop-filter:blur(8px)}
+#nav button{background:transparent;border:0;color:var(--ink);font:600 22px var(--body);padding:8px 11px;border-radius:9px;cursor:pointer;min-width:48px;min-height:48px}
+#nav button:hover{background:var(--panel2)}
+#nav .count{font:700 20px var(--body);color:var(--ink);min-width:4.5em}
+#nav .dots{display:flex;gap:4px;margin:0 4px;flex-wrap:wrap;max-width:200px}
+#nav .dots i{width:9px;height:9px;border-radius:50%;background:var(--line);transition:background .3s}
+#nav .dots i.on{background:var(--accent)}
+#jump{position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);font:700 64px var(--body);background:var(--panel);border:2px solid var(--accent);border-radius:18px;padding:12px 36px;z-index:40;display:none}
+#menu{position:fixed;inset:0;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);z-index:30;display:none;overflow:auto;padding:40px 20px}
+#menu.open{display:block}
+#menu .grid{max-width:1300px;margin:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+#menu button{text-align:left;background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:12px;padding:16px;font:600 22px var(--body);cursor:pointer}
+#menu button:hover,#menu button.cur{border-color:var(--accent)}
+#menu button span{display:block;color:var(--muted);font-size:18px;margin-bottom:4px}
+@media (prefers-reduced-motion: reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important}}
+/* Unit 1 review additions */
+.exhead .w{font-family:var(--body)}
+.frow{grid-template-columns:430px minmax(0,1fr)}
+.sg{display:inline-block;font:700 42px var(--body);padding:0 18px;border-radius:12px;white-space:nowrap}
+.sg.pos{color:var(--tangent);background:color-mix(in srgb,var(--tangent) 14%,var(--panel))}
+.sg.neg{color:var(--secant);background:color-mix(in srgb,var(--secant) 14%,var(--panel))}
+.zz{font:700 44px var(--math);color:var(--accent)}
+table.schart{border-collapse:collapse;margin:10px 0 0}
+table.schart th{font:700 42px var(--math);text-align:left;padding:8px 24px 8px 0;white-space:nowrap}
+table.schart td{text-align:center;padding:8px 14px;font-size:42px;border-left:2px solid var(--line);white-space:nowrap}
+table.schart tr:first-child td{font:500 42px var(--math);border-bottom:3px solid var(--ink)}
+.tri{display:flex;flex-direction:column;align-items:center;gap:10px}
+.trow{display:flex;gap:14px;align-items:center;position:relative}
+.trow .tn{position:absolute;left:-120px;font:700 40px var(--body);color:var(--muted)}
+.trow .tn::before{content:"n = "}
+.tc{display:inline-grid;place-items:center;min-width:86px;height:86px;padding:0 10px;border-radius:43px;background:var(--panel);border:3px solid var(--line);font:600 44px var(--math);transition:border-color .4s,background .4s}
+.showsum .sumc{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel))}
+.showr3 .r3{border-color:var(--tangent);background:color-mix(in srgb,var(--tangent) 16%,var(--panel))}
+.prow{display:flex;gap:14px;flex-wrap:wrap;min-height:90px}
+.tc.pick{border-color:var(--secant);background:color-mix(in srgb,var(--secant) 16%,var(--panel))}
+table.tt{border-collapse:collapse;font:500 46px var(--math);margin-top:4px}
+table.tt th{font:700 40px var(--body);color:var(--muted);padding:6px 34px;border-bottom:3px solid var(--line);text-align:center}
+table.tt td{padding:4px 34px;text-align:center;border-bottom:1px solid var(--line)}
+#simTerms{display:flex;flex-wrap:wrap;gap:18px;margin-top:20px;min-height:150px}
+.term{display:flex;flex-direction:column;align-items:center;gap:4px;background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:8px 18px;font:500 48px var(--math);animation:pop .4s ease}
+.term .wk{font-size:40px}
+.term.pick{border:4px solid var(--secant)}
+@keyframes pop{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.plot path.hi{fill:none;stroke:var(--tangent);stroke-width:14;stroke-linecap:round;opacity:.55}
+.plot .hiax{stroke:var(--tangent);stroke-width:12;stroke-linecap:round;opacity:.55}
+.lim{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;margin-right:.12em;font-family:var(--math);font-style:normal}
+.lim .u{font-size:max(36px,.6em);margin-top:.1em;white-space:nowrap}
+.frow .fa .lim{margin:4px .12em 4px 0}
+#tEx4.hi3 tr.r3 td{background:color-mix(in srgb,var(--tangent) 12%,var(--panel))}
+#tEx4 table.tt td{padding:4px 26px}
+</style>
+</head><body>
+<div id="progress"></div>
+<div id="deck">
+
+<!-- 1 TITLE -->
+<section class="slide" id="s-title" data-title="Title">
+  <div class="wrap hero">
+    <div class="kicker">AP Precalculus · Review through Topic 1.11</div>
+    <h1>Forms &amp;<br><span class="grad">Features</span></h1>
+    <p class="lead">Same function, different forms. Each form shows you different things.</p>
+    <div class="agenda"><span>Polynomial forms</span><span>Rational forms</span><span>Binomial Theorem</span></div>
+  </div>
+  <div class="hero-art" id="heroArt" aria-hidden="true"></div>
+</section>
+
+<!-- 2 WHY FORMS -->
+<section class="slide" id="s-forms" data-title="Which form shows what?" data-steps="3">
+  <div class="wrap">
+    <div class="kicker">The big idea</div>
+    <h2>Pick the form that shows what you need</h2>
+    <div class="grid2">
+      <div class="card stepcard top-s" data-step="1"><h3>Factored form</h3><p class="eq" style="margin:0;font-size:46px">(<i>x</i> + 5)<sup>3</sup>(<i>x</i> − 2)<sup>2</sup></p><p>Shows <b>zeros</b> and multiplicity. For rational functions: <b class="ca">holes</b> and <b class="cs">vertical asymptotes</b>.</p></div>
+      <div class="card stepcard top-t" data-step="2"><h3>Standard / general form</h3><p class="eq" style="margin:0;font-size:46px">3<i>x</i><sup>4</sup> + 2<i>x</i><sup>3</sup> − 8<i>x</i> + 5</p><p>Shows <b>degree</b>, <b>leading coefficient</b>, <b><i>y</i>-intercept</b>, and <b class="ct">end behavior</b>.</p></div>
+    </div>
+    <div class="callout x" data-step="3"><p>Topic 1.11 is about switching forms on purpose: <b>factor</b> to find zeros, <b>multiply out</b> to find the leading term.</p></div>
+  </div>
+</section>
+
+<!-- 3 POLY FACTORED -->
+<section class="slide" id="s-pf" data-title="Polynomial: factored form" data-steps="5">
+  <div class="wrap">
+    <div class="kicker">Polynomial function · Factored form</div>
+    <div class="exhead prob" style="min-height:110px"><span><i>f</i>(<i>x</i>) = (<i>x</i> + 5)<sup>3</sup>(<i>x</i> − 2)<sup>2</sup></span></div>
+    <div class="exgrid"><div class="frows" id="rPF"></div><div class="plotbox" id="gPF"></div></div>
+  </div>
+</section>
+
+<!-- 4 POLY STANDARD -->
+<section class="slide" id="s-ps" data-title="Polynomial: standard form" data-steps="5">
+  <div class="wrap">
+    <div class="kicker">Polynomial function · Standard form</div>
+    <div class="exhead prob" style="min-height:110px"><span><i>f</i>(<i>x</i>) = 3<i>x</i><sup>4</sup> + 2<i>x</i><sup>3</sup> − 8<i>x</i> + 5</span></div>
+    <div class="exgrid"><div><div class="frows" id="rPS"></div>
+      <div class="callout x" data-step="5"><p><b>Zeros?</b> Hard to see in this form. This one has <b>no real zeros</b>: the graph never reaches the <i>x</i>-axis.</p></div></div>
+      <div class="plotbox" id="gPS"></div></div>
+  </div>
+</section>
+
+<!-- 5 CHECK: WHICH FORM -->
+<section class="slide" id="s-check1" data-title="Check: which form?" data-steps="3">
+  <div class="wrap">
+    <div class="kicker">Check</div>
+    <h2>Which form gets you there fastest?</h2>
+    <div class="grid3">
+      <div class="card hacard"><p class="prob" style="font-size:50px">the zeros</p><p data-step="1"><b class="cs">Factored</b><br>set each factor = 0</p></div>
+      <div class="card hacard"><p class="prob" style="font-size:50px">the end behavior</p><p data-step="2"><b class="ct">Standard</b><br>look at the leading term</p></div>
+      <div class="card hacard"><p class="prob" style="font-size:50px">the <i>y</i>-intercept</p><p data-step="3"><b class="ct">Standard</b><br>it's the constant term</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 6 RATIONAL FACTORED -->
+<section class="slide" id="s-rf" data-title="Rational: factored form" data-steps="6">
+  <div class="wrap">
+    <div class="kicker">Rational function · Factored form</div>
+    <div class="exhead prob" style="min-height:140px"><span><i>f</i>(<i>x</i>) = <span class="frac"><span>(<span class="cn"><i>x</i> + 4</span>)(<i>x</i> − 5)</span><span>(<span class="cn"><i>x</i> + 4</span>)(<i>x</i> − 4)</span></span></span><span data-step="1"> = <span class="frac"><span><i>x</i> − 5</span><span><i>x</i> − 4</span></span></span></div>
+    <div class="exgrid"><div class="frows" id="rRF"></div><div class="plotbox" id="gRF"></div></div>
+  </div>
+</section>
+
+<!-- 7 RATIONAL GENERAL -->
+<section class="slide" id="s-rg" data-title="Rational: general form" data-steps="5">
+  <div class="wrap">
+    <div class="kicker">Rational function · General form</div>
+    <div class="exhead prob" style="min-height:140px"><span><i>f</i>(<i>x</i>) = <span class="frac"><span>4<i>x</i> − 8</span><span><i>x</i><sup>2</sup> − 2<i>x</i> − 2</span></span></span><span data-step="1"> = <span class="frac"><span>4(<i>x</i> − 2)</span><span><i>x</i><sup>2</sup> − 2<i>x</i> − 2</span></span></span></div>
+    <div class="exgrid"><div class="frows" id="rRG"></div><div class="plotbox" id="gRG"></div></div>
+  </div>
+</section>
+
+<!-- 8 EXAMPLE 1 -->
+<section class="slide" id="s-ex1" data-title="Example 1: features" data-steps="5">
+  <div class="wrap">
+    <div class="kicker">Example 1 · Factor first</div>
+    <div class="exhead prob" style="min-height:110px"><span><i>f</i>(<i>x</i>) = 2<i>x</i><sup>3</sup> − 16<i>x</i><sup>2</sup> + 32<i>x</i></span><span data-step="1"> = 2<i>x</i>(<i>x</i><sup>2</sup> − 8<i>x</i> + 16) = 2<i>x</i>(<i>x</i> − 4)<sup>2</sup></span></div>
+    <div class="exgrid"><div class="frows" id="rE1"></div><div class="plotbox" id="gE1"></div></div>
+  </div>
+</section>
+
+<!-- 9 EXAMPLE 1e -->
+<section class="slide" id="s-ex1e" data-title="Example 1: where is f(x) ≥ 0?" data-steps="4">
+  <div class="wrap">
+    <div class="kicker">Example 1 · e. Where is <i>f</i>(<i>x</i>) ≥ 0?</div>
+    <div class="exhead prob" style="min-height:100px"><span><i>f</i>(<i>x</i>) = 2<i>x</i>(<i>x</i> − 4)<sup>2</sup> ≥ 0</span></div>
+    <div class="exgrid"><div>
+      <p data-step="1" style="margin-top:0">Zeros split the number line: <b class="cx"><i>x</i> = 0</b> and <b class="cx"><i>x</i> = 4</b>.</p>
+      <div id="signChart"></div>
+      <div class="callout" data-step="4"><p><b class="ct"><i>f</i>(<i>x</i>) ≥ 0 on [0, ∞)</b>. The zeros count, since "≥" includes 0. At <i>x</i> = 4 the graph only touches.</p></div>
+    </div><div class="plotbox" id="gE1e"></div></div>
+  </div>
+</section>
+
+<!-- 10 EXAMPLE 2 -->
+<section class="slide" id="s-ex2" data-title="Example 2: rational features" data-steps="7">
+  <div class="wrap">
+    <div class="kicker">Example 2 · Factored rational function</div>
+    <div class="exhead prob" style="min-height:140px"><span><i>f</i>(<i>x</i>) = <span class="frac"><span>3<i>x</i>(<i>x</i> − 5)</span><span>(<i>x</i> + 3)(<i>x</i> − 1)</span></span></span><span data-step="1" class="w muted" style="font-size:44px;margin-left:.6em">nothing cancels</span></div>
+    <div class="exgrid"><div class="frows" id="rE2"></div><div class="plotbox" id="gE2"></div></div>
+  </div>
+</section>
+
+<!-- 11 MULTIPLYING IT OUT -->
+<section class="slide" id="s-bin1" data-title="Binomials the long way" data-steps="4">
+  <div class="wrap">
+    <div class="kicker">Binomial Theorem</div>
+    <h2>Multiply it out, then look for a pattern</h2>
+    <p class="eq" data-step="1" style="margin:.1em 0">(<i>x</i> + 5)<sup>2</sup> = <i>x</i><sup>2</sup> + 10<i>x</i> + 25</p>
+    <p class="eq" data-step="2" style="margin:.1em 0">(<i>x</i> + 5)<sup>3</sup> = (<i>x</i> + 5)(<i>x</i><sup>2</sup> + 10<i>x</i> + 25) = <i>x</i><sup>3</sup> + 15<i>x</i><sup>2</sup> + 75<i>x</i> + 125</p>
+    <p class="eq" data-step="3" style="margin:.1em 0">(<i>x</i> + 5)<sup>4</sup> = <i>x</i><sup>4</sup> + 20<i>x</i><sup>3</sup> + 150<i>x</i><sup>2</sup> + 500<i>x</i> + 625</p>
+    <div class="callout x" data-step="4"><p>Pull the 5s out of the cube: <span class="mathy"><b class="cx">1</b><i>x</i><sup>3</sup> + <b class="cx">3</b>(5)<i>x</i><sup>2</sup> + <b class="cx">3</b>(5<sup>2</sup>)<i>x</i> + <b class="cx">1</b>(5<sup>3</sup>)</span>. The numbers <b class="cx">1, 3, 3, 1</b> come from Pascal's Triangle.</p></div>
+  </div>
+</section>
+
+<!-- 12 PASCAL -->
+<section class="slide" id="s-pascal" data-title="Pascal's Triangle" data-steps="4">
+  <div class="wrap split" style="grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr)">
+    <div>
+      <div class="kicker">Binomial Theorem</div>
+      <h2>Pascal's Triangle</h2>
+      <p data-step="1">Start with 1s down both edges.</p>
+      <p data-step="2">Each inside number is the <b class="cx">sum of the two above it</b>: <span class="mathy">1 + 2 = 3</span>.</p>
+      <div class="callout" data-step="4"><p>Row <i>n</i> gives the coefficients of <span class="mathy">(<i>a</i> + <i>b</i>)<sup><i>n</i></sup></span>. Row 3: <b>1, 3, 3, 1</b>.</p></div>
+    </div>
+    <div id="pascal"></div>
+  </div>
+</section>
+
+<!-- 13 THEOREM -->
+<section class="slide" id="s-thm" data-title="The Binomial Theorem" data-steps="3">
+  <div class="wrap">
+    <div class="kicker">Binomial Theorem</div>
+    <h2>The expansion of a binomial is…</h2>
+    <div class="card" style="text-align:center;padding:26px 30px"><p class="eq" style="font-size:52px;margin:0">(<i>a</i> + <i>b</i>)<sup><i>n</i></sup> = <i>C</i><sub>1</sub><i>a</i><sup><i>n</i></sup><i>b</i><sup>0</sup> + <i>C</i><sub>2</sub><i>a</i><sup><i>n</i>−1</sup><i>b</i><sup>1</sup> + <i>C</i><sub>3</sub><i>a</i><sup><i>n</i>−2</sup><i>b</i><sup>2</sup> + ⋯ + <i>C</i><sub><i>n</i>+1</sub><i>a</i><sup>0</sup><i>b</i><sup><i>n</i></sup></p>
+      <p class="muted" style="margin:.2em 0 0">where the <i>C</i>'s are row <i>n</i> of Pascal's Triangle</p></div>
+    <div class="grid3" style="margin-top:26px">
+      <div class="card stepcard top-s" data-step="1"><h3>Powers of <i>a</i></h3><p>Count <b>down</b>: <i>n</i>, <i>n</i> − 1, …, 0</p></div>
+      <div class="card stepcard top-t" data-step="2"><h3>Powers of <i>b</i></h3><p>Count <b>up</b>: 0, 1, …, <i>n</i></p></div>
+      <div class="card stepcard top-x" data-step="3"><h3>Every term</h3><p>The two powers add to <i>n</i>. There are <b><i>n</i> + 1 terms</b>.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 14 EXAMPLE 3 -->
+<section class="slide" id="s-ex3" data-title="Example 3: expand (x − 3)⁵" data-steps="6">
+  <div class="wrap">
+    <div class="kicker">Example 3 · Expand</div>
+    <div class="exhead prob" style="min-height:100px"><span><i>f</i>(<i>x</i>) = (<i>x</i> − 3)<sup>5</sup></span><span data-step="1" class="w muted" style="font-size:44px;margin-left:.8em"><i>a</i> = <i>x</i>, &nbsp;<b class="cs"><i>b</i> = −3</b>, &nbsp;row 5: <b class="cx">1, 5, 10, 10, 5, 1</b></span></div>
+    <div id="tEx3"></div>
+    <div class="callout" data-step="6"><p class="eq" style="margin:0;font-size:48px"><i>x</i><sup>5</sup> − 15<i>x</i><sup>4</sup> + 90<i>x</i><sup>3</sup> − 270<i>x</i><sup>2</sup> + 405<i>x</i> − 243</p><p>Signs alternate because <i>b</i> is negative.</p></div>
+  </div>
+</section>
+
+<!-- 15 EXAMPLE 4 -->
+<section class="slide" id="s-ex4" data-title="Example 4: third term of (2x + 3)⁶" data-steps="5">
+  <div class="wrap">
+    <div class="kicker">Example 4 · Find the third term</div>
+    <div class="exhead prob" style="min-height:100px"><span><i>f</i>(<i>x</i>) = (2<i>x</i> + 3)<sup>6</sup></span><span class="w muted" style="font-size:44px;margin-left:.8em"><i>a</i> = 2<i>x</i>, &nbsp;<i>b</i> = 3, &nbsp;row 6: <b class="cx">1, 6, 15, 20, 15, 6, 1</b></span></div>
+    <div style="display:flex;gap:50px;align-items:flex-start">
+      <div id="tEx4"></div>
+      <div style="flex:1">
+        <p data-step="4" style="margin-top:0">Third term: <i>b</i>'s power is <b>2</b> (one less than the term number), so <i>a</i>'s is 6 − 2 = 4.</p>
+        <div class="callout a" data-step="5"><p><b>Watch out:</b> (2<i>x</i>)<sup>4</sup> = 16<i>x</i><sup>4</sup>, not 2<i>x</i><sup>4</sup>. The power hits the 2 too.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 16 CHECK -->
+<section class="slide" id="s-check2" data-title="Check: second term" data-steps="2">
+  <div class="wrap">
+    <div class="kicker">Check</div>
+    <h2>What is the second term of <span class="nw">(<i>x</i> − 2)<sup>4</sup></span>?</h2>
+    <div class="choices" id="ch2">
+      <div class="choice"><b>A</b><span class="mathy">8<i>x</i><sup>3</sup></span></div>
+      <div class="choice right"><b>B</b><span class="mathy">−8<i>x</i><sup>3</sup></span></div>
+      <div class="choice"><b>C</b><span class="mathy">−2<i>x</i><sup>3</sup></span></div>
+      <div class="choice"><b>D</b><span class="mathy">4<i>x</i><sup>3</sup></span></div>
+    </div>
+    <div class="callout" data-step="2"><p><b>B.</b> Row 4 is 1, 4, 6, 4, 1. Second term: <span class="mathy">4 · <i>x</i><sup>3</sup> · (−2)<sup>1</sup> = −8<i>x</i><sup>3</sup></span></p></div>
+  </div>
+</section>
+
+<!-- 17 TRY IT -->
+<section class="slide" id="s-sim" data-title="Try It: Binomial Builder">
+  <div class="wrap">
+    <div class="kicker">Try It · Binomial Builder</div>
+    <h2 style="margin-bottom:.2em">Build a binomial, predict the 3rd term, then Run</h2>
+    <div class="crow" role="group" aria-label="a"><span class="lab" style="min-width:0"><i>a</i></span><span id="aChips" class="crow"></span>
+      <span class="lab" style="min-width:0;margin-left:30px"><i>b</i></span><span id="bChips" class="crow"></span>
+      <span class="lab" style="min-width:0;margin-left:30px">Power</span><span id="nChips" class="crow"></span></div>
+    <div class="crow" style="margin:14px 0"><span class="formula" id="simF" style="min-height:0;margin:0 30px 0 0"></span><button class="btn" id="simRun" type="button">▶ Run</button><button class="btn ghostbtn" id="simClear" type="button">Clear</button><span class="predict" id="simPrompt" style="margin-left:20px">Predict the 3rd term.</span></div>
+    <div class="prow" id="simRow"></div>
+    <div id="simTerms"></div>
+    <p class="muted" id="simLast" style="font-size:40px;margin-top:10px"></p>
+  </div>
+</section>
+
+<!-- 18 SUMMARY -->
+<section class="slide" id="s-summary" data-title="Summary">
+  <div class="wrap">
+    <div class="kicker">Summary</div>
+    <h2>What to remember</h2>
+    <div class="grid2">
+      <div class="card stepcard top-s"><h3>Factored form</h3><p>Zeros and multiplicity. Rational: <span class="ca">cancels → hole</span>, <span class="cs">stays → asymptote</span>.</p></div>
+      <div class="card stepcard top-t"><h3>Standard / general form</h3><p>Degree, leading coefficient, <i>y</i>-intercept, end behavior.</p></div>
+      <div class="card stepcard top-x"><h3>Inequalities</h3><p>Zeros split the line. Test each piece. "≥" keeps the zeros.</p></div>
+      <div class="card stepcard top-c"><h3>Binomial Theorem</h3><p>Row <i>n</i> of Pascal's Triangle. <i>a</i>'s power counts down, <i>b</i>'s counts up.</p></div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div id="nav">
+  <button id="bMenu" title="Slide list (O)" aria-label="Slide list">☰</button>
+  <button id="bPrev" title="Back (←)" aria-label="Back">←</button>
+  <span class="dots" id="dots"></span>
+  <button class="count" id="count" title="Slide list, or type a number and press Enter" aria-label="Slide list"></button>
+  <button id="bNext" title="Next (→)" aria-label="Next">→</button>
+  <button id="bTheme" title="Light/dark (T)" aria-label="Light or dark">◐</button>
+  <button id="bFull" title="Full screen (F)" aria-label="Full screen">⛶</button>
+</div>
+<div id="jump" aria-live="polite"></div>
+<div id="menu"><div class="grid" id="menuGrid"></div></div>
+
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const NS='http://www.w3.org/2000/svg';
+function S(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const H={};
+const mn=s=>String(s).replace(/-/g,'−');
+/* up to three decimals, trailing zeros dropped */
+const f3=v=>{let s=(Math.round(v*1000)/1000).toFixed(3).replace(/\.?0+$/,'');if(s==='-0')s='0';return mn(s);};
+const frac=(n,d,cls='')=>`<span class="frac ${cls}"><span>${n}</span><span>${d}</span></span>`;
+const X='<i>x</i>';
+
+/* ---------- graph helper ---------- */
+function Graph(host,o){
+  const W=o.w,HH=o.h,l=o.l??64,r=16,t=16,b=58;
+  const svg=S('svg',{viewBox:`0 0 ${W} ${HH}`,width:W,height:HH,class:'plot',role:'img','aria-label':o.label||'graph'},host);
+  const sx=x=>l+(x-o.x0)/(o.x1-o.x0)*(W-l-r),sy=y=>t+(o.y1-y)/(o.y1-o.y0)*(HH-t-b);
+  const gx=o.gx||1,gy=o.gy||1;
+  for(let x=Math.ceil(o.x0/gx)*gx;x<=o.x1;x+=gx)S('line',{x1:sx(x),x2:sx(x),y1:t,y2:HH-b,class:'gl'},svg);
+  for(let y=Math.ceil(o.y0/gy)*gy;y<=o.y1;y+=gy)S('line',{x1:l,x2:W-r,y1:sy(y),y2:sy(y),class:'gl'},svg);
+  const xs=o.xs||2,ys=o.ys||2;
+  for(let x=Math.ceil(o.x0/xs)*xs;x<=o.x1;x+=xs){if(x===0||x===o.x0||x===o.x1)continue;S('text',{x:sx(x),y:Math.min(HH-6,sy(0)+44),'text-anchor':'middle',class:'tk'},svg).textContent=mn(x);}
+  for(let y=Math.ceil(o.y0/ys)*ys;y<=o.y1;y+=ys){if(y===0||y===o.y1||y===o.y0)continue;S('text',{x:Math.max(46,sx(0)-12),y:sy(y)+14,'text-anchor':'end',class:'tk'},svg).textContent=mn(y);}
+  S('line',{x1:l,x2:W-r,y1:sy(0),y2:sy(0),class:'ax'},svg);S('line',{x1:sx(0),x2:sx(0),y1:t,y2:HH-b,class:'ax'},svg);
+  const id='c'+Math.random().toString(36).slice(2);
+  const cp=S('clipPath',{id},S('defs',{},svg));S('rect',{x:l,y:t,width:W-l-r,height:HH-t-b},cp);
+  const back=S('g',{'clip-path':`url(#${id})`},svg),g=S('g',{'clip-path':`url(#${id})`},svg),top=S('g',{},svg);
+  const span=o.y1-o.y0,lo=o.y0-3*span,hi=o.y1+3*span;
+  function pathD(fn,a,bb,n=600){let d='',pen=false;for(let i=0;i<=n;i++){const x=a+(bb-a)*i/n,y=fn(x);if(!isFinite(y)){pen=false;continue;}const Y=sy(Math.max(lo,Math.min(hi,y)));d+=(pen?'L':'M')+sx(x).toFixed(1)+' '+Y.toFixed(1);pen=true;}return d;}
+  const G={svg,sx,sy,g,back,top,o,
+    pieces(fn,breaks){const pts=[o.x0,...breaks.slice().sort((p,q)=>p-q),o.x1];const out=[];
+      for(let k=0;k<pts.length-1;k++){const a=pts[k]+(k?1e-4:0),bb=pts[k+1]-(k<pts.length-2?1e-4:0);out.push(pathD(fn,a,bb));}return out;},
+    curve(fn,breaks,cls='curve fx'){return G.pieces(fn,breaks).map(d=>S('path',{d,class:cls},g));},
+    vline(x,cls='va'){return S('line',{x1:sx(x),x2:sx(x),y1:0,y2:HH,class:cls+' fx'},g);},
+    hline(y,cls='ha'){return S('line',{x1:0,x2:W,y1:sy(y),y2:sy(y),class:cls+' fx'},g);},
+    line(m,c,cls='sl'){return S('line',{x1:sx(o.x0),y1:sy(m*o.x0+c),x2:sx(o.x1),y2:sy(m*o.x1+c),class:cls+' fx'},g);},
+    dot(x,y){return S('circle',{cx:sx(x),cy:sy(y),r:13,class:'dot fx'},top);},
+    hole(x,y){return S('circle',{cx:sx(x),cy:sy(y),r:14,class:'hole fx'},top);},
+    text(x,y,txt,color,anchor='start'){const e=S('text',{x:sx(x),y:sy(y),class:'lbl fx','text-anchor':anchor,fill:color},top);e.textContent=txt;return e;}
+  };
+  return G;
+}
+function drawIn(el,dur){if(RM)return;const L=el.getTotalLength();if(!L)return;el.style.transition='none';el.style.strokeDasharray=L;el.style.strokeDashoffset=L;el.getBoundingClientRect();
+  el.style.transition=`stroke-dashoffset ${dur}ms cubic-bezier(.4,0,.2,1)`;el.style.strokeDashoffset=0;setTimeout(()=>{el.style.strokeDasharray='';el.style.strokeDashoffset='';el.style.transition='';},dur+60);}
+const vis=(els,on)=>[].concat(els).forEach(e=>e.classList.toggle('off',!on));
+/* elements that show from step n on; curves draw in when first shown */
+function stepper(items){return function(n,dir){items.forEach(it=>{const on=n>=it.at,was=!it.els[0].classList.contains('off');vis(it.els,on);if(on&&!was&&dir===1&&it.draw)it.els.forEach(e=>e.tagName==='path'&&drawIn(e,1100));});};}
+
+/* ---------- helpers for this deck ---------- */
+/* rows: [label, value, colorClass] ; reveal starts at step `from` */
+function rowsInto(id,rows,from){$(id).innerHTML=rows.map((r,i)=>`<div class="frow"><span class="fl">${r[0]}</span><span class="fa ${r[2]||''}" data-step="${from+i}">${r[1]}</span></div>`).join('');}
+const W=s=>`<span class="w">${s}</span>`;
+const sup=p=>p===1?X:p===0?'':`${X}<sup>${p}</sup>`;
+const LIMI=(to,n,val)=>`<span class="nw"><span class="lim"><span>lim</span><span class="u">${X}→${to}</span></span> <i>${n}</i>(${X}) = ${val}</span>`;
+const EBo=n=>`${LIMI('−∞',n,'−∞')}<br>${LIMI('∞',n,'∞')}`;
+
+/* ---------- hero art ---------- */
+(()=>{const G=Graph($('#heroArt'),{w:680,h:680,x0:-5,x1:5,y0:-5,y1:5,label:'decoration'});
+  G.curve(x=>x*(x-3)*(x+3)/4,[]);$$('.tk',G.svg).forEach(e=>e.remove());})();
+
+/* ---------- polynomial, factored ---------- */
+(()=>{rowsInto('#rPF',[['Zeros',`${X} = −5 ${W('(multiplicity 3)')}<br>${X} = 2 ${W('(multiplicity 2)')}`,'cx'],
+  ['Degree','3 + 2 = 5','cc'],['Leading coefficient','1 · 1 = 1','cc'],['End behavior',EBo('f'),'ct'],
+  ['At the zeros',`${W('−5: odd, crosses (flattens)')}<br>${W('2: even, bounces')}`,'cs']],1);
+  const f=x=>Math.pow(x+5,3)*Math.pow(x-2,2);
+  const G=Graph($('#gPF'),{w:640,h:620,x0:-7,x1:4,y0:-200,y1:700,ys:200,gy:100,label:'graph of (x + 5) cubed times (x − 2) squared'});
+  const z=[G.dot(-5,0),G.dot(2,0)],c=G.curve(f,[]);
+  const st=stepper([{at:1,els:z},{at:4,els:c,draw:true}]);H['s-pf']={step:st};})();
+
+/* ---------- polynomial, standard ---------- */
+(()=>{rowsInto('#rPS',[['Degree','4','cc'],['Leading coefficient','3','cc'],['<i>y</i>-intercept',`(0, 5) ${W('the constant term')}`,'cx'],
+  ['End behavior',`${LIMI('−∞','f','∞')}<br>${LIMI('∞','f','∞')}`,'ct']],1);
+  const f=x=>3*x**4+2*x**3-8*x+5;
+  const G=Graph($('#gPS'),{w:600,h:600,x0:-2,x1:2,y0:-4,y1:20,ys:4,xs:1,gy:2,label:'graph of 3x^4 + 2x^3 − 8x + 5; it never touches the x-axis'});
+  const y=[G.dot(0,5)],c=G.curve(f,[]);
+  const st=stepper([{at:3,els:y},{at:4,els:c,draw:true}]);H['s-ps']={step:st};})();
+
+/* ---------- check 1 ---------- */
+H['s-check1']={};
+
+/* ---------- rational, factored ---------- */
+(()=>{rowsInto('#rRF',[['Hole',`${X} = −4 ${W('→')} (−4, ${frac(9,8,'sm')})`,'ca'],['Vertical asymptote',`${X} = 4`,'cs'],
+  ['Zero',`${X} = 5`,'cx'],['Horizontal asymptote',`${W('<i>n</i> = <i>d</i>, so')} <i>y</i> = ${frac(1,1,'sm')} = 1`,'ct'],['<i>y</i>-intercept',`(0, ${frac(5,4,'sm')})`,'cx']],2);
+  const f=x=>(x-5)/(x-4);
+  const G=Graph($('#gRF'),{w:640,h:620,x0:-8,x1:10,y0:-6,y1:8,ys:2,xs:4,label:'graph with a hole at (−4, 9/8), vertical asymptote x = 4, horizontal asymptote y = 1'});
+  const hole=[G.hole(-4,9/8)],va=[G.vline(4),G.text(4.3,7.2,'x = 4','var(--secant)','start')],z=[G.dot(5,0)],
+    ha=[G.hline(1),G.text(-7.8,3.0,'y = 1','var(--tangent)','start')],yi=[G.dot(0,1.25)],c=G.curve(f,[4]);
+  const st=stepper([{at:2,els:hole},{at:3,els:va},{at:4,els:z},{at:5,els:ha},{at:6,els:[...yi,...c],draw:true}]);
+  H['s-rf']={step(n,d){st(n,d);$$('#s-rf .cn').forEach(e=>e.classList.toggle('cancel',n>=1));}};})();
+
+/* ---------- rational, general ---------- */
+(()=>{rowsInto('#rRG',[['Zero',`4(${X} − 2) = 0 ${W('→')} ${X} = 2`,'cx'],
+  ['Vertical asymptotes',`${W('bottom won’t factor:')}<br>${X} = 1 ± √3 ≈ 2.732, −0.732`,'cs'],
+  ['Horizontal asymptote',`${W('<i>n</i> &lt; <i>d</i>, so')} <i>y</i> = 0`,'ct'],['<i>y</i>-intercept',`(0, 4) ${W('since')} ${frac('−8','−2','sm')} = 4`,'cx']],2);
+  const r1=1-Math.sqrt(3),r2=1+Math.sqrt(3),f=x=>(4*x-8)/(x*x-2*x-2);
+  const G=Graph($('#gRG'),{w:640,h:620,x0:-4,x1:6,y0:-8,y1:10,ys:4,gy:2,label:'graph with vertical asymptotes x = 1 ± √3 and horizontal asymptote y = 0'});
+  const z=[G.dot(2,0)],va=[G.vline(r1),G.vline(r2)],ha=[G.hline(0)],yi=[G.dot(0,4)],c=G.curve(f,[r1,r2]);
+  const st=stepper([{at:2,els:z},{at:3,els:va},{at:4,els:ha},{at:5,els:[...yi,...c],draw:true}]);H['s-rg']={step:st};})();
+
+/* ---------- example 1 ---------- */
+const e1=x=>2*x*(x-4)**2;
+(()=>{rowsInto('#rE1',[['a. Degree','3','cc'],['b. End behavior',EBo('f'),'ct'],['c. <i>y</i>-intercept','(0, 0)','cx'],
+  ['d. Zeros',`${X} = 0, &nbsp;${X} = 4 ${W('(double: bounces)')}`,'cx']],2);
+  const G=Graph($('#gE1'),{w:620,h:620,x0:-2,x1:6,y0:-30,y1:30,ys:10,gy:5,label:'graph of 2x(x − 4) squared'});
+  const z=[G.dot(0,0),G.dot(4,0)],c=G.curve(e1,[]);
+  const st=stepper([{at:4,els:[G.dot(0,0)]},{at:5,els:[...z,...c],draw:true}]);H['s-ex1']={step:st};})();
+
+/* ---------- example 1e: sign chart ---------- */
+(()=>{const cols=[`${X} &lt; 0`,'0',`0 &lt; ${X} &lt; 4`,'4',`${X} &gt; 4`];
+  const sg=s=>s==='+'?'<span class="sg pos">+</span>':s==='-'?'<span class="sg neg">−</span>':`<span class="zz">${s}</span>`;
+  const row=(lab,cells,step)=>`<tr${step?` data-step="${step}"`:''}><th>${lab}</th>${cells.map(c=>`<td>${c}</td>`).join('')}</tr>`;
+  $('#signChart').innerHTML=`<table class="schart">
+    ${row('',cols.map((c,i)=>i%2?`<b class="cx">${c}</b>`:c),0)}
+    ${row('test',['−1','','1','','5'].map(v=>v?`<span class="mathy">${mn(v)}</span>`:''),2)}
+    ${row(`2${X}`,[sg('-'),sg('0'),sg('+'),'',sg('+')],2)}
+    ${row(`(${X} − 4)<sup>2</sup>`,[sg('+'),'',sg('+'),sg('0'),sg('+')],2)}
+    ${row(`<i>f</i>(${X})`,[sg('-')+' <span class="mathy muted">−50</span>',sg('0'),sg('+')+' <span class="mathy muted">18</span>',sg('0'),sg('+')+' <span class="mathy muted">10</span>'],3)}
+  </table>`;
+  const G=Graph($('#gE1e'),{w:600,h:600,x0:-2,x1:6,y0:-30,y1:30,ys:10,gy:5,label:'graph of 2x(x − 4) squared, with the part where f(x) ≥ 0 highlighted'});
+  G.curve(e1,[]);const z=[G.dot(0,0),G.dot(4,0)];
+  const hi=S('path',{d:G.pieces(e1,[])[0].replace(/^/,''),class:'hi fx'},G.g);
+  hi.setAttribute('d',(()=>{let d='';for(let i=0;i<=300;i++){const x=6*i/300,y=e1(x);d+=(i?'L':'M')+G.sx(x).toFixed(1)+' '+G.sy(Math.min(60,y)).toFixed(1);}return d;})());
+  const ax=S('line',{x1:G.sx(0),x2:G.sx(6),y1:G.sy(0),y2:G.sy(0),class:'hiax fx'},G.g);
+  const st=stepper([{at:1,els:z},{at:4,els:[hi,ax]}]);H['s-ex1e']={step:st};})();
+
+/* ---------- example 2 ---------- */
+(()=>{rowsInto('#rE2',[['a. Domain',`${X} ≠ −3, ${X} ≠ 1`,'cc'],['b. Zeros',`${X} = 0, ${X} = 5`,'cx'],['c. Holes',W('none'),'ca'],
+  ['d. Vertical asymptotes',`${X} = −3, ${X} = 1`,'cs'],['e. Horizontal asymptote',`${W('<i>n</i> = <i>d</i>, so')} <i>y</i> = ${frac(3,1,'sm')} = 3`,'ct'],['f. <i>y</i>-intercept','(0, 0)','cx']],2);
+  const f=x=>3*x*(x-5)/((x+3)*(x-1));
+  const G=Graph($('#gE2'),{w:620,h:600,x0:-8,x1:8,y0:-10,y1:14,xs:4,ys:4,gy:2,label:'graph of 3x(x − 5)/((x + 3)(x − 1))'});
+  const z=[G.dot(0,0),G.dot(5,0)],va=[G.vline(-3),G.vline(1)],ha=[G.hline(3)],c=G.curve(f,[-3,1]);
+  const st=stepper([{at:3,els:z},{at:5,els:va},{at:6,els:ha},{at:7,els:c,draw:true}]);H['s-ex2']={step:st};})();
+
+/* ---------- Pascal's triangle ---------- */
+const pascal=n=>{let r=[1];for(let i=0;i<n;i++){const q=[1];for(let j=1;j<r.length;j++)q.push(r[j-1]+r[j]);q.push(1);r=q;}return r;};
+(()=>{const st=[1,1,1,2,3,3,3];let h='<div class="tri">';
+  for(let n=0;n<=6;n++)h+=`<div class="trow" data-step="${st[n]}"><span class="tn">${n}</span>${pascal(n).map((v,j)=>`<span class="tc${n===3?' r3':''}${(n===2&&j<2)||(n===3&&j===1)?' sumc':''}">${v}</span>`).join('')}</div>`;
+  $('#pascal').innerHTML=h+'</div>';
+  H['s-pascal']={step(n){$('#pascal').classList.toggle('showsum',n>=2&&n<4);$('#pascal').classList.toggle('showr3',n>=4);}};})();
+
+/* ---------- example 3 table: one column per click ---------- */
+(()=>{const C=[1,5,10,10,5,1];let h=`<table class="tt"><tr><th>Term</th><th><i>C</i></th><th><i>a</i> power</th><th><i>b</i> power</th><th>Term</th></tr>`;
+  C.forEach((c,k)=>{const bv=Math.pow(-3,k),coef=c*bv,p=5-k;
+    const term=(coef<0?'−':'')+(Math.abs(coef)===1&&p?'':Math.abs(coef))+sup(p);
+    h+=`<tr><td class="muted">${k+1}</td><td class="cx" data-step="2"><b>${c}</b></td><td data-step="3">${p?sup(p):'1'}</td><td data-step="4">(−3)<sup>${k}</sup> = ${mn(bv)}</td><td class="${coef<0?'cs':'ct'}" data-step="5"><b>${term}</b></td></tr>`;});
+  $('#tEx3').innerHTML=h+'</table>';})();
+
+/* ---------- example 4 table: one column per click, then the third term ---------- */
+(()=>{const C=pascal(6);let h=`<table class="tt"><tr><th>Term</th><th><i>C</i></th><th><i>a</i> power</th><th><i>b</i> power</th><th>Term</th></tr>`;
+  C.forEach((c,k)=>{const third=k===2;
+    h+=`<tr class="${third?'r3':''}"><td class="muted">${k+1}</td><td class="cx" data-step="1"><b>${c}</b></td><td data-step="2">(2${X})<sup>${6-k}</sup></td><td data-step="3">3<sup>${k}</sup></td>`+
+      (third?`<td class="ct" data-step="4"><b>15 · 16${X}<sup>4</sup> · 9 = 2160${X}<sup>4</sup></b></td>`:`<td></td>`)+`</tr>`;});
+  $('#tEx4').innerHTML=h+'</table>';
+  H['s-ex4']={step(n){$('#tEx4').classList.toggle('hi3',n>=4);}};})();
+
+/* ---------- check 2 ---------- */
+H['s-check2']={step(n){$('#ch2').classList.toggle('picked',n>=1);}};
+
+/* ---------- Try It: Binomial Builder ---------- */
+(()=>{const AS=[1,2],BS=[1,3,-2],NS=[2,3,4,5,6];let a=1,b=3,n=4,tm=[];
+  const aS=v=>v===1?X:`${v}${X}`,bS=v=>v<0?`− ${-v}`:`+ ${v}`;
+  const expr=()=>`(${aS(a)} ${bS(b)})<sup>${n}</sup>`;
+  function chips(host,vals,get,set,fmt){host.innerHTML='';vals.forEach(v=>{const btn=document.createElement('button');btn.type='button';btn.className='chip';btn.innerHTML=fmt(v);
+    btn.setAttribute('aria-pressed',v===get());btn.onclick=()=>{set(v);draw();};host.appendChild(btn);});}
+  function draw(){chips($('#aChips'),AS,()=>a,v=>a=v,aS);chips($('#bChips'),BS,()=>b,v=>b=v,v=>mn(v<0?v:'+'+v));chips($('#nChips'),NS,()=>n,v=>n=v,v=>String(v));reset();}
+  function reset(){tm.forEach(clearTimeout);tm=[];$('#simF').innerHTML=`<span>${expr()}</span>`;$('#simRow').innerHTML='';$('#simTerms').innerHTML='';$('#simRun').disabled=false;$('#simPrompt').textContent='Predict the 3rd term.';}
+  function term(k){const C=pascal(n)[k],coef=C*Math.pow(a,n-k)*Math.pow(b,k),p=n-k;
+    return {C,coef,p,txt:(coef<0?'−':'')+(Math.abs(coef)===1&&p?'':Math.abs(coef))+sup(p),
+      work:`${C}(${aS(a)})<sup>${p}</sup>(${mn(b)})<sup>${k}</sup>`};}
+  function run(){const prev=$('#simTerms').dataset.done;if(prev)$('#simLast').innerHTML='Last run: '+prev;reset();$('#simRun').disabled=true;$('#simPrompt').textContent=`Row ${n} of Pascal's Triangle…`;
+    const row=pascal(n),dt=RM?0:450;
+    row.forEach((v,j)=>tm.push(setTimeout(()=>{$('#simRow').insertAdjacentHTML('beforeend',`<span class="tc${j===2?' pick':''}">${v}</span>`);},dt*j)));
+    const t0=dt*row.length+(RM?0:300);
+    row.forEach((v,k)=>tm.push(setTimeout(()=>{const T=term(k);
+      $('#simTerms').insertAdjacentHTML('beforeend',`<span class="term${k===2?' pick':''}"><span class="muted wk">${T.work}</span><b class="${T.coef<0?'cs':'ct'}">${k&&T.coef>0?'+ ':''}${T.txt}</b></span>`);
+      if(k===row.length-1){const all=row.map((_,i)=>term(i)).map((T,i)=>(i?(T.coef<0?' ':' + '):'')+T.txt).join('');
+        $('#simTerms').dataset.done=`${expr()} = ${all}`;$('#simRun').disabled=false;$('#simPrompt').textContent=`3rd term: ${term(2).txt.replace(/<[^>]+>/g,'')}. Was your prediction right?`;$('#simPrompt').innerHTML=`3rd term: <b>${term(2).txt}</b>. Were you right?`;}},t0+dt*1.6*k)));}
+  $('#simRun').onclick=run;$('#simClear').onclick=()=>{$('#simLast').innerHTML='';$('#simTerms').dataset.done='';reset();};
+  draw();H['s-sim']={leave(){tm.forEach(clearTimeout);tm=[];$('#simRun').disabled=false;}};})();
+
+/* ---------- deck engine (same as the Topic 1.7–1.10 deck: click-to-advance and slide jump) ---------- */
+const slides=$$('.slide');let cur=-1,step=0;
+const maxStep=i=>+(slides[i].dataset.steps||0);
+function hook(i,name,...a){const h=H[slides[i].id];if(h&&h[name])h[name](...a);}
+function go(i,s,dir){i=Math.max(0,Math.min(slides.length-1,i));const changed=i!==cur;
+  if(changed){if(cur>=0)hook(cur,'leave');slides.forEach((el,k)=>{el.classList.toggle('active',k===i);el.classList.toggle('past',k<i);});cur=i;}
+  step=s;$$('[data-step]',slides[cur]).forEach(el=>el.classList.toggle('show',+el.dataset.step<=step));
+  if(changed)hook(cur,'enter');
+  hook(cur,'step',step,dir);ui();}
+function next(){if(step<maxStep(cur))go(cur,step+1,1);else if(cur<slides.length-1)go(cur+1,0,1);}
+function prev(){if(step>0)go(cur,step-1,-1);else if(cur>0)go(cur-1,maxStep(cur-1),-1);}
+function ui(){$('#progress').style.width=((cur+(step+1)/(maxStep(cur)+1))/slides.length*100)+'%';
+  $('#count').textContent=`${cur+1} / ${slides.length}`;
+  const m=maxStep(cur),dots=$('#dots');dots.innerHTML='';for(let k=1;k<=m;k++){const i=document.createElement('i');if(k<=step)i.className='on';dots.appendChild(i);}
+  try{history.replaceState(null,'','#'+(cur+1));}catch(e){}
+  $$('#menuGrid button').forEach((b,k)=>b.classList.toggle('cur',k===cur));}
+slides.forEach((s,i)=>{const b=document.createElement('button');b.innerHTML=`<span>${i+1}</span>${s.dataset.title||''}`;b.onclick=()=>{toggleMenu(false);go(i,0,0);};$('#menuGrid').appendChild(b);});
+function toggleMenu(v){$('#menu').classList.toggle('open',v===undefined?!$('#menu').classList.contains('open'):v);}
+function theme(){const r=document.documentElement;const now=r.dataset.theme||(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark');r.dataset.theme=now==='light'?'dark':'light';}
+function full(){try{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();if(p&&p.catch)p.catch(()=>{});}catch(e){}}
+$('#bNext').onclick=e=>{next();e.currentTarget.blur();};$('#bPrev').onclick=e=>{prev();e.currentTarget.blur();};
+$('#bMenu').onclick=e=>{toggleMenu();e.currentTarget.blur();};$('#count').onclick=e=>{toggleMenu();e.currentTarget.blur();};
+$('#bTheme').onclick=e=>{theme();e.currentTarget.blur();};$('#bFull').onclick=e=>{full();e.currentTarget.blur();};
+$('#menu').onclick=e=>{if(e.target.id==='menu')toggleMenu(false);};
+/* click anywhere on a slide (not on a control) to step forward */
+$('#deck').addEventListener('click',e=>{if(e.target.closest('button,a,input,select,#s-sim .simgrid'))return;next();});
+let jumpBuf='',jumpT=0;
+function showJump(){const j=$('#jump');j.style.display=jumpBuf?'block':'none';j.textContent='Go to slide '+jumpBuf;}
+addEventListener('keydown',e=>{const tag=e.target.tagName;
+  if(e.key==='PageDown'){e.preventDefault();next();return;}if(e.key==='PageUp'){e.preventDefault();prev();return;}
+  if(['INPUT','SELECT','TEXTAREA'].includes(tag))return;
+  if(/^[0-9]$/.test(e.key)){jumpBuf=(jumpBuf+e.key).slice(-2);showJump();clearTimeout(jumpT);jumpT=setTimeout(()=>{jumpBuf='';showJump();},2500);return;}
+  if(e.key==='Enter'&&jumpBuf){e.preventDefault();const n=parseInt(jumpBuf,10);jumpBuf='';showJump();if(n>=1&&n<=slides.length)go(n-1,0,0);return;}
+  if(tag==='BUTTON'&&(e.key===' '||e.key==='Enter'))return;
+  if(e.key==='Escape'){toggleMenu(false);jumpBuf='';showJump();return;}
+  if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','Backspace'].includes(e.key)){e.preventDefault();prev();}
+  else if(e.key==='Home')go(0,0,0);else if(e.key==='End')go(slides.length-1,0,0);
+  else if(e.key==='o'||e.key==='O')toggleMenu();else if(e.key==='t'||e.key==='T')theme();else if(e.key==='f'||e.key==='F')full();});
+let tx=0,ty=0,tOK=false;
+addEventListener('touchstart',e=>{tOK=!e.target.closest('button,#s-sim .simgrid');tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+addEventListener('touchend',e=>{if(!tOK)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.3)dx<0?next():prev();},{passive:true});
+function fit(){const k=Math.min(innerWidth/1920,innerHeight/1080);$('#deck').style.transform=`translate(-50%,-50%) scale(${k})`;
+  const nv=$('#nav');nv.style.transformOrigin='bottom right';nv.style.transform=`scale(${Math.max(.62,Math.min(1,k))})`;}
+addEventListener('resize',fit);fit();
+go((parseInt(location.hash.slice(1))||1)-1,0,0);
+</script>
+</body></html>
