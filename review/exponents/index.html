@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exponent Properties Practice | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Exponent Properties Practice: only what this page needs.
+   Everything else comes from ../tools.css. */
+
+/* Math written like on paper */
+.mx { font-family: var(--font-body); white-space: nowrap; }
+.mx sup { font-size: 0.62em; line-height: 0; vertical-align: 0.75em; margin-left: 0.03em; }
+.mx .frac { font-size: 0.9em; }
+.mx .frac .frac { font-size: 1em; }
+.mx .rad { vertical-align: baseline; }
+.mx .idx { font-size: 0.55em; vertical-align: 0.95em; margin-right: -0.25em; }
+.mx .arrow { color: var(--muted); margin: 0 0.4em; font-size: 0.8em; }
+
+.given { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.75rem; text-align: center; padding: 1.5rem 0; }
+.given .task { color: var(--muted); margin: 0; max-width: none; }
+.given .expr { font-size: clamp(2.2rem, 5vw, 3.2rem); line-height: 1.6; }
+.given .note { font-size: 0.9rem; color: var(--muted); margin: 0; max-width: none; }
+.prompt { font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
+.choice { font-size: 1.45rem; }
+.choice.rule { font-size: 1.05rem; font-family: var(--font-heading); font-weight: 600; }
+
+/* Steps in the feedback box */
+.steps { margin: 0.5rem 0 0; padding-left: 1.4rem; }
+.steps li { margin: 0.15rem 0; }
+.rule-note { display: block; margin-top: 0.5rem; font-size: 0.95rem; }
+.feedback .mx { font-size: 1.1em; }
+
+/* Build the answer */
+.build-zone .piece, .pieces .piece { font-weight: 400; font-size: 1.2rem; }
+
+/* Type the answer */
+.type-input {
+  width: 100%; min-height: 52px; padding: 0.6rem 0.9rem; border-radius: var(--radius);
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 1.25rem;
+}
+.type-input:focus { outline: none; border-color: var(--accent); }
+.type-help { color: var(--muted); font-size: 0.95rem; margin: 0.6rem 0 0; max-width: none; }
+.type-help code { font-family: var(--font-body); font-weight: 700; color: var(--ink); background: var(--highlight); border-radius: 4px; padding: 0 0.3em; }
+.preview { min-height: 2.4em; margin: 0.6rem 0 0; font-size: 1.5rem; color: var(--muted); max-width: none; }
+
+/* Settings */
+.settings .wide { grid-column: span 2; }
+.prop-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+.prop-list .mx { display: block; color: var(--muted); font-size: 0.9rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.4rem; }
+.presets button {
+  font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink);
+  border-radius: 999px; padding: 0.15rem 0.75rem;
+}
+.presets button:hover { border-color: var(--accent); }
+.presets button[aria-pressed="true"] { border-color: var(--accent); background: var(--highlight); }
+
+@media (max-width: 900px) {
+  .problem-card { order: 0; }   /* the expression is the question, so it comes first */
+}
+@media (max-width: 560px) {
+  .settings .wide { grid-column: auto; }
+  .prop-list { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Exponent Properties Practice</h1>
+      <p>Simplify completely, and connect exponents to radicals.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> correct</li>
+      <li><strong id="sAttempted">0</strong> tried</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> accuracy</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body">
+      <fieldset>
+        <legend>Level</legend>
+        <label><input type="radio" name="level" value="basic"> Basic: one rule at a time</label>
+        <label><input type="radio" name="level" value="intermediate"> Intermediate</label>
+        <label><input type="radio" name="level" value="advanced"> Advanced: rules combined</label>
+        <label><input type="radio" name="level" value="mixed" checked> A mix</label>
+      </fieldset>
+      <fieldset>
+        <legend>Practice style</legend>
+        <label><input type="radio" name="mode" value="pick4" checked> Pick from 4 choices</label>
+        <label><input type="radio" name="mode" value="pick6"> Pick from 6 choices</label>
+        <label><input type="radio" name="mode" value="build"> Build the answer</label>
+        <label><input type="radio" name="mode" value="type"> Type the answer</label>
+        <label><input type="radio" name="mode" value="identify"> Name the property</label>
+      </fieldset>
+      <fieldset class="wide">
+        <legend>Properties</legend>
+        <div class="presets">
+          <button type="button" data-preset="all">All</button>
+          <button type="button" data-preset="core">Core</button>
+        </div>
+        <div class="prop-list" id="propList"></div>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="card picture-card" aria-label="Expression">
+      <p class="eyebrow">Expression</p>
+      <div class="given" id="given"></div>
+    </section>
+
+    <section class="card problem-card" aria-label="Problem">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <h2 class="prompt" id="prompt"></h2>
+      <p class="instructions" id="instructions"></p>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn" hidden>Check</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Skip and show answer</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================
+  // Writing math. Every answer is kept two ways:
+  //   html: how it looks on the page
+  //   text: how a student would type it (x^5, 1/x^3, root3(x^2))
+  // The text is what gets checked, so the two always agree.
+  // =========================================================
+  const M = (html) => `<span class="mx">${html}</span>`;
+  const MINUS = "−";
+  const supH = (e) => `<sup>${String(e).replace(/-/g, MINUS)}</sup>`;
+  const powH = (b, e) => (String(e) === "1" ? String(b) : `${b}${supH(e)}`);
+  const powT = (b, e) => (String(e) === "1" ? String(b) : /[-/]/.test(String(e)) ? `${b}^(${e})` : `${b}^${e}`);
+  const fracH = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+  const rootH = (n, inside) => `${n === 2 ? "" : `<span class="idx">${n}</span>`}<span class="rad"><span>√</span><span>${inside}</span></span>`;
+  const rootT = (n, inside) => (n === 2 ? `sqrt(${inside})` : `root${n}(${inside})`);
+  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  function shuffle(arr) {   // fair shuffle
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function fracExp(p, q) {   // reduced exponent p/q as "p/q" or a whole number
+    const g = gcd(p, q); p /= g; q /= g;
+    return q === 1 ? p : `${p}/${q}`;
+  }
+
+  // A simplified result: a number (as a fraction) times letters with powers.
+  // Negative powers go to the bottom. Returns { html, text }.
+  function mono(cTop, cBot, vars) {
+    const top = [], bot = [], topT = [], botT = [];
+    if (cTop !== 1) { top.push(String(cTop)); topT.push(String(cTop)); }
+    if (cBot !== 1) { bot.push(String(cBot)); botT.push(String(cBot)); }
+    vars.forEach(([v, e]) => {
+      if (e === 0) return;
+      const neg = typeof e === "number" ? e < 0 : String(e).startsWith("-");
+      const abs = typeof e === "number" ? Math.abs(e) : String(e).replace(/^-/, "");
+      (neg ? bot : top).push(powH(v, abs));
+      (neg ? botT : topT).push(powT(v, abs));
+    });
+    const topH = top.join("") || "1", topTx = topT.join("") || "1";
+    if (!bot.length) return { html: topH, text: topTx };
+    const botTx = botT.length > 1 ? `(${botT.join("")})` : botT[0];
+    return { html: fracH(topH, bot.join("")), text: `${topTx}/${botTx}` };
+  }
+  const num = (n) => ({ html: String(n), text: String(n) });
+  const raw = (html, text) => ({ html, text });
+
+  // =========================================================
+  // Reading an answer. value(text) turns any answer into a "fingerprint":
+  // its number broken into primes, and each letter's total power. Two
+  // answers with the same fingerprint are equal (x²·x³ and x⁵ match).
+  // =========================================================
+  const SUPS = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-" };
+  function clean(text) {
+    return String(text).toLowerCase()
+      .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (s) => "^(" + [...s].map((c) => SUPS[c]).join("") + ")")
+      .replace(/\s+/g, "").replace(/[−–]/g, "-").replace(/[·×]/g, "*")
+      .replace(/√/g, "sqrt").replace(/∛/g, "root3").replace(/∜/g, "root4")
+      .replace(/sqrt(\d)\(/g, "root$1(").replace(/cbrt\(/g, "root3(");
+  }
+  function value(text) {
+    const s = clean(text);
+    let i = 0;
+    const add = (a, b, sign = 1) => { const o = { ...a }; for (const k in b) o[k] = (o[k] || 0) + sign * b[k]; return o; };
+    const scale = (a, e) => Object.fromEntries(Object.entries(a).map(([k, v]) => [k, v * e]));
+    function number(n) {
+      if (n === 0) return { "#0": 1 };
+      const o = {};
+      for (let d = 2; d * d <= n; d++) while (n % d === 0) { o["#" + d] = (o["#" + d] || 0) + 1; n /= d; }
+      if (n > 1) o["#" + n] = (o["#" + n] || 0) + 1;
+      return o;
+    }
+    function atom() {
+      if (s[i] === "-") { i++; return add({ "#-1": 1 }, atom()); }   // a minus sign
+      if (s[i] === "(") { i++; const a = product(); if (s[i++] !== ")") throw 0; return a; }
+      if (s.startsWith("sqrt", i)) { i += 4; return scale(atom(), 1 / 2); }
+      if (s.startsWith("root", i)) {
+        i += 4; const m = /^\d+/.exec(s.slice(i)); if (!m || +m[0] < 2) throw 0;
+        i += m[0].length; return scale(atom(), 1 / +m[0]);
+      }
+      const m = /^\d+/.exec(s.slice(i));
+      if (m) { i += m[0].length; return number(+m[0]); }
+      if (/[a-z]/.test(s[i] || "")) return { [s[i++]]: 1 };
+      throw 0;
+    }
+    function exponent() {
+      if (s[i] === "(") {
+        const m = /^\((-?\d+)(?:\/(\d+))?\)/.exec(s.slice(i)); if (!m) throw 0;
+        i += m[0].length; return +m[1] / (m[2] ? +m[2] : 1);
+      }
+      const m = /^-?\d+/.exec(s.slice(i)); if (!m) throw 0;
+      i += m[0].length; return +m[0];
+    }
+    function factor() { let a = atom(); while (s[i] === "^") { i++; a = scale(a, exponent()); } return a; }
+    function product() {
+      let a = factor();
+      while (i < s.length && s[i] !== ")") {
+        if (s[i] === "/") { i++; a = add(a, factor(), -1); }
+        else { if (s[i] === "*") i++; a = add(a, factor()); }
+      }
+      return a;
+    }
+    try {
+      const a = product();
+      if (i !== s.length) return null;
+      if (a["#0"]) return "0";
+      if (a["#-1"]) a["#-1"] = ((a["#-1"] % 2) + 2) % 2;   // two minus signs cancel
+      return Object.keys(a).sort().filter((k) => Math.abs(a[k]) > 1e-9).map((k) => `${k}:${+a[k].toFixed(9)}`).join("|") || "1";
+    } catch (e) { return null; }
+  }
+
+  // Is a typed answer written in simplest form? Returns "" if yes, or a
+  // short reason if not. (The value is checked separately.)
+  function notSimplified(text, wantRadical) {
+    const s = clean(text);
+    const hasRoot = /sqrt|root/.test(s);
+    if (wantRadical && !hasRoot) return "Write it as a radical, like ∛(x²).";
+    if (!wantRadical && hasRoot) return "Write it with a fractional exponent, like x^(2/3), instead of a radical.";
+    if (/\d\^/.test(s.replace(/root\d+/g, ""))) return "Work out the number: write 8 instead of 2^3.";
+    if (/\^\(?-/.test(s)) return "Use positive exponents only.";
+    if (/\^\(?0\)?(?![\d/])/.test(s)) return "Anything to the zero power is 1. Finish simplifying.";
+    if (/\)\^/.test(s)) return "Apply the outside exponent to everything in the parentheses.";
+    const letters = s.replace(/sqrt|root/g, "").match(/[a-z]/g) || [];
+    if (new Set(letters).size !== letters.length) return "Combine the powers of the same letter.";
+    const bare = s.replace(/\^\(?-?\d+(\/\d+)?\)?/g, "").replace(/root\d+/g, "");
+    if (bare.split("/").some((part) => (part.match(/\d+/g) || []).length > 1)) return "Multiply the numbers together.";
+    const fx = /\^\((\d+)\/(\d+)\)/g; let m;
+    while ((m = fx.exec(s))) if (gcd(+m[1], +m[2]) !== 1) return "Reduce the fractional exponent.";
+    const top = /^(\d+)/.exec(s), bot = /\/\(?(\d+)/.exec(s);
+    if (top && bot && gcd(+top[1], +bot[1]) !== 1) return "Reduce the number fraction.";
+    if (bot && +bot[1] === 1) return "Dividing by 1 changes nothing. Leave it off.";
+    return "";
+  }
+
+  // =========================================================
+  // The properties
+  // =========================================================
+  const PROPS = {
+    product:       { name: "Product of powers",    core: true,  rule: M(`a${supH("m")} · a${supH("n")} = a${supH("m+n")}`) },
+    quotient:      { name: "Quotient of powers",   core: true,  rule: M(`${fracH(`a${supH("m")}`, `a${supH("n")}`)} = a${supH("m−n")}`) },
+    power:         { name: "Power of a power",     core: true,  rule: M(`(a${supH("m")})${supH("n")} = a${supH("mn")}`) },
+    productPower:  { name: "Power of a product",   core: true,  rule: M(`(ab)${supH("n")} = a${supH("n")}b${supH("n")}`) },
+    quotientPower: { name: "Power of a quotient",  core: false, rule: M(`(${fracH("a", "b")})${supH("n")} = ${fracH(`a${supH("n")}`, `b${supH("n")}`)}`) },
+    zero:          { name: "Zero exponent",        core: true,  rule: M(`a${supH("0")} = 1`) },
+    negative:      { name: "Negative exponent",    core: false, rule: M(`a${supH("−n")} = ${fracH("1", `a${supH("n")}`)}`) },
+    rational:      { name: "Fractional exponent → radical", core: false, rule: M(`a${supH("m/n")} = ${rootH("n", `a${supH("m")}`)}`) },
+    radical:       { name: "Radical → fractional exponent", core: false, rule: M(`${rootH("n", `a${supH("m")}`)} = a${supH("m/n")}`) },
+  };
+  // Pairs that describe the same step, so one is never a "wrong" choice for the other
+  const SAME_STEP = { rational: ["radical"], radical: ["rational"] };
+
+  // =========================================================
+  // Problems. Each has: prop, task, expr (html), answer {html,text},
+  // wrong [{html,text}], steps [html], and radical (true if the answer is a radical).
+  // Numbers stay small enough to work out by hand (about 1,000 or less).
+  // =========================================================
+  function letters() { const v = pick(["x", "y", "a", "b"]); return [v, pick(["m", "n", "p"])]; }
+
+  function single(prop, level) {
+    const [v, w] = letters();
+    const useNum = Math.random() < 0.34;
+    const P = (o) => ({ prop, task: "Simplify completely.", radical: false, ...o });
+
+    if (prop === "product") {
+      if (useNum) {
+        const b = pick([2, 3, 5]), maxT = { 2: 9, 3: 6, 5: 4 }[b], t = ri(4, maxT), m = ri(2, t - 2), n = t - m;
+        return P({ expr: `${powH(b, m)} · ${powH(b, n)}`, answer: num(b ** t),
+          steps: [`${powH(b, m)} · ${powH(b, n)} = ${powH(b, t)} (add the exponents)`, `${powH(b, t)} = ${b ** t}`],
+          wrong: [num(b ** m + b ** n), num(t * b), raw(powH(b * b, t), `${b * b}^${t}`)] });
+      }
+      const m = ri(2, 6), n = ri(2, 6), c1 = level === "basic" ? 1 : pick([2, 3, 4]), c2 = level === "basic" ? 1 : pick([2, 3, 5]), c = c1 * c2;
+      const lead = (k) => (k === 1 ? "" : k);
+      return P({ expr: `${lead(c1)}${powH(v, m)} · ${lead(c2)}${powH(v, n)}`, answer: mono(c, 1, [[v, m + n]]),
+        steps: [c > 1 ? `Multiply the numbers: ${c1} · ${c2} = ${c}` : "Same base, so add the exponents.", `${powH(v, m)} · ${powH(v, n)} = ${powH(v, m + n)}`],
+        wrong: [mono(c, 1, [[v, m * n]]), mono(c1 + c2 === 2 ? 2 : c1 + c2, 1, [[v, m + n]]), mono(c, 1, [[v, m + n + 1]])] });
+    }
+
+    if (prop === "quotient") {
+      let m = ri(5, 9), n = ri(1, 4);
+      if (level !== "basic" && Math.random() < 0.35) [m, n] = [ri(1, 3), ri(4, 7)];
+      if (useNum && m > n) {
+        const b = pick([2, 3]), d = Math.min(m - n, b === 2 ? 8 : 5); m = n + d;
+        return P({ expr: fracH(powH(b, m), powH(b, n)), answer: num(b ** d),
+          steps: [`${fracH(powH(b, m), powH(b, n))} = ${powH(b, d)} (subtract the exponents)`, `${powH(b, d)} = ${b ** d}`],
+          wrong: [num(b ** m), num(d), num(b ** d + 1)] });   // forgot to divide, just the exponent, off by one
+      }
+      const e = m - n;
+      const steps = [`${fracH(powH(v, m), powH(v, n))} = ${powH(v, e)} (subtract: ${m} − ${n} = ${String(e).replace("-", MINUS)})`];
+      if (e < 0) steps.push(`${powH(v, e)} = ${fracH("1", powH(v, -e))} (positive exponents)`);
+      return P({ expr: fracH(powH(v, m), powH(v, n)), answer: e === 0 ? num(1) : mono(1, 1, [[v, e]]),
+        task: e < 0 ? "Simplify. Use positive exponents." : "Simplify completely.", steps, negResult: e < 0,
+        wrong: [mono(1, 1, [[v, m + n]]), mono(1, 1, [[v, -e]]), mono(1, 1, [[v, m * n]])] });
+    }
+
+    if (prop === "power") {
+      if (useNum) {
+        const [m, n] = pick([[2, 2], [2, 3], [3, 2], [2, 4], [4, 2], [2, 5], [5, 2], [3, 3]]);
+        return P({ expr: `(${powH(2, m)})${supH(n)}`, answer: num(2 ** (m * n)),
+          steps: [`(${powH(2, m)})${supH(n)} = ${powH(2, m * n)} (multiply the exponents)`, `${powH(2, m * n)} = ${2 ** (m * n)}`],
+          wrong: [num(2 ** (m + n)), num(2 ** m * n), num(m * n * 2)] });
+      }
+      const m = ri(2, 5), n = ri(2, 4);
+      return P({ expr: `(${powH(v, m)})${supH(n)}`, answer: mono(1, 1, [[v, m * n]]),
+        steps: [`Multiply the exponents: ${m} · ${n} = ${m * n}`],
+        wrong: [mono(1, 1, [[v, m + n]]), mono(1, 1, [[v, m ** n]]), mono(1, 1, [[v, m * n + 1]])] });
+    }
+
+    if (prop === "productPower") {
+      const n = ri(2, 4), a = n === 4 ? pick([2, 3]) : ri(2, 5);
+      return P({ expr: `(${a}${v}${w})${supH(n)}`, answer: mono(a ** n, 1, [[v, n], [w, n]]),
+        steps: ["Raise every factor inside to the outside power.", `${powH(a, n)}${powH(v, n)}${powH(w, n)} = ${a ** n}${powH(v, n)}${powH(w, n)}`],
+        wrong: [mono(a * n, 1, [[v, n], [w, n]]), mono(a ** n, 1, [[v, n], [w, 1]]), mono(a, 1, [[v, n], [w, n]])] });
+    }
+
+    if (prop === "quotientPower") {
+      const n = ri(2, 3), a = pick([2, 3]), b = pick([5, 7]);
+      return P({ expr: `(${fracH(`${a}${v}`, `${b}${w}`)})${supH(n)}`, answer: mono(a ** n, b ** n, [[v, n], [w, -n]]),
+        steps: ["Raise the top and the bottom to the power.", `${fracH(`${powH(a, n)}${powH(v, n)}`, `${powH(b, n)}${powH(w, n)}`)} = ${fracH(`${a ** n}${powH(v, n)}`, `${b ** n}${powH(w, n)}`)}`],
+        wrong: [mono(a * n, b * n, [[v, n], [w, -n]]), mono(a ** n, b, [[v, n], [w, -n]]), mono(a ** n, b ** n, [[v, 1], [w, -1]])] });
+    }
+
+    if (prop === "zero") {
+      const c = ri(2, 8);
+      if (Math.random() < 0.5) {
+        const [ins, insT] = pick([[v, v], [`(${c}${v})`, `(${c}${v})`], [`(${v}${w})`, `(${v}${w})`]]);
+        return P({ expr: `${ins}${supH(0)}`, answer: num(1),
+          steps: ["The whole base is raised to the zero power, so it equals 1."],
+          wrong: [num(0), raw(ins.replace(/[()]/g, ""), insT.replace(/[()]/g, "")), num(c)] });
+      }
+      return P({ expr: `${c}${powH(v, 0)}`, answer: num(c),
+        steps: [`Only ${v} is raised to zero: ${powH(v, 0)} = 1.`, `So ${c} · 1 = ${c}.`],
+        wrong: [num(1), num(0), raw(`${c}${v}`, `${c}${v}`)] });
+    }
+
+    if (prop === "negative") {
+      const n = ri(2, 6), c = Math.random() < 0.35 ? ri(2, 5) : 1;
+      return P({ expr: `${c === 1 ? "" : c}${powH(v, -n)}`, answer: mono(c, 1, [[v, -n]]), task: "Rewrite with positive exponents.",
+        steps: [`${powH(v, -n)} = ${fracH("1", powH(v, n))}: a negative exponent moves the factor to the bottom.`].concat(c > 1 ? [`Only ${v} moves. The ${c} stays on top.`] : []),
+        wrong: [mono(c, 1, [[v, n]]), c > 1 ? raw(fracH("1", `${c}${powH(v, n)}`), `1/(${c}${v}^${n})`) : raw(`${MINUS}${powH(v, n)}`, `-${v}^${n}`), mono(c, 1, [[v, -(n + 1)]])] });
+    }
+
+    if (prop === "rational") {
+      const den = pick([2, 3, 4, 5]);
+      let n = den === 2 ? 1 : pick([...Array(den - 1).keys()].map((k) => k + 1).filter((k) => gcd(k, den) === 1));
+      if (level === "advanced" && Math.random() < 0.5) n = pick([den + 1, den + 2].filter((k) => gcd(k, den) === 1));
+      const ans = raw(rootH(den, powH(v, n)), rootT(den, powT(v, n)));
+      return P({ expr: powH(v, fracExp(n, den)), answer: ans, radical: true, task: "Rewrite as a radical.",
+        steps: [`The bottom of the exponent, ${den}, is the root.`, `The top, ${n}, is the power inside: ${rootH(den, powH(v, n))}`],
+        wrong: n === 1 && den === 2
+          ? [raw(powH(v, 2), `${v}^2`), raw(rootH(3, v), `root3(${v})`), raw(fracH("1", rootH(2, v)), `1/sqrt(${v})`)]
+          : [raw(rootH(n === 1 ? 2 : n, powH(v, den)), rootT(n === 1 ? 2 : n, powT(v, den))), raw(rootH(den, powH(v, den)), rootT(den, powT(v, den))), raw(rootH(den + 1, powH(v, n)), rootT(den + 1, powT(v, n)))] });
+    }
+
+    // radical → fractional exponent
+    const den = pick([2, 3, 4, 5]);
+    const n = den === 2 ? 1 : pick([...Array(den - 1).keys()].map((k) => k + 1).filter((k) => gcd(k, den) === 1));
+    return P({ prop: "radical", expr: rootH(den, powH(v, n)), answer: mono(1, 1, [[v, fracExp(n, den)]]), task: "Rewrite with a fractional exponent.",
+      steps: [`The root, ${den}, becomes the bottom of the exponent.`, `The power inside, ${n}, becomes the top: ${powH(v, fracExp(n, den))}`],
+      wrong: [mono(1, 1, [[v, fracExp(den, n)]]), mono(1, 1, [[v, n * den]]), mono(1, 1, [[v, den === 2 ? 2 : fracExp(1, den + 1)]])] });
+  }
+
+  // Two or three rules in one problem
+  function combined() {
+    const [v, w] = letters(), type = ri(1, 5);
+    const P = (o) => ({ task: "Simplify. Use positive exponents.", radical: false, combined: true, ...o });
+    if (type === 1) {
+      const c = pick([2, 3]), q = c === 3 ? pick([2, 3]) : ri(2, 4), p = ri(2, 4), r = ri(1, 3), e = p * q - r;
+      return P({ prop: "power", expr: fracH(`(${c}${powH(v, p)})${supH(q)}`, powH(v, r)), answer: mono(c ** q, 1, [[v, e]]),
+        steps: [`Power of a product: (${c}${powH(v, p)})${supH(q)} = ${c ** q}${powH(v, p * q)}`, `Quotient of powers: ${fracH(powH(v, p * q), powH(v, r))} = ${powH(v, e)}`],
+        wrong: [mono(c * q, 1, [[v, e]]), mono(c ** q, 1, [[v, p * q + r]]), mono(c, 1, [[v, e]])] });
+    }
+    if (type === 2) {
+      const a = ri(2, 5), b = ri(1, 3), c = ri(4, 7), d = ri(1, 3), ex = a - c, ey = b + d;
+      return P({ prop: "quotient", expr: fracH(`${powH(v, a)}${powH(w, b)}`, `${powH(v, c)}${powH(w, -d)}`), answer: mono(1, 1, [[v, ex], [w, ey]]),
+        steps: [`${v}: ${a} − ${c} = ${String(ex).replace("-", MINUS)}`, `${w}: ${b} − (${MINUS}${d}) = ${ey}`].concat(ex < 0 ? [`${powH(v, ex)} moves to the bottom with a positive exponent.`] : []),
+        wrong: [mono(1, 1, [[v, a + c], [w, b + d]]), mono(1, 1, [[v, -ex], [w, -ey]]), mono(1, 1, [[v, ex], [w, b - d === 0 ? 1 : b - d]])] });
+    }
+    if (type === 3) {
+      const p = ri(2, 4), n = pick([2, 3]), m = ri(1, n - 1), e = fracExp(p * m, n);
+      return P({ prop: "rational", task: "Simplify the exponent.", expr: `(${powH(v, p)})${supH(`${m}/${n}`)}`, answer: mono(1, 1, [[v, e]]),
+        steps: [`Power of a power: multiply ${p} · ${m}/${n} = ${p * m}/${n}`].concat(String(e) !== `${p * m}/${n}` ? [`Reduce: ${p * m}/${n} = ${e}`] : []),
+        wrong: [mono(1, 1, [[v, fracExp(p * n + m, n)]]), mono(1, 1, [[v, fracExp(p, m * n)]]), mono(1, 1, [[v, fracExp(p * n, m)]])] });
+    }
+    if (type === 4) {
+      const p = ri(2, 4), q = ri(1, 3);
+      return P({ prop: "negative", expr: fracH(powH(v, -p), powH(w, -q)), answer: mono(1, 1, [[w, q], [v, -p]]),
+        steps: [`${powH(v, -p)} on top moves to the bottom: ${powH(v, p)}`, `${powH(w, -q)} on the bottom moves to the top: ${powH(w, q)}`],
+        wrong: [mono(1, 1, [[v, p], [w, -q]]), raw(fracH("1", `${powH(v, p)}${powH(w, q)}`), `1/(${powT(v, p)}${powT(w, q)})`), mono(1, 1, [[v, p], [w, q]])] });
+    }
+    const n = pick([2, 3]), p = ri(2, 4), c = pick([2, 3]);
+    return P({ prop: "productPower", task: "Simplify completely.", expr: `(${c}${powH(v, p)}${w})${supH(n)}`, answer: mono(c ** n, 1, [[v, p * n], [w, n]]),
+      steps: ["Raise every factor inside to the outside power.", `${powH(c, n)} = ${c ** n}`, `(${powH(v, p)})${supH(n)} = ${powH(v, p * n)}`],
+      wrong: [mono(c * n, 1, [[v, p * n], [w, n]]), mono(c ** n, 1, [[v, p + n], [w, n]]), mono(c ** n, 1, [[v, p * n], [w, 1]])] });
+  }
+
+  // =========================================================
+  // Choosing a problem
+  // =========================================================
+  const $ = (id) => document.getElementById(id);
+  const setting = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  const checkedProps = () => [...document.querySelectorAll('input[name="prop"]:checked')].map((b) => b.value);
+  const BASIC = ["product", "quotient", "power", "productPower", "quotientPower"];
+
+  function makeProblem() {
+    const level = setting("level"), mode = setting("mode"), props = checkedProps();
+    let pool = level === "basic" ? props.filter((p) => BASIC.includes(p)) : props;
+    if (!pool.length) pool = props;
+    for (let t = 0; t < 30; t++) {
+      const prop = pick(pool);
+      let p;
+      if (mode === "identify") p = single(prop, level === "advanced" ? "intermediate" : level);
+      else if (level === "advanced" && Math.random() < 0.7) p = combined();
+      else if (level === "mixed" && Math.random() < 0.35) p = combined();
+      else p = single(prop, level);
+      if (!props.includes(p.prop)) continue;
+      if (current && p.expr === current.expr) continue;   // no repeats in a row
+      if (mode === "identify" && p.combined) continue;
+      return p;
+    }
+    return single(pick(pool), level);
+  }
+
+  // =========================================================
+  // State and drawing
+  // =========================================================
+  let current = null, answered = false, problemCount = 0, built = [];
+  const stats = { correct: 0, attempted: 0, streak: 0 };
+
+  function newProblem() {
+    current = makeProblem();
+    current.key = value(current.answer.text);
+    answered = false;
+    built = [];
+    problemCount++;
+    $("probNum").textContent = problemCount;
+    hideFeedback();
+    draw();
+  }
+
+  function draw() {
+    const mode = setting("mode"), p = current;
+    $("checkBtn").hidden = !(mode === "build" || mode === "type");
+    $("nextBtn").textContent = "Skip and show answer";
+    $("answerArea").innerHTML = "";
+    if (mode === "identify") {
+      $("given").innerHTML = `<p class="task">This step:</p><div class="expr">${M(`${p.expr}<span class="arrow">→</span>${p.answer.html}`)}</div>`;
+      $("prompt").textContent = "Which property does this step use?";
+      $("instructions").textContent = "Pick the rule that turns the left side into the right side.";
+      drawRules();
+      return;
+    }
+    $("given").innerHTML = `<p class="task">${p.task}</p><div class="expr">${M(p.expr)}</div><p class="note">Assume every letter stands for a positive number.</p>`;
+    if (mode === "pick4" || mode === "pick6") {
+      $("prompt").textContent = "Which answer is fully simplified and correct?";
+      $("instructions").textContent = "Pick one.";
+      drawChoices(mode === "pick4" ? 4 : 6);
+    } else if (mode === "build") {
+      $("prompt").textContent = "Build the answer.";
+      $("instructions").textContent = "Click pieces in order, left to right, then press Check. Click a piece in your answer to take it out.";
+      drawBuilder();
+    } else {
+      $("prompt").textContent = "Type the answer.";
+      $("instructions").textContent = "Simplify completely. Any order is fine.";
+      drawTyping();
+    }
+  }
+
+  // ----- Pick from 4 or 6 -----
+  function filler(p, count) {   // extra wrong answers when the built-in ones run out
+    const v = (p.answer.text.match(/[a-z]/) || ["x"])[0];
+    const out = [];
+    for (let k = 1; out.length < count && k < 40; k++) {
+      const e = ri(2, 9), c = pick([1, 2, 3, 4, 6, 8, 9, 12, 16]);
+      out.push(/[a-z]/.test(p.answer.text.replace(/sqrt|root/g, "")) ? mono(c, 1, [[v, e]]) : num(ri(2, 300)));
+    }
+    return out;
+  }
+  function drawChoices(n) {
+    const p = current, seen = new Set([p.key]), options = [p.answer];
+    [...shuffle(p.wrong), ...filler(p, 30)].forEach((w) => {
+      const k = value(w.text);
+      if (k === null || seen.has(k) || options.length >= n) return;
+      seen.add(k); options.push(w);
+    });
+    const box = document.createElement("div");
+    box.className = "choices";
+    shuffle(options).forEach((o, idx) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice"; b.dataset.right = String(o === p.answer);
+      b.innerHTML = `<span class="key" aria-hidden="true">${idx + 1}</span>${M(o.html)}`;
+      b.setAttribute("aria-label", speak(o.html));
+      b.addEventListener("click", () => choose(b));
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+  function choose(b) {
+    if (answered) return;
+    markChoices(b);
+    finish(b.dataset.right === "true");
+  }
+  function markChoices(chosen) {
+    document.querySelectorAll("#answerArea .choice").forEach((x) => {
+      x.disabled = true;
+      if (x.dataset.right === "true") x.classList.add("is-right");
+      else if (x === chosen) x.classList.add("is-wrong");
+      else x.classList.add("is-dim");
+    });
+  }
+
+  // ----- Name the property -----
+  function drawRules() {
+    const p = current;
+    const avoid = new Set([p.prop, ...(SAME_STEP[p.prop] || []), ...(p.negResult ? ["negative"] : [])]);
+    const others = shuffle(Object.keys(PROPS).filter((k) => !avoid.has(k))).slice(0, 3);
+    const box = document.createElement("div");
+    box.className = "choices";
+    shuffle([p.prop, ...others]).forEach((k, idx) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice rule"; b.dataset.right = String(k === p.prop);
+      b.innerHTML = `<span class="key" aria-hidden="true">${idx + 1}</span>${PROPS[k].name}`;
+      b.addEventListener("click", () => choose(b));
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+
+  // ----- Build the answer -----
+  // Pieces: each chunk of the answer (a number, x³, ∛( … ), the fraction bar),
+  // plus a few look-alike pieces that don't belong.
+  function answerPieces(p) {
+    const t = clean(p.answer.text);
+    const chunks = t.match(/root\d+\(|sqrt\(|[a-z]\^\(\d+\/\d+\)|[a-z]\^\d+|[a-z]|\d+|\/|\(|\)/g) || [t];
+    return chunks;
+  }
+  function pieceHTML(c) {
+    let m;
+    if ((m = /^root(\d+)\($/.exec(c))) return `<span class="mx"><span class="idx">${m[1]}</span>√(</span>`;
+    if (c === "sqrt(") return '<span class="mx">√(</span>';
+    if ((m = /^([a-z])\^\(?(\d+(?:\/\d+)?)\)?$/.exec(c))) return M(powH(m[1], m[2]));
+    if (c === "/") return '<span class="mx">÷</span>';
+    return M(c);
+  }
+  function drawBuilder() {
+    const real = answerPieces(current);
+    const extra = new Set();
+    real.forEach((c) => {
+      let m;
+      if ((m = /^([a-z])\^(\d+)$/.exec(c))) { extra.add(`${m[1]}^${+m[2] + 1}`); if (+m[2] > 2) extra.add(`${m[1]}^${+m[2] - 1}`); }
+      if ((m = /^([a-z])\^\((\d+)\/(\d+)\)$/.exec(c))) extra.add(powT(m[1], fracExp(+m[3], +m[2])));
+      if (/^\d+$/.test(c) && c !== "1") extra.add(String(+c * 2));
+      if ((m = /^root(\d+)\($/.exec(c))) extra.add(`root${+m[1] + 1}(`);
+    });
+    if (!real.includes("/")) extra.add("/");
+    if (!real.some((c) => /^\d+$/.test(c))) extra.add(String(ri(2, 9)));
+    const bank = [...new Set([...real, ...[...extra].filter((x) => !real.includes(x)).slice(0, 4)])];
+    $("answerArea").innerHTML = '<div class="build-zone" id="buildZone"></div><p class="preview" id="preview" aria-live="polite"></p><div class="pieces" id="pieces"></div>' +
+      '<div class="build-tools"><button type="button" class="link-btn" id="undoBtn">Undo last piece</button><button type="button" class="link-btn" id="clearBtn">Clear</button></div>';
+    shuffle(bank).forEach((c) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "piece"; b.innerHTML = pieceHTML(c);
+      b.setAttribute("aria-label", c);
+      b.addEventListener("click", () => { if (!answered) { built.push(c); drawBuilt(); } });
+      $("pieces").appendChild(b);
+    });
+    $("undoBtn").addEventListener("click", () => { if (!answered) { built.pop(); drawBuilt(); } });
+    $("clearBtn").addEventListener("click", () => { if (!answered) { built = []; drawBuilt(); } });
+    drawBuilt();
+  }
+  function drawBuilt() {
+    const z = $("buildZone");
+    z.innerHTML = built.length ? "" : '<span class="placeholder">Your answer goes here.</span>';
+    built.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "piece"; b.innerHTML = pieceHTML(c);
+      b.setAttribute("aria-label", `Remove ${c}`);
+      b.addEventListener("click", () => { if (!answered) { built.splice(i, 1); drawBuilt(); } });
+      z.appendChild(b);
+    });
+    const html = previewHTML(built.join(""));
+    $("preview").innerHTML = html ? "= " + M(html) : "";
+  }
+
+  // ----- Type the answer -----
+  function drawTyping() {
+    $("answerArea").innerHTML = `<label class="sr-only" for="typeInput">Your answer</label>
+      <input id="typeInput" class="type-input" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Example: 16x^4y^4">
+      <p class="preview" id="preview" aria-live="polite"></p>
+      <p class="type-help">Use <code>^</code> for powers (<code>x^5</code>) and <code>/</code> for fractions (<code>1/x^3</code>, <code>8x^3/(27y^3)</code>).
+      Put a fractional exponent in parentheses: <code>x^(2/3)</code>. Roots: <code>sqrt(x)</code>, <code>root3(x^2)</code>. Press Enter to check.</p>`;
+    const input = $("typeInput");
+    input.addEventListener("input", () => { const h = previewHTML(input.value); $("preview").innerHTML = h ? "= " + M(h) : ""; });
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); answered ? newProblem() : check(); } });
+    if (window.matchMedia("(hover: hover)").matches) setTimeout(() => input.focus(), 0);
+  }
+
+  // Show a typed or built answer written like on paper, if it can be read
+  function previewHTML(text) {
+    const s = clean(text);
+    if (!s || value(s) === null) return "";
+    const piece = (t) => t
+      .replace(/root(\d+)\(([^()]*(?:\([^()]*\))?[^()]*)\)/g, (_, n, inner) => rootH(+n, piece(inner)))
+      .replace(/sqrt\(([^()]*(?:\([^()]*\))?[^()]*)\)/g, (_, inner) => rootH(2, piece(inner)))
+      .replace(/([a-z0-9)])\^\((-?\d+(?:\/\d+)?)\)/g, (_, b, e) => b + supH(e))
+      .replace(/([a-z0-9)])\^(-?\d+)/g, (_, b, e) => b + supH(e))
+      .replace(/\*/g, "");
+    const cut = s.indexOf("/") > -1 && !/\^\(\d+\/\d+\)/.test(s.slice(0, s.indexOf("/") + 3)) ? s.search(/\/(?![^(]*\))/) : -1;
+    if (cut > 0) return fracH(piece(s.slice(0, cut)), piece(s.slice(cut + 1).replace(/^\((.*)\)$/, "$1")));
+    return piece(s);
+  }
+
+  // ----- Checking build / typed answers -----
+  function check() {
+    if (answered) return;
+    const mode = setting("mode");
+    const text = mode === "build" ? built.join("") : $("typeInput").value.trim();
+    if (!text) { showFeedback(false, mode === "build" ? "Build an answer first." : "Type an answer first."); return; }
+    if (/\^\d+\/\d+/.test(clean(text)) && /\//.test(String(current.answer.text.match(/\^\([^)]*\)/) || ""))) {
+      showFeedback(false, "Put a fractional exponent in parentheses, like x^(2/3).");
+      return;
+    }
+    const k = value(text);
+    if (k === null) { showFeedback(false, "I can't read that answer. Check the help below the box for how to type it."); return; }
+    if (k !== current.key) { finish(false); return; }
+    const why = notSimplified(text, current.radical);
+    if (why) { showFeedback(false, `That's equal, but not finished yet. ${why}`); return; }   // not counted: they can fix it
+    finish(true);
+  }
+
+  // ----- After an answer -----
+  function finish(ok, skipped = false) {
+    answered = true;
+    stats.attempted++;
+    if (ok) { stats.correct++; stats.streak++; } else stats.streak = 0;
+    updateScore();
+    const p = current, mode = setting("mode");
+    let html;
+    if (mode === "identify") {
+      html = `${ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite. It's"} <strong>${PROPS[p.prop].name}</strong>: ${PROPS[p.prop].rule}`;
+    } else {
+      const steps = `<ol class="steps">${p.steps.map((s) => `<li>${M(s)}</li>`).join("")}</ol>`;
+      const rule = p.combined ? "" : `<span class="rule-note">${PROPS[p.prop].name}: ${PROPS[p.prop].rule}</span>`;
+      html = `${ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite. The answer is"} ${M(p.answer.html)}${ok ? "" : steps + rule}`;
+    }
+    showFeedback(ok, html, true);
+    $("checkBtn").hidden = true;
+    $("nextBtn").textContent = "Next problem";
+    $("nextBtn").focus({ preventScroll: true });
+  }
+  function skip() {
+    const mode = setting("mode");
+    if (mode === "pick4" || mode === "pick6" || mode === "identify") markChoices(null);
+    finish(false, true);
+  }
+
+  // For screen readers: "x to the 5", "1 over y to the 3", "cube root of x squared"
+  function speak(html) {
+    const box = document.createElement("div");
+    box.innerHTML = html;
+    const walk = (n) => {
+      if (n.nodeType === 3) return n.textContent.replace(/−/g, " negative ");
+      if (n.tagName === "SUP") return ` to the ${walk(n.firstChild)} `;
+      if (n.classList.contains("frac")) return `${walk(n.children[0])} over ${walk(n.children[1])}`;
+      if (n.classList.contains("idx")) return ({ 3: "cube", 4: "fourth", 5: "fifth" }[n.textContent] || n.textContent + "th") + " ";
+      if (n.classList.contains("rad")) return (n.previousElementSibling && n.previousElementSibling.classList.contains("idx") ? "" : "square ") + "root of " + walk(n.children[1]);
+      return [...n.childNodes].map(walk).join("");
+    };
+    return walk(box).replace(/\s+/g, " ").trim();
+  }
+
+  function showFeedback(good, html, isHTML) {
+    const box = $("feedback");
+    box.hidden = false;
+    box.className = "feedback " + (good ? "good" : "bad");
+    if (isHTML) box.innerHTML = html; else box.textContent = html;
+  }
+  function hideFeedback() { $("feedback").hidden = true; $("feedback").textContent = ""; }
+  function updateScore() {
+    $("sCorrect").textContent = stats.correct;
+    $("sAttempted").textContent = stats.attempted;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.attempted ? Math.round((100 * stats.correct) / stats.attempted) + "%" : "–";
+  }
+
+  // ----- Settings -----
+  $("propList").innerHTML = Object.entries(PROPS).map(([k, p]) =>
+    `<label><input type="checkbox" name="prop" value="${k}" checked> <span>${p.name}${p.rule}</span></label>`).join("");
+  function markPresets() {
+    const on = checkedProps(), all = Object.keys(PROPS), core = all.filter((k) => PROPS[k].core);
+    const same = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+    document.querySelector('[data-preset="all"]').setAttribute("aria-pressed", String(same(on, all)));
+    document.querySelector('[data-preset="core"]').setAttribute("aria-pressed", String(same(on, core)));
+  }
+  function describeSettings() {
+    const label = (name) => document.querySelector(`input[name="${name}"]:checked`).parentElement.textContent.trim().split(":")[0];
+    const n = checkedProps().length;
+    $("settingsNow").textContent = `· ${label("level")} · ${n === Object.keys(PROPS).length ? "All" : n} properties · ${label("mode")}`;
+  }
+  function changed() { markPresets(); describeSettings(); newProblem(); }
+  document.querySelectorAll('input[name="prop"]').forEach((box) => box.addEventListener("change", () => {
+    if (!checkedProps().length) { box.checked = true; showFeedback(false, "Keep at least one property checked."); return; }
+    changed();
+  }));
+  document.querySelectorAll("[data-preset]").forEach((b) => b.addEventListener("click", () => {
+    document.querySelectorAll('input[name="prop"]').forEach((x) => (x.checked = b.dataset.preset === "all" || PROPS[x.value].core));
+    changed();
+  }));
+  document.querySelectorAll('input[name="level"], input[name="mode"]').forEach((el) => el.addEventListener("change", changed));
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { correct: 0, attempted: 0, streak: 0 }); updateScore(); });
+
+  // ----- Buttons and keys -----
+  $("checkBtn").addEventListener("click", check);
+  $("nextBtn").addEventListener("click", () => (answered ? newProblem() : skip()));
+  document.addEventListener("keydown", (e) => {   // number keys pick a choice
+    if (e.target.matches("input, textarea") || e.ctrlKey || e.metaKey || e.altKey || answered) return;
+    if (!["pick4", "pick6", "identify"].includes(setting("mode")) || !/^[1-6]$/.test(e.key)) return;
+    const b = document.querySelectorAll("#answerArea .choice")[e.key - 1];
+    if (b) b.click();
+  });
+
+  markPresets();
+  describeSettings();
+  updateScore();
+  newProblem();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,144 @@
+/* =========================================================
+   Review Tools: styles shared by every tool page.
+   Colors, fonts and buttons come from the site's style.css.
+   Each tool page adds a small style block for its own pictures.
+   ========================================================= */
+:root {
+  --good-bg: #E3EFE7; --good-ink: #1F5C3F; --good-line: #7FB394;
+  --bad-bg:  #F8E4DC; --bad-ink:  #8A2E17; --bad-line:  #E0A08A;
+}
+:root[data-theme="dark"] {
+  --good-bg: #1F3D2E; --good-ink: #BFE3CD; --good-line: #4F8A6A;
+  --bad-bg:  #3D2219; --bad-ink:  #F5B49A; --bad-line:  #8A4A35;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --good-bg: #1F3D2E; --good-ink: #BFE3CD; --good-line: #4F8A6A;
+    --bad-bg:  #3D2219; --bad-ink:  #F5B49A; --bad-line:  #8A4A35;
+  }
+}
+
+.tool-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 1rem; padding: 1.5rem 0 1rem; }
+.tool-head h1 { font-size: 2rem; margin: 0.2rem 0 0.25rem; }
+.tool-head p { margin: 0; color: var(--muted); }
+
+/* Score chips */
+.scores { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.scores li {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 999px;
+  padding: 0.3rem 0.85rem; font-size: 0.95rem; color: var(--muted); white-space: nowrap;
+}
+.scores strong { color: var(--ink); font-family: var(--font-heading); }
+
+/* Settings panel (folds closed) */
+.settings {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  margin-bottom: 1rem;
+}
+.settings > summary {
+  list-style: none; cursor: pointer; display: flex; align-items: center; gap: 0.75rem;
+  padding: 0.8rem 1.1rem; font-family: var(--font-heading); font-weight: 600;
+}
+.settings > summary::-webkit-details-marker { display: none; }
+.settings > summary .now { font-family: var(--font-body); font-weight: 400; color: var(--muted); font-size: 0.95rem; }
+.settings > summary .fold-icon { margin-left: auto; }
+.settings[open] > summary .fold-icon { transform: rotate(225deg); }
+.settings-body {
+  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 1.5rem;
+  padding: 0.25rem 1.1rem 1.1rem; border-top: 1px solid var(--border);
+}
+.settings fieldset { border: 0; margin: 0; padding: 0.75rem 0 0; min-width: 0; }
+.settings legend {
+  padding: 0.75rem 0 0.4rem; font-family: var(--font-heading); font-size: 0.8rem; font-weight: 600;
+  letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted);
+}
+.settings label { display: flex; gap: 0.55rem; align-items: flex-start; padding: 0.3rem 0; font-size: 1rem; line-height: 1.35; cursor: pointer; }
+.settings input { accent-color: var(--accent); width: 1.05rem; height: 1.05rem; margin-top: 0.15rem; flex: none; }
+.settings-foot { grid-column: 1 / -1; display: flex; justify-content: flex-end; }
+.link-btn { background: none; border: 0; padding: 0.25rem 0; color: var(--muted); font: inherit; font-size: 0.95rem; text-decoration: underline; text-underline-offset: 0.2em; cursor: pointer; }
+.link-btn:hover { color: var(--accent); }
+
+/* The two cards */
+.workspace { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; align-items: stretch; }
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: 0 4px 18px var(--shadow); padding: 1.25rem 1.5rem 1.5rem;
+  border-top: 5px solid var(--accent); display: flex; flex-direction: column; min-width: 0;
+}
+.card .eyebrow { margin: 0 0 0.5rem; }
+
+/* Problem side */
+.prompt {
+  font-family: var(--font-heading); font-weight: 700; font-size: clamp(2.2rem, 5vw, 3.2rem);
+  line-height: 1.1; margin: 0.25rem 0 0.5rem; display: flex; align-items: center; flex-wrap: wrap;
+}
+.instructions { color: var(--muted); margin: 0 0 1.25rem; }
+
+/* Stacked fractions and square roots, written like on paper */
+.m { display: inline-flex; align-items: center; white-space: nowrap; font-variant-numeric: lining-nums; }
+.frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; margin: 0 0.1em; line-height: 1.1; }
+.frac > span { padding: 0 0.15em; }
+.frac > span:first-child { border-bottom: 0.08em solid currentColor; }
+.frac > span:last-child { font-size: 1em; }
+.rad { display: inline-flex; align-items: flex-start; }
+.rad > span:last-child { border-top: 0.07em solid currentColor; padding: 0 0.05em; margin-left: -0.02em; line-height: 1.05; }
+
+/* Multiple-choice answers */
+.choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+.choice {
+  min-height: 64px; padding: 0.6rem; border-radius: var(--radius);
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 1.35rem; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: border-color var(--speed) ease, background-color var(--speed) ease, transform var(--speed) ease;
+}
+.choice:hover:not(:disabled) { border-color: var(--accent); background: var(--highlight); transform: translateY(-2px); }
+.choice:disabled { cursor: default; }
+.choice.is-right { border-color: var(--good-line); background: var(--good-bg); color: var(--good-ink); }
+.choice.is-wrong { border-color: var(--bad-line); background: var(--bad-bg); color: var(--bad-ink); }
+.choice.is-dim { opacity: 0.55; }
+.choice .key { font-size: 0.75rem; font-family: var(--font-heading); color: var(--muted); margin-right: 0.6rem; align-self: flex-start; }
+
+/* Build the answer */
+.build-zone {
+  min-height: 76px; padding: 0.75rem; border-radius: var(--radius);
+  border: 2px dashed var(--border-strong); background: var(--bg);
+  display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem;
+  transition: border-color var(--speed) ease, background-color var(--speed) ease;
+}
+.build-zone.drag-over { border-color: var(--accent); background: var(--highlight); }
+.build-zone .placeholder { color: var(--muted); font-size: 0.95rem; }
+.pieces { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.75rem; }
+.piece {
+  min-width: 48px; min-height: 44px; padding: 0.3rem 0.75rem; border-radius: 8px;
+  border: 2px solid var(--border-strong); background: var(--surface); color: var(--ink);
+  font-family: var(--font-body); font-size: 1.1rem; font-weight: 700; cursor: pointer; user-select: none;
+}
+.piece:hover { border-color: var(--accent); }
+.piece[draggable="true"] { cursor: grab; }
+.build-zone .piece { background: var(--highlight); }
+.build-tools { display: flex; gap: 0.75rem; margin-top: 0.5rem; }
+
+/* Feedback box */
+.feedback { margin: 1.25rem 0 0; padding: 0.8rem 1rem; border-radius: var(--radius); border: 2px solid; line-height: 1.5; max-width: none; }
+.feedback[hidden] { display: none; }
+.feedback.good { background: var(--good-bg); color: var(--good-ink); border-color: var(--good-line); }
+.feedback.bad  { background: var(--bad-bg);  color: var(--bad-ink);  border-color: var(--bad-line); }
+.feedback .why { display: block; margin-top: 0.3rem; font-size: 0.95rem; }
+.feedback .eq { font-size: 1.15em; }
+
+.actions { margin-top: auto; padding-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.actions .btn[hidden] { display: none; }
+
+@media (max-width: 900px) {
+  .settings-body { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .workspace { grid-template-columns: 1fr; }
+  .problem-card { order: -1; }   /* phones: problem first, picture below */
+}
+@media (max-width: 560px) {
+  .settings-body { grid-template-columns: 1fr; gap: 0; }
+  .card { padding: 1rem 1rem 1.25rem; }
+  .choices { grid-template-columns: 1fr 1fr; }
+  .tool-head h1 { font-size: 1.6rem; }
+}
+@media print { .settings, .actions { display: none; } }

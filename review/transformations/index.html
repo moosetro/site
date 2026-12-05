@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transformation Practice | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Transformation Practice: only what this page needs.
+   Everything else comes from ../tools.css. */
+
+/* Equations written like on paper */
+.eqn { font-family: var(--font-body); white-space: nowrap; }
+.eqn sup { font-size: 0.65em; line-height: 0; vertical-align: 0.6em; margin-left: 0.04em; }
+.eqn .frac { font-size: 0.75em; }
+.eqn .rad { vertical-align: baseline; }
+.given-eq { font-size: clamp(1.9rem, 4.2vw, 2.7rem); line-height: 1.5; text-align: center; }
+.given-eq + .given-eq { font-size: clamp(1.4rem, 3vw, 1.9rem); color: var(--muted); }
+.parent-line { color: var(--muted); text-align: center; margin: 0 auto; }
+.parent-line .eqn { color: var(--ink); }
+.given { display: flex; flex-direction: column; align-items: center; gap: 0.5rem; padding: 1rem 0 0.5rem; }
+.badge {
+  display: inline-block; font-family: var(--font-heading); font-size: 0.8rem; font-weight: 600;
+  letter-spacing: 0.06em; padding: 0.15rem 0.65rem; border-radius: 999px;
+  background: var(--highlight); color: var(--ink); margin-left: 0.4rem; text-transform: none;
+}
+
+/* Graph check (shows after answering) */
+.graph-box { margin-top: auto; padding-top: 1rem; }
+.graph-box .graph { width: 100%; max-width: 440px; height: auto; display: block; margin: 0 auto; }
+.graph-wait {
+  border: 2px dashed var(--border); border-radius: var(--radius); color: var(--muted);
+  text-align: center; padding: 2rem 1rem; max-width: none; margin: 0;
+}
+.g-grid { stroke: var(--border); stroke-width: 1; }
+.g-grid5 { stroke: var(--border-strong); stroke-width: 1; opacity: 0.6; }
+.g-axis { stroke: var(--muted); stroke-width: 2; }
+.g-num { font-family: var(--font-body); font-size: 14px; fill: var(--muted); }
+.g-parent { fill: none; stroke: var(--sage); stroke-width: 3; stroke-dasharray: 9 7; }
+.g-new { fill: none; stroke: var(--accent); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.legend { display: flex; justify-content: center; gap: 1.25rem; font-size: 0.95rem; color: var(--muted); margin: 0.4rem 0 0; max-width: none; }
+.legend span::before { content: ""; display: inline-block; width: 1.6em; vertical-align: middle; margin-right: 0.4em; border-top: 3px dashed var(--sage); }
+.legend span.new::before { border-top: 4px solid var(--accent); }
+
+.prompt { font-size: clamp(1.6rem, 3.2vw, 2.1rem); }
+
+/* Answer choices: each move on its own line */
+.choice.desc { flex-direction: column; align-items: flex-start; justify-content: center; text-align: left; font-size: 1.05rem; line-height: 1.35; padding: 0.6rem 0.9rem; gap: 0.15rem; }
+.choice.desc .key { position: absolute; }
+.choice.desc { position: relative; padding-left: 2rem; }
+.choice.desc .key { left: 0.7rem; top: 0.55rem; }
+.choice .frac { font-size: 0.8em; }
+
+/* Select all / build: chips */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  font: inherit; font-size: 1rem; cursor: pointer; text-align: left;
+  min-height: 44px; padding: 0.35rem 0.9rem; border-radius: 999px;
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink);
+  transition: border-color var(--speed) ease, background-color var(--speed) ease;
+}
+.chip:hover:not(:disabled) { border-color: var(--accent); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--highlight); box-shadow: inset 0 0 0 2px var(--accent); }
+.chip:disabled { cursor: default; }
+.chip.is-right { border-color: var(--good-line); background: var(--good-bg); color: var(--good-ink); box-shadow: none; }
+.chip.is-wrong { border-color: var(--bad-line); background: var(--bad-bg); color: var(--bad-ink); box-shadow: none; }
+.chip.is-missed { border-style: dashed; border-color: var(--good-line); color: var(--good-ink); }
+.chip.is-dim { opacity: 0.5; }
+.chip .frac { font-size: 0.8em; }
+.sentence { min-height: 76px; padding: 0.6rem; border-radius: var(--radius); border: 2px dashed var(--border-strong); background: var(--bg); display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.75rem; }
+.sentence .placeholder { color: var(--muted); font-size: 0.95rem; }
+.sentence .chip { background: var(--highlight); }
+
+/* Matching board (full width) */
+.workspace.board-mode .picture-card { display: none; }
+.workspace.board-mode { grid-template-columns: 1fr; }
+.board { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1.5rem; }
+.board h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0; }
+.board-col { display: grid; gap: 0.5rem; align-content: start; }
+.board .choice { min-height: 64px; font-size: 1.2rem; }
+.board .choice.desc { font-size: 1rem; }
+.board .choice[aria-pressed="true"] { border-color: var(--accent); background: var(--highlight); box-shadow: inset 0 0 0 2px var(--accent); }
+.board .choice.is-done { opacity: 0.45; }
+
+/* Settings */
+.settings .wide { grid-column: span 2; }
+.fn-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+.presets { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0 0 0.4rem; }
+.presets button {
+  font: inherit; font-size: 0.875rem; font-weight: 600; cursor: pointer;
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink);
+  border-radius: 999px; padding: 0.15rem 0.75rem;
+}
+.presets button:hover { border-color: var(--accent); }
+.presets button[aria-pressed="true"] { border-color: var(--accent); background: var(--highlight); }
+.count-row { display: flex; flex-wrap: wrap; gap: 0.25rem 1rem; }
+.settings .note { font-size: 0.85rem; color: var(--muted); margin: 0.2rem 0 0; }
+
+@media (max-width: 900px) {
+  .problem-card { order: 0; }   /* the equation is the question, so it comes first */
+}
+@media (max-width: 560px) {
+  .settings .wide { grid-column: auto; }
+  .choices.desc-grid { grid-template-columns: 1fr; }
+  .board { gap: 0.5rem 0.6rem; }
+  .board .choice, .board .choice.desc { font-size: 0.95rem; padding: 0.4rem 0.5rem; }
+}
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Transformation Practice</h1>
+      <p>Read an equation and describe how it moves the parent function.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> correct</li>
+      <li><strong id="sAttempted">0</strong> tried</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> accuracy</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body">
+      <div class="wide">
+      <fieldset>
+        <legend>Level</legend>
+        <div class="presets" id="levels">
+          <button type="button" data-level="basic">Basic</button>
+          <button type="button" data-level="intermediate">Intermediate</button>
+          <button type="button" data-level="advanced">Advanced</button>
+          <button type="button" data-level="mixed">Mixed</button>
+        </div>
+        <p class="note">A level sets the two lists below. You can still change them.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Kinds of moves</legend>
+        <label><input type="checkbox" name="fam" value="shift" checked> Shifts (left, right, up, down)</label>
+        <label><input type="checkbox" name="fam" value="reflect"> Reflections</label>
+        <label><input type="checkbox" name="fam" value="vscale"> Vertical stretch / compression</label>
+        <label><input type="checkbox" name="fam" value="hscale"> Horizontal stretch / compression</label>
+      </fieldset>
+      <fieldset>
+        <legend>Moves per problem</legend>
+        <div class="count-row">
+          <label><input type="radio" name="count" value="1" checked> 1</label>
+          <label><input type="radio" name="count" value="2"> 2</label>
+          <label><input type="radio" name="count" value="3"> 3</label>
+          <label><input type="radio" name="count" value="4"> 4</label>
+          <label><input type="radio" name="count" value="mix"> A mix (1 to 3)</label>
+        </div>
+      </fieldset>
+      </div>
+      <div>
+      <fieldset>
+        <legend>Practice style</legend>
+        <label><input type="radio" name="mode" value="pick4" checked> Pick from 4 choices</label>
+        <label><input type="radio" name="mode" value="pick6"> Pick from 6 choices</label>
+        <label><input type="radio" name="mode" value="all"> Select all that apply</label>
+        <label><input type="radio" name="mode" value="build"> Build the description</label>
+        <label><input type="radio" name="mode" value="board"> Matching board</label>
+      </fieldset>
+      <fieldset>
+        <legend>Show the equation as</legend>
+        <label><input type="radio" name="show" value="eq" checked> y = …</label>
+        <label><input type="radio" name="show" value="fn"> g(x) = f(…)</label>
+        <label><input type="radio" name="show" value="both"> Both</label>
+      </fieldset>
+      </div>
+      <fieldset>
+        <legend>Parent functions</legend>
+        <div id="fnList"></div>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="card picture-card" aria-label="Equation">
+      <p class="eyebrow">Equation <span class="badge" id="badge"></span></p>
+      <div class="given" id="given"></div>
+      <div class="graph-box" id="graphBox"></div>
+    </section>
+
+    <section class="card problem-card" aria-label="Problem">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <h2 class="prompt" id="prompt"></h2>
+      <p class="instructions" id="instructions"></p>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn" hidden>Check</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Skip and show answer</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  // ----- Writing math on the page -----
+  const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+  const radical = (sym, inside) => `<span class="rad"><span>${sym}</span><span>${inside}</span></span>`;
+  const MINUS = "−";
+  function num(v) {            // 2 → "2", 0.5 → ½ (stacked), negative gets a real minus sign
+    const s = v < 0 ? MINUS : "", a = Math.abs(v);
+    if (Number.isInteger(a)) return s + a;
+    return s + frac(1, Math.round(1 / a));
+  }
+  const textNum = (v) => (Number.isInteger(v) ? String(v) : "1/" + Math.round(1 / v));
+
+  // ----- Parent functions -----
+  // Each one says how to write it around an "inside" (the x part).
+  // in = { html, bare, atom, group }:
+  //   atom  = just "x";  group = already in parentheses, like (x − 3)
+  //   bare  = the inside without its outer parentheses
+  const pow = (i, n) => (i.atom || i.group ? `${i.html}<sup>${n}</sup>` : `(${i.html})<sup>${n}</sup>`);
+  const call = (name, i) => (i.group ? `${name}${i.html}` : `${name}(${i.html})`);
+  const FUNCS = [
+    { id: "linear",    name: "Linear",              f: (x) => x,               write: (i) => i.html,                    core: true },
+    { id: "quadratic", name: "Quadratic",           f: (x) => x * x,           write: (i) => pow(i, 2),                 core: true, even: true },
+    { id: "cubic",     name: "Cubic",               f: (x) => x ** 3,          write: (i) => pow(i, 3),                 core: true },
+    { id: "sqrt",      name: "Square Root",         f: (x) => (x < 0 ? NaN : Math.sqrt(x)), write: (i) => radical("√", i.bare), core: true },
+    { id: "cuberoot",  name: "Cube Root",           f: Math.cbrt,              write: (i) => radical("∛", i.bare),      core: true },
+    { id: "abs",       name: "Absolute Value",      f: Math.abs,               write: (i) => `|${i.bare}|`,             core: true, even: true },
+    { id: "exp",       name: "Exponential",         f: Math.exp,               write: (i) => `e<sup>${i.bare}</sup>`,   core: true },
+    { id: "log",       name: "Natural Log",         f: (x) => (x <= 0 ? NaN : Math.log(x)), write: (i) => call("ln", i), core: true },
+    { id: "recip",     name: "Reciprocal",          f: (x) => (x === 0 ? NaN : 1 / x), write: (i) => frac(1, i.bare),   core: true, dot: true },
+    { id: "sin",       name: "Sine",                f: Math.sin,               write: (i) => call("sin", i) },
+    { id: "cos",       name: "Cosine",              f: Math.cos,               write: (i) => call("cos", i),            even: true },
+    { id: "recip2",    name: "Reciprocal Squared",  f: (x) => (x === 0 ? NaN : 1 / (x * x)), write: (i) => frac(1, pow(i, 2)), even: true, dot: true },
+    { id: "constant",  name: "Constant",            f: () => 2,                write: () => "2" },
+  ];
+  const byId = Object.fromEntries(FUNCS.map((f) => [f.id, f]));
+  const X_ATOM = { html: "x", bare: "x", atom: true, group: false };
+  const parentHTML = (fn) => `<span class="eqn">f(x) = ${fn.write(X_ATOM)}</span>`;
+
+  // Which moves make sense for each parent, so every equation can be read
+  // one way only:
+  //  - Linear: only up/down, x-axis reflection, vertical stretch
+  //    (y = −x, y = 2x and y = x − 3 read the same either way)
+  //  - Even functions (x², |x|, cos x, 1/x²): no y-axis reflection (it changes nothing)
+  //  - Constant y = 2: only up/down (flipping it to y = −2 is the same as shifting down 4)
+  function allowedMoves(fn, fams) {
+    const out = [];
+    const lin = fn.id === "linear", con = fn.id === "constant";
+    if (fams.includes("shift")) { if (!lin && !con) out.push("hShift"); out.push("vShift"); }
+    if (fams.includes("reflect") && !con) { out.push("reflX"); if (!fn.even && !lin) out.push("reflY"); }
+    if (fams.includes("vscale") && !con) out.push("vScale");
+    if (fams.includes("hscale") && !lin && !con) out.push("hScale");
+    return out;
+  }
+
+  // ----- Moves -----
+  // A move is one transformation, like { type: "hShift", dir: "right", amt: 3 }.
+  const ORDER = ["reflX", "reflY", "vScale", "hScale", "hShift", "vShift"];
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  function randomMove(type) {
+    if (type === "hShift") return { type, dir: pick(["left", "right"]), amt: pick([1, 2, 3, 4, 5]) };
+    if (type === "vShift") return { type, dir: pick(["up", "down"]), amt: pick([1, 2, 3, 4, 5]) };
+    if (type === "reflX" || type === "reflY") return { type };
+    return { type, stretch: Math.random() < 0.5, n: pick([2, 3, 4]) };   // vScale / hScale
+  }
+  function moveText(m) {
+    switch (m.type) {
+      case "hShift": case "vShift": return `Shift ${m.dir} ${m.amt}`;
+      case "reflX": return "Reflect over the x-axis";
+      case "reflY": return "Reflect over the y-axis";
+      default: {
+        const side = m.type === "vScale" ? "Vertical" : "Horizontal";
+        return m.stretch ? `${side} stretch by a factor of ${m.n}` : `${side} compression by a factor of 1/${m.n}`;
+      }
+    }
+  }
+  const moveHTML = (m) => moveText(m).replace(/1\/(\d)/, (_, d) => frac(1, d));
+  const sortMoves = (ms) => ms.slice().sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
+  const setKey = (ms) => sortMoves(ms).map(moveText).join("; ");
+
+  // The mistakes students really make with each move
+  function nearMisses(m) {
+    const out = [];
+    if (m.type === "hShift") {
+      out.push({ ...m, dir: m.dir === "left" ? "right" : "left" });                 // sign mix-up: x − 3 is RIGHT 3
+      out.push({ type: "vShift", dir: m.dir === "left" ? "up" : "down", amt: m.amt }); // inside vs. outside
+    }
+    if (m.type === "vShift") {
+      out.push({ ...m, dir: m.dir === "up" ? "down" : "up" });
+      out.push({ type: "hShift", dir: m.dir === "up" ? "left" : "right", amt: m.amt });
+    }
+    if (m.type === "reflX") out.push({ type: "reflY" });
+    if (m.type === "reflY") out.push({ type: "reflX" });
+    if (m.type === "vScale" || m.type === "hScale") {
+      out.push({ ...m, stretch: !m.stretch });                                         // 2x read as "stretch by 2"
+      out.push({ ...m, type: m.type === "vScale" ? "hScale" : "vScale" });            // inside vs. outside
+    }
+    return out;
+  }
+
+  // ----- Building a problem -----
+  // y = a · f(b(x − h)) + k
+  function makeProblem(count, avoidKeys = new Set()) {
+    const fams = checkedValues("fam");
+    const fns = checkedValues("fn").map((id) => byId[id]).filter((fn) => allowedMoves(fn, fams).length);
+    for (let tries = 0; tries < 60; tries++) {
+      const fn = pick(fns);
+      const types = shuffle(allowedMoves(fn, fams)).slice(0, count);
+      const moves = sortMoves(types.map(randomMove));
+      const p = { fn, moves, ...coefficients(moves) };
+      p.key = fn.id + "|" + setKey(moves);
+      if (!avoidKeys.has(p.key) || tries === 59) return p;
+    }
+  }
+  function coefficients(moves) {
+    let a = 1, b = 1, h = 0, k = 0;
+    moves.forEach((m) => {
+      if (m.type === "hShift") h = m.dir === "right" ? m.amt : -m.amt;
+      if (m.type === "vShift") k = m.dir === "up" ? m.amt : -m.amt;
+      if (m.type === "reflX") a *= -1;
+      if (m.type === "reflY") b *= -1;
+      if (m.type === "vScale") a *= m.stretch ? m.n : 1 / m.n;
+      if (m.type === "hScale") b *= m.stretch ? 1 / m.n : m.n;
+    });
+    return { a, b, h, k };
+  }
+
+  // The inside, b(x − h), written out
+  function inside(p) {
+    const { b, h } = p;
+    const shifted = h === 0 ? "x" : `x ${h > 0 ? MINUS : "+"} ${Math.abs(h)}`;
+    if (b === 1) return h === 0 ? X_ATOM : { html: `(${shifted})`, bare: shifted, atom: false, group: true };
+    const coef = b === -1 ? MINUS : num(b);
+    const html = h === 0 ? `${coef}x` : `${coef}(${shifted})`;
+    return { html, bare: html, atom: false, group: false };
+  }
+  function outside(p, core, isCall) {   // a in front, + k after
+    const { a, k } = p;
+    let s = a === 1 ? core : a === -1 ? MINUS + core : num(a) + (p.fn.dot && !isCall ? " · " : "") + core;
+    if (k) s += ` ${k > 0 ? "+" : MINUS} ${Math.abs(k)}`;
+    return s;
+  }
+  const equationHTML = (p) => `<span class="eqn">y = ${outside(p, p.fn.write(inside(p)))}</span>`;
+  function notationHTML(p) {
+    const i = inside(p);
+    return `<span class="eqn">g(x) = ${outside(p, `f(${i.bare})`, true)}</span>`;
+  }
+
+  // ----- Helpers -----
+  const $ = (id) => document.getElementById(id);
+  const setting = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  const checkedValues = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((b) => b.value);
+  function shuffle(arr) {   // fair shuffle
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+  function wantedCount() {
+    const c = setting("count");
+    return c === "mix" ? pick([1, 2, 3]) : Number(c);
+  }
+
+  // ----- State -----
+  let current = null;
+  let answered = false;
+  let problemCount = 0;
+  let chosen = [];      // select-all / build picks
+  let board = null;
+  const stats = { correct: 0, attempted: 0, streak: 0 };
+
+  function newProblem() {
+    const avoid = new Set(current ? [current.key] : []);
+    current = makeProblem(wantedCount(), avoid);
+    answered = false;
+    chosen = [];
+    problemCount++;
+    $("probNum").textContent = problemCount;
+    hideFeedback();
+    draw();
+  }
+
+  function draw() {
+    const mode = setting("mode");
+    $("workspace").classList.toggle("board-mode", mode === "board");
+    $("checkBtn").hidden = !(mode === "all" || mode === "build");
+    $("nextBtn").textContent = "Skip and show answer";
+    $("answerArea").innerHTML = "";
+    if (mode !== "board") drawGiven();
+    ({ pick4: () => drawPick(4), pick6: () => drawPick(6), all: drawSelectAll, build: drawBuild, board: drawBoard })[mode]();
+  }
+
+  function drawGiven() {
+    const p = current, show = setting("show");
+    const n = p.moves.length;
+    $("badge").textContent = `${n} move${n === 1 ? "" : "s"}`;
+    let html = `<p class="parent-line">Parent: ${p.fn.name}, ${parentHTML(p.fn)}</p>`;
+    if (show !== "fn") html += `<div class="given-eq">${equationHTML(p)}</div>`;
+    if (show !== "eq") html += `<div class="given-eq">${notationHTML(p)}</div>`;
+    $("given").innerHTML = html;
+    $("graphBox").innerHTML = '<p class="graph-wait">The graph appears here after you answer, so you can check your thinking.</p>';
+  }
+
+  // A wrong answer must really be wrong: it can't use a move this parent
+  // can't show clearly, and it can't give the same equation as the answer.
+  const ALL_FAMS = ["shift", "reflect", "vscale", "hscale"];
+  function fairWrong(p, ms) {
+    const okTypes = allowedMoves(p.fn, ALL_FAMS);
+    if ((p.fn.id === "linear" || p.fn.id === "constant") && ms.some((m) => !okTypes.includes(m.type))) return false;
+    const q = { fn: p.fn, moves: ms, ...coefficients(ms) };
+    return equationHTML(q) !== equationHTML(p) && !sameGraph(p, q);
+  }
+  // Two equations that draw exactly the same picture, like |4x| and 4|x|,
+  // or −x³ and (−x)³. A wrong answer may not do that.
+  function sameGraph(p, q) {
+    const val = (r, x) => { const y = r.fn.f(r.b * (x - r.h)); return Number.isFinite(y) ? r.a * y + r.k : NaN; };
+    for (let x = -9.3; x < 9.3; x += 0.37) {
+      const u = val(p, x), v = val(q, x);
+      if (Number.isNaN(u) !== Number.isNaN(v)) return false;
+      if (!Number.isNaN(u) && Math.abs(u - v) > 1e-9) return false;
+    }
+    return true;
+  }
+  // A wrong move for the chip lists: swapping it in for any move, or adding
+  // it, must change the graph
+  function fairChip(p, m) {
+    const tries = p.moves.map((_, i) => p.moves.map((x, j) => (j === i ? m : x)));
+    if (!p.moves.some((x) => x.type === m.type)) tries.push(p.moves.concat([m]));
+    return tries.every((ms) => {
+      const types = ms.map((x) => x.type);
+      if (new Set(types).size !== types.length) return true;
+      return !sameGraph(p, { fn: p.fn, moves: ms, ...coefficients(ms) });
+    });
+  }
+
+  // ----- Pick from 4 or 6 -----
+  function wrongSets(p, count) {
+    const right = setKey(p.moves);
+    const seen = new Set([right]);
+    const out = [];
+    const add = (ms) => {
+      const types = ms.map((m) => m.type);
+      if (new Set(types).size !== types.length) return;          // no two moves of the same kind
+      const key = setKey(ms);
+      if (seen.has(key) || out.length >= count || !fairWrong(p, ms)) return;
+      seen.add(key); out.push(sortMoves(ms));
+    };
+    // 1) change one move into a common mistake
+    shuffle(p.moves.flatMap((m, i) => nearMisses(m).map((w) => p.moves.map((x, j) => (j === i ? w : x))))).forEach(add);
+    // 2) two mistakes at once
+    if (p.moves.length > 1) for (let t = 0; t < 30; t++) {
+      const ms = p.moves.map((m) => (Math.random() < 0.6 ? pick(nearMisses(m)) : m));
+      add(ms);
+    }
+    // 3) anything else that fits
+    const types = ["hShift", "vShift", "reflX", "reflY", "vScale", "hScale"];
+    for (let t = 0; t < 200 && out.length < count; t++) add(shuffle(types).slice(0, p.moves.length).map(randomMove));
+    return out;
+  }
+
+  const descHTML = (ms) => sortMoves(ms).map((m) => `<span>${moveHTML(m)}</span>`).join("");
+
+  function drawPick(n) {
+    $("prompt").textContent = "Which description matches?";
+    $("instructions").textContent = "Pick the moves that turn the parent into this equation.";
+    const options = shuffle([current.moves, ...wrongSets(current, n - 1)]);
+    const right = setKey(current.moves);
+    const box = document.createElement("div");
+    box.className = "choices desc-grid";
+    options.forEach((ms, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice desc";
+      b.dataset.key = setKey(ms);
+      b.innerHTML = `<span class="key" aria-hidden="true">${idx + 1}</span>` + descHTML(ms);
+      b.addEventListener("click", () => {
+        if (answered) return;
+        markChoices(b, right);
+        finish(b.dataset.key === right);
+      });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+  function markChoices(chosenBtn, right) {
+    document.querySelectorAll("#answerArea .choice").forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.key === right) b.classList.add("is-right");
+      else if (b === chosenBtn) b.classList.add("is-wrong");
+      else b.classList.add("is-dim");
+    });
+  }
+
+  // ----- Select all that apply / Build the description -----
+  function chipPool(p, size) {
+    const seen = new Set(), out = [];
+    const add = (m) => { const t = moveText(m); if (!seen.has(t) && out.length < size) { seen.add(t); out.push(m); } };
+    p.moves.forEach(add);
+    const okTypes = allowedMoves(p.fn, ALL_FAMS);
+    const fair = (m) => ((p.fn.id !== "linear" && p.fn.id !== "constant") || okTypes.includes(m.type)) && fairChip(p, m);
+    const addWrong = (m) => { if (fair(m)) add(m); };
+    shuffle(p.moves.flatMap(nearMisses)).forEach(addWrong);
+    const types = ["hShift", "vShift", "reflX", "reflY", "vScale", "hScale"];
+    for (let t = 0; t < 100 && out.length < size; t++) addWrong(randomMove(pick(types)));
+    return shuffle(out);
+  }
+  function chipButton(m) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "chip";
+    b.dataset.text = moveText(m);
+    b.innerHTML = moveHTML(m);
+    return b;
+  }
+
+  function drawSelectAll() {
+    $("prompt").textContent = "Select every move.";
+    $("instructions").textContent = "Pick all the moves in this equation, then press Check.";
+    const box = document.createElement("div");
+    box.className = "chips";
+    chipPool(current, 8).forEach((m) => {
+      const b = chipButton(m);
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => {
+        if (answered) return;
+        const on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", String(on));
+        chosen = on ? [...chosen, b.dataset.text] : chosen.filter((t) => t !== b.dataset.text);
+      });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+
+  function drawBuild() {
+    $("prompt").textContent = "Build the description.";
+    $("instructions").textContent = "Click the moves to add them to your description, then press Check. Click a move in your description to take it out.";
+    $("answerArea").innerHTML = '<div class="sentence" id="sentence"></div><div class="chips" id="bank"></div>';
+    chipPool(current, 9).forEach((m) => {
+      const b = chipButton(m);
+      b.addEventListener("click", () => {
+        if (answered || chosen.includes(b.dataset.text)) return;
+        chosen.push(b.dataset.text);
+        b.classList.add("is-dim");
+        drawSentence();
+      });
+      $("bank").appendChild(b);
+    });
+    drawSentence();
+  }
+  function drawSentence() {
+    const s = $("sentence");
+    s.innerHTML = chosen.length ? "" : '<span class="placeholder">Your description goes here.</span>';
+    chosen.forEach((text) => {
+      const src = [...document.querySelectorAll("#bank .chip")].find((b) => b.dataset.text === text);
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.innerHTML = src.innerHTML;
+      b.setAttribute("aria-label", `Remove ${text}`);
+      b.addEventListener("click", () => {
+        if (answered) return;
+        chosen = chosen.filter((t) => t !== text);
+        src.classList.remove("is-dim");
+        drawSentence();
+      });
+      s.appendChild(b);
+    });
+  }
+
+  function checkChips() {
+    if (answered) return;
+    if (!chosen.length) { showFeedback(false, "Pick at least one move first."); return; }
+    const right = new Set(current.moves.map(moveText));
+    const ok = chosen.length === right.size && chosen.every((t) => right.has(t));
+    const scope = setting("mode") === "all" ? "#answerArea .chip" : "#bank .chip";
+    document.querySelectorAll(scope).forEach((b) => {
+      b.disabled = true;
+      b.classList.remove("is-dim");
+      const picked = chosen.includes(b.dataset.text);
+      b.setAttribute("aria-pressed", "false");
+      if (right.has(b.dataset.text)) b.classList.add(picked ? "is-right" : "is-missed");
+      else if (picked) b.classList.add("is-wrong");
+      else b.classList.add("is-dim");
+    });
+    document.querySelectorAll("#sentence .chip").forEach((b) => (b.disabled = true));
+    finish(ok);
+  }
+
+  // ----- Matching board: 4 equations, 4 descriptions -----
+  function drawBoard() {
+    const count = current.moves.length;
+    const set = [current];
+    const keys = new Set([setKey(current.moves)]), eqs = new Set([equationHTML(current)]);
+    for (let t = 0; t < 80 && set.length < 4; t++) {
+      const p = makeProblem(count);
+      const k = setKey(p.moves), e = equationHTML(p);
+      if (!keys.has(k) && !eqs.has(e)) { keys.add(k); eqs.add(e); set.push(p); }
+    }
+    board = { set, left: set.length, eq: null, desc: null };
+    $("prompt").textContent = "Match each equation to its description.";
+    $("instructions").textContent = "Pick an equation, then pick its description. Each pair counts toward your score.";
+    const show = setting("show");
+    $("answerArea").innerHTML = `<div class="board"><h3>Equation</h3><h3>Description</h3>
+      <div class="board-col" id="boardEqs"></div><div class="board-col" id="boardDescs"></div></div>`;
+    shuffle(set).forEach((p, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice"; b.dataset.i = set.indexOf(p);
+      b.innerHTML = show === "fn" ? notationHTML(p) : equationHTML(p);
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => boardPick(b, "eq"));
+      $("boardEqs").appendChild(b);
+    });
+    shuffle(set).forEach((p) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice desc"; b.dataset.i = set.indexOf(p);
+      b.innerHTML = descHTML(p.moves);
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => boardPick(b, "desc"));
+      $("boardDescs").appendChild(b);
+    });
+  }
+  function boardPick(b, side) {
+    if (b.disabled) return;
+    const col = side === "eq" ? "boardEqs" : "boardDescs";
+    $(col).querySelectorAll(".choice").forEach((x) => x.setAttribute("aria-pressed", "false"));
+    b.setAttribute("aria-pressed", "true");
+    board[side] = b;
+    if (!board.eq || !board.desc) return;
+    const e = board.eq, d = board.desc;
+    board.eq = board.desc = null;
+    e.setAttribute("aria-pressed", "false"); d.setAttribute("aria-pressed", "false");
+    stats.attempted++;
+    const p = board.set[e.dataset.i];
+    if (e.dataset.i === d.dataset.i) {
+      stats.correct++; stats.streak++;
+      [e, d].forEach((x) => { x.disabled = true; x.classList.add("is-right", "is-done"); });
+      board.left--;
+      if (board.left === 0) {
+        answered = true;
+        showFeedback(true, "Board complete! Nice work.");
+        $("nextBtn").textContent = "New board";
+      } else showFeedback(true, `Yes! ${equationHTML(p)}: ${p.moves.map(moveHTML).join("; ")}.`, true);
+    } else {
+      stats.streak = 0;
+      showFeedback(false, `Not a match. Look at ${equationHTML(p)} again: what's inside with x, and what's outside?`, true);
+    }
+    updateScore();
+  }
+  function revealBoard() {
+    answered = true;
+    document.querySelectorAll("#answerArea .choice:not(:disabled)").forEach((x) => { x.disabled = true; x.setAttribute("aria-pressed", "false"); });
+    const pairs = board.set.map((p) => `${equationHTML(p)}: ${p.moves.map(moveHTML).join("; ")}`).join("<br>");
+    showFeedback(false, `Here are all the pairs:<span class="why">${pairs}</span>`, true);
+    $("nextBtn").textContent = "New board";
+  }
+
+  // ----- After an answer -----
+  function finish(ok, skipped = false) {
+    answered = true;
+    stats.attempted++;
+    if (ok) { stats.correct++; stats.streak++; } else stats.streak = 0;
+    updateScore();
+    const list = current.moves.map(moveHTML).join("; ");
+    const opener = ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite. The moves are:";
+    showFeedback(ok, `${opener} ${list}.${ok ? "" : `<span class="why">${hint(current)}</span>`}`, true);
+    $("graphBox").innerHTML = graphSVG(current) + '<p class="legend"><span>Parent</span><span class="new">Transformed</span></p>';
+    $("checkBtn").hidden = true;
+    $("nextBtn").textContent = "Next problem";
+    $("nextBtn").focus({ preventScroll: true });
+  }
+  // One reminder, about the move that's easiest to get backwards
+  function hint(p) {
+    const has = (t) => p.moves.some((m) => m.type === t);
+    if (has("hShift")) return "Remember: changes inside with x go the opposite way. x − 3 moves the graph right 3.";
+    if (has("hScale")) return "Remember: a number multiplying x inside works backwards. 2x squeezes the graph to 1/2 its width.";
+    if (has("reflY")) return "Remember: −x inside flips over the y-axis; a minus out front flips over the x-axis.";
+    if (has("vScale")) return "Remember: a number out front stretches (more than 1) or compresses (between 0 and 1) up and down.";
+    if (has("reflX")) return "Remember: a minus out front flips the graph over the x-axis.";
+    return "Remember: a number added at the end moves the graph up or down.";
+  }
+
+  function skip() {
+    const mode = setting("mode");
+    if (mode === "board") { revealBoard(); return; }
+    if (mode === "pick4" || mode === "pick6") markChoices(null, setKey(current.moves));
+    if (mode === "all" || mode === "build") {
+      const right = new Set(current.moves.map(moveText));
+      const scope = mode === "all" ? "#answerArea .chip" : "#bank .chip";
+      document.querySelectorAll(scope).forEach((b) => {
+        b.disabled = true; b.setAttribute("aria-pressed", "false"); b.classList.remove("is-dim");
+        b.classList.add(right.has(b.dataset.text) ? "is-right" : "is-dim");
+      });
+      document.querySelectorAll("#sentence .chip").forEach((b) => (b.disabled = true));
+    }
+    finish(false, true);
+  }
+
+  // ----- The graph check: parent (dashed) and transformed (solid) -----
+  function graphSVG(p) {
+    const S = 440, mid = S / 2, k = 20;       // 20 px per unit: -10 to 10
+    const X = (x) => mid + x * k, Y = (y) => mid - y * k;
+    let s = `<svg class="graph" viewBox="0 0 ${S} ${S}" role="img" aria-label="Graph of the parent function and the transformed function">`;
+    for (let i = -10; i <= 10; i++) {
+      if (!i) continue;
+      const c = i % 5 ? "g-grid" : "g-grid5";
+      s += `<line class="${c}" x1="${X(i)}" y1="0" x2="${X(i)}" y2="${S}"/><line class="${c}" x1="0" y1="${Y(i)}" x2="${S}" y2="${Y(i)}"/>`;
+    }
+    s += `<line class="g-axis" x1="0" y1="${mid}" x2="${S}" y2="${mid}"/><line class="g-axis" x1="${mid}" y1="0" x2="${mid}" y2="${S}"/>`;
+    [-5, 5].forEach((v) => {
+      s += `<text class="g-num" x="${X(v)}" y="${mid + 18}" text-anchor="middle">${v}</text>`;
+      s += `<text class="g-num" x="${mid - 7}" y="${Y(v) + 5}" text-anchor="end">${v}</text>`;
+    });
+    const path = (fy) => {
+      let d = "", on = false, prev = null;
+      for (let i = 0; i <= 2000; i++) {
+        const x = -10.5 + (21 * i) / 2000, y = fy(x);
+        const ok = Number.isFinite(y) && Math.abs(y) < 14;
+        if (!ok || (prev !== null && Math.abs(y - prev) > 8)) { on = false; prev = ok ? y : null; continue; }
+        d += `${on ? "L" : "M"}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
+        on = true; prev = y;
+      }
+      return d;
+    };
+    s += `<path class="g-parent" d="${path(p.fn.f)}"/>`;
+    s += `<path class="g-new" d="${path((x) => { const y = p.fn.f(p.b * (x - p.h)); return Number.isFinite(y) ? p.a * y + p.k : NaN; })}"/>`;
+    return s + "</svg>";
+  }
+
+  // ----- Messages and score -----
+  function showFeedback(good, html, isHTML) {
+    const box = $("feedback");
+    box.hidden = false;
+    box.className = "feedback " + (good ? "good" : "bad");
+    if (isHTML) box.innerHTML = html; else box.textContent = html;
+  }
+  function hideFeedback() { $("feedback").hidden = true; $("feedback").textContent = ""; }
+  function updateScore() {
+    $("sCorrect").textContent = stats.correct;
+    $("sAttempted").textContent = stats.attempted;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.attempted ? Math.round((100 * stats.correct) / stats.attempted) + "%" : "–";
+  }
+
+  // ----- Settings -----
+  const LEVELS = {
+    basic:        { fam: ["shift"], count: "1" },
+    intermediate: { fam: ["shift", "reflect", "vscale"], count: "2" },
+    advanced:     { fam: ["shift", "reflect", "vscale", "hscale"], count: "3" },
+    mixed:        { fam: ["shift", "reflect", "vscale", "hscale"], count: "mix" },
+  };
+  function setLevel(name) {
+    const L = LEVELS[name];
+    document.querySelectorAll('input[name="fam"]').forEach((b) => (b.checked = L.fam.includes(b.value)));
+    document.querySelector(`input[name="count"][value="${L.count}"]`).checked = true;
+    markLevel();
+    changed();
+  }
+  function markLevel() {   // light up the level button that matches the current settings
+    const fam = checkedValues("fam").join(), count = setting("count");
+    document.querySelectorAll("#levels button").forEach((b) => {
+      const L = LEVELS[b.dataset.level];
+      b.setAttribute("aria-pressed", String(L.fam.join() === fam && L.count === count));
+    });
+  }
+  function describeSettings() {
+    const lvl = document.querySelector('#levels button[aria-pressed="true"]');
+    const label = (name) => document.querySelector(`input[name="${name}"]:checked`).parentElement.textContent.trim();
+    const count = setting("count");
+    $("settingsNow").textContent = `· ${lvl ? lvl.textContent : "Custom"} · ${count === "mix" ? "1–3" : count} move${count === "1" ? "" : "s"} · ${label("mode")}`;
+  }
+  function changed() { markLevel(); describeSettings(); newProblem(); }
+
+  $("fnList").innerHTML = FUNCS.map((f) =>
+    `<label><input type="checkbox" name="fn" value="${f.id}"${f.core ? " checked" : ""}> ${f.name}</label>`).join("");
+  document.querySelectorAll('input[name="fn"], input[name="fam"]').forEach((box) => box.addEventListener("change", () => {
+    if (!checkedValues(box.name).length) {   // keep at least one checked
+      box.checked = true;
+      showFeedback(false, box.name === "fn" ? "Keep at least one parent function checked." : "Keep at least one kind of move checked.");
+      return;
+    }
+    changed();
+  }));
+  document.querySelectorAll('input[name="count"], input[name="mode"]').forEach((el) => el.addEventListener("change", changed));
+  document.querySelectorAll('input[name="show"]').forEach((el) => el.addEventListener("change", () => { describeSettings(); if (setting("mode") === "board") draw(); else drawGiven(); if (answered && setting("mode") !== "board") $("graphBox").innerHTML = graphSVG(current) + '<p class="legend"><span>Parent</span><span class="new">Transformed</span></p>'; }));
+  document.querySelectorAll("#levels button").forEach((b) => b.addEventListener("click", () => setLevel(b.dataset.level)));
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { correct: 0, attempted: 0, streak: 0 }); updateScore(); });
+
+  // ----- Buttons and keys -----
+  $("checkBtn").addEventListener("click", checkChips);
+  $("nextBtn").addEventListener("click", () => (answered ? newProblem() : skip()));
+  document.addEventListener("keydown", (e) => {   // number keys pick a choice
+    if (e.target.matches("input, textarea") || e.ctrlKey || e.metaKey || e.altKey || answered) return;
+    if (!["pick4", "pick6"].includes(setting("mode")) || !/^[1-6]$/.test(e.key)) return;
+    const b = document.querySelectorAll("#answerArea .choice")[e.key - 1];
+    if (b) b.click();
+  });
+
+  markLevel();
+  describeSettings();
+  updateScore();
+  newProblem();
+})();
+</script>
+</body>
+</html>

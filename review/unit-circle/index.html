@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit Circle Practice | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Unit Circle Practice: only what this page needs.
+   Everything else comes from ../tools.css. */
+/* Unit circle drawing */
+.circle-wrap { flex: 1; display: grid; place-items: center; }
+.circle-wrap svg { width: min(100%, 520px); height: auto; overflow: visible; }
+.uc-axis { stroke: var(--border-strong); stroke-width: 1.5; }
+.uc-circle { fill: none; stroke: var(--ink); stroke-width: 2; }
+.uc-ray { stroke: var(--accent); stroke-width: 3; }
+.uc-dot { fill: var(--ink); }
+.uc-dot.hi { fill: var(--accent); }
+.uc-rad { font-family: var(--font-body); font-size: 13px; fill: var(--muted); }
+.uc-deg { font-family: var(--font-body); font-size: 11px; fill: var(--muted); opacity: 0.85; }
+.uc-rad.hi, .uc-deg.hi { fill: var(--accent); font-weight: 700; opacity: 1; }
+.no-circle { color: var(--muted); text-align: center; padding: 2rem 1rem; max-width: none; }
+
+.prompt .frac { font-size: 0.6em; }
+.build-preview { min-height: 2.2em; margin: 0.5rem 0 0; font-size: 1.5rem; color: var(--muted); max-width: none; }
+/* Type the answer */
+.type-input {
+  width: 100%; min-height: 52px; padding: 0.6rem 0.9rem; border-radius: var(--radius);
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 1.25rem;
+}
+.type-input:focus { outline: none; border-color: var(--accent); }
+.type-help { color: var(--muted); font-size: 0.95rem; margin: 0.6rem 0 0; }
+.type-help code {
+  font-family: var(--font-body); font-weight: 700; color: var(--ink);
+  background: var(--highlight); border-radius: 4px; padding: 0 0.3em;
+}
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Unit Circle Practice</h1>
+      <p>Find the exact value. Any equivalent exact form counts.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> correct</li>
+      <li><strong id="sAttempted">0</strong> tried</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> accuracy</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body">
+      <fieldset>
+        <legend>Unit circle</legend>
+        <label><input type="radio" name="circle" value="full" checked> Show the whole circle</label>
+        <label><input type="radio" name="circle" value="q1"> First quadrant only</label>
+        <label><input type="radio" name="circle" value="none"> Hide it (test yourself)</label>
+      </fieldset>
+      <fieldset>
+        <legend>Functions</legend>
+        <label><input type="radio" name="fns" value="sc" checked> Sine and cosine</label>
+        <label><input type="radio" name="fns" value="sct"> Add tangent</label>
+        <label><input type="radio" name="fns" value="all"> Add csc, sec, cot</label>
+      </fieldset>
+      <fieldset>
+        <legend>Angles</legend>
+        <label><input type="radio" name="angles" value="rad" checked> Radians</label>
+        <label><input type="radio" name="angles" value="deg"> Degrees</label>
+        <label><input type="radio" name="angles" value="mix"> A mix of both</label>
+      </fieldset>
+      <fieldset>
+        <legend>How to answer</legend>
+        <label><input type="radio" name="answer" value="pick4" checked> Pick from 4 choices</label>
+        <label><input type="radio" name="answer" value="pick6"> Pick from 6 choices</label>
+        <label><input type="radio" name="answer" value="decimal"> Pick the decimal</label>
+        <label><input type="radio" name="answer" value="build"> Build the answer</label>
+        <label><input type="radio" name="answer" value="type"> Type the answer</label>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <div class="workspace">
+    <section class="card circle-card" aria-label="Unit circle">
+      <p class="eyebrow">Unit circle</p>
+      <div class="circle-wrap" id="circleWrap"></div>
+    </section>
+
+    <section class="card problem-card" aria-label="Problem">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <div class="prompt" id="prompt" aria-live="polite"></div>
+      <p class="instructions" id="instructions"></p>
+
+      <div id="pickPanel" hidden><div class="choices" id="choices"></div></div>
+
+      <div id="buildPanel" hidden>
+        <div class="build-zone" id="buildZone" aria-label="Your answer"></div>
+        <p class="build-preview" id="buildPreview" aria-live="polite"></p>
+        <div class="pieces" id="pieces"></div>
+        <div class="build-tools">
+          <button type="button" class="link-btn" id="undoBtn">Undo last piece</button>
+          <button type="button" class="link-btn" id="clearBtn">Clear</button>
+        </div>
+      </div>
+
+      <div id="typePanel" hidden>
+        <label class="sr-only" for="typeInput">Your answer</label>
+        <input id="typeInput" class="type-input" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Example: -sqrt(3)/2">
+        <p class="type-help">Type <code>sqrt(3)</code> or <code>√3</code> for a square root, <code>/</code> for a fraction, and <code>undefined</code> if it doesn't exist. Press Enter to check.</p>
+      </div>
+
+      <p class="feedback" id="feedback" role="status" hidden></p>
+
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn">Check</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Skip and show answer</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+
+  // ----- The 16 standard angles, with the point (x, y) for each -----
+  const ANGLES = [
+    { deg: 0,   rad: "0",     x: "1",          y: "0" },
+    { deg: 30,  rad: "π/6",   x: "sqrt(3)/2",  y: "1/2" },
+    { deg: 45,  rad: "π/4",   x: "sqrt(2)/2",  y: "sqrt(2)/2" },
+    { deg: 60,  rad: "π/3",   x: "1/2",        y: "sqrt(3)/2" },
+    { deg: 90,  rad: "π/2",   x: "0",          y: "1" },
+    { deg: 120, rad: "2π/3",  x: "-1/2",       y: "sqrt(3)/2" },
+    { deg: 135, rad: "3π/4",  x: "-sqrt(2)/2", y: "sqrt(2)/2" },
+    { deg: 150, rad: "5π/6",  x: "-sqrt(3)/2", y: "1/2" },
+    { deg: 180, rad: "π",     x: "-1",         y: "0" },
+    { deg: 210, rad: "7π/6",  x: "-sqrt(3)/2", y: "-1/2" },
+    { deg: 225, rad: "5π/4",  x: "-sqrt(2)/2", y: "-sqrt(2)/2" },
+    { deg: 240, rad: "4π/3",  x: "-1/2",       y: "-sqrt(3)/2" },
+    { deg: 270, rad: "3π/2",  x: "0",          y: "-1" },
+    { deg: 300, rad: "5π/3",  x: "1/2",        y: "-sqrt(3)/2" },
+    { deg: 315, rad: "7π/4",  x: "sqrt(2)/2",  y: "-sqrt(2)/2" },
+    { deg: 330, rad: "11π/6", x: "sqrt(3)/2",  y: "-1/2" },
+  ];
+  const FUNCTIONS = { sc: ["sin", "cos"], sct: ["sin", "cos", "tan"], all: ["sin", "cos", "tan", "csc", "sec", "cot"] };
+  const RULES = { sin: "sine is y", cos: "cosine is x", tan: "tangent is y/x", csc: "cosecant is 1/y", sec: "secant is 1/x", cot: "cotangent is x/y" };
+  const PARTNER = { sin: "cos", cos: "sin", tan: "cot", cot: "tan", csc: "sec", sec: "csc" };
+
+  // Every value an answer can have, in its standard (rationalized) form
+  const VALUES = ["-2", "-sqrt(3)", "-2*sqrt(3)/3", "-sqrt(2)", "-1", "-sqrt(3)/2", "-sqrt(2)/2", "-sqrt(3)/3", "-1/2",
+    "0", "1/2", "sqrt(3)/3", "sqrt(2)/2", "sqrt(3)/2", "1", "sqrt(2)", "2*sqrt(3)/3", "sqrt(3)", "2", "undefined"];
+
+  // ----- Reading a math answer -----
+  // A small calculator that understands numbers, + - * /, parentheses, and
+  // square roots written sqrt(3), sqrt3, √3 or √(3). "2√3" means 2 times √3.
+  // Returns a number, or NaN if it can't read it. (No eval: it only does math.)
+  const UNDEFINED_WORDS = ["undefined", "undef", "dne", "doesnotexist", "none", "und"];
+  function evaluate(text) {
+    const s = String(text).toLowerCase().replace(/\s+/g, "").replace(/[−–]/g, "-").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/√/g, "r").replace(/sqrt/g, "r");
+    let i = 0;
+    const peek = () => s[i];
+    const startsFactor = (c) => c !== undefined && (/[0-9.(r]/.test(c));
+    function expr() {
+      let v = term();
+      while (peek() === "+" || peek() === "-") { const op = s[i++]; const w = term(); v = op === "+" ? v + w : v - w; }
+      return v;
+    }
+    function term() {
+      let v = unary();
+      for (;;) {
+        if (peek() === "*") { i++; v *= unary(); }
+        else if (peek() === "/") { i++; v /= unary(); }
+        else if (startsFactor(peek())) { v *= factor(); }   // 2√3 → 2 × √3
+        else return v;
+      }
+    }
+    function unary() {
+      if (peek() === "-") { i++; return -unary(); }
+      if (peek() === "+") { i++; return unary(); }
+      return factor();
+    }
+    function factor() {
+      const c = peek();
+      if (c === "r") { i++; const v = factor(); return Math.sqrt(v); }
+      if (c === "(") { i++; const v = expr(); if (peek() !== ")") throw 0; i++; return v; }
+      const m = /^\d*\.?\d+/.exec(s.slice(i));
+      if (!m) throw 0;
+      i += m[0].length;
+      return parseFloat(m[0]);
+    }
+    try {
+      if (!s) return NaN;
+      const v = expr();
+      return i === s.length && Number.isFinite(v) ? v : NaN;
+    } catch (e) { return NaN; }
+  }
+  const isUndefinedWord = (text) => UNDEFINED_WORDS.includes(String(text).toLowerCase().replace(/[\s'’]/g, ""));
+  const same = (a, b) => Math.abs(a - b) < 1e-9;
+
+  // Standard form of a number from the list above ("undefined" if none)
+  function standardForm(v) {
+    if (!Number.isFinite(v)) return "undefined";
+    return VALUES.find((e) => e !== "undefined" && same(evaluate(e), v)) || "undefined";
+  }
+
+  function exactValue(fn, a) {
+    const x = evaluate(a.x), y = evaluate(a.y);
+    const div = (p, q) => (same(q, 0) ? NaN : p / q);
+    const v = { sin: y, cos: x, tan: div(y, x), csc: div(1, y), sec: div(1, x), cot: div(x, y) }[fn];
+    return standardForm(v);
+  }
+
+  // Decimal, rounded to exactly three places (Roger's rule)
+  function decimal(expr) {
+    if (expr === "undefined") return "undefined";
+    const r = Math.round(evaluate(expr) * 1000) / 1000;
+    return (Object.is(r, -0) ? 0 : r).toFixed(3).replace("-", "−");
+  }
+
+  // ----- Writing math on the page (stacked fractions, real square roots) -----
+  function piece(t) {   // "2*sqrt(3)" → 2√3 with a bar over the 3
+    return t.replace(/\*/g, "").replace(/sqrt\((\d+)\)/g, '<span class="rad"><span>√</span><span>$1</span></span>');
+  }
+  function mathHTML(expr) {
+    if (expr === "undefined") return "undefined";
+    const neg = expr.startsWith("-");
+    const body = neg ? expr.slice(1) : expr;
+    const [top, bottom] = body.split("/");
+    const sign = neg ? "−" : "";
+    if (!bottom) return `<span class="m">${sign}${piece(top)}</span>`;
+    return `<span class="m">${sign}<span class="frac"><span>${piece(top)}</span><span>${piece(bottom)}</span></span></span>`;
+  }
+  function spoken(expr) {   // for screen readers: "negative square root 3 over 2"
+    if (expr === "undefined") return "undefined";
+    return expr.replace(/^-/, "negative ").replace(/\*/g, " ").replace(/sqrt\((\d+)\)/g, "square root $1").replace("/", " over ").replace("π", "pi");
+  }
+  const angleHTML = (a, inDegrees) => (inDegrees ? `${a.deg}°` : mathHTML(a.rad));
+  const angleSpoken = (a, inDegrees) => (inDegrees ? `${a.deg} degrees` : spoken(a.rad));
+
+  // ----- Helpers -----
+  const $ = (id) => document.getElementById(id);
+  const setting = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  function shuffle(arr) {   // fair shuffle
+    const a = arr.slice();
+    for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+    return a;
+  }
+
+  // ----- State -----
+  let current = null;      // { fn, angle, inDegrees, answer }
+  let answered = false;
+  let built = [];          // pieces placed in "Build the answer"
+  let problemCount = 0;
+  const stats = { correct: 0, attempted: 0, streak: 0 };
+
+  // ----- A new problem -----
+  function newProblem() {
+    const pool = setting("circle") === "q1" ? ANGLES.filter((a) => a.deg <= 90) : ANGLES;
+    const fns = FUNCTIONS[setting("fns")];
+    let fn, angle, tries = 0;
+    do { fn = pick(fns); angle = pick(pool); tries++; }   // never the same problem twice in a row
+    while (current && current.fn === fn && current.angle === angle && tries < 20);
+
+    const mode = setting("angles");
+    const inDegrees = mode === "deg" || (mode === "mix" && Math.random() < 0.5);
+    current = { fn, angle, inDegrees, answer: exactValue(fn, angle) };
+    answered = false;
+    built = [];
+    problemCount++;
+
+    $("probNum").textContent = problemCount;
+    $("prompt").innerHTML = `${fn}(${angleHTML(angle, inDegrees)})`;
+    $("prompt").setAttribute("aria-label", `${fn} of ${angleSpoken(angle, inDegrees)}`);
+    $("typeInput").value = "";
+    hideFeedback();
+    drawCircle();
+    showAnswerArea();
+  }
+
+  // ----- Answer area for the chosen style -----
+  function showAnswerArea() {
+    const mode = setting("answer");
+    $("pickPanel").hidden = !["pick4", "pick6", "decimal"].includes(mode);
+    $("buildPanel").hidden = mode !== "build";
+    $("typePanel").hidden = mode !== "type";
+    $("checkBtn").hidden = !(mode === "build" || mode === "type") || answered;
+    $("nextBtn").textContent = answered ? "Next problem" : "Skip and show answer";
+
+    if (mode === "pick4" || mode === "pick6") {
+      $("instructions").textContent = "Pick the exact value.";
+      drawChoices(mode === "pick4" ? 4 : 6);
+    } else if (mode === "decimal") {
+      $("instructions").textContent = "Pick the value rounded to three decimal places.";
+      drawChoices(4, true);
+    } else if (mode === "build") {
+      $("instructions").textContent = "Build the exact value. Click pieces (or drag them) in order, left to right.";
+      drawBuilder();
+    } else {
+      $("instructions").textContent = "Type the exact value.";
+      if (!answered && window.matchMedia("(hover: hover)").matches) setTimeout(() => $("typeInput").focus(), 0);
+    }
+  }
+
+  // Wrong choices: first the mistakes students really make (wrong sign,
+  // sine/cosine mixed up, the reciprocal), then random ones to fill.
+  function wrongChoices(count, asDecimal) {
+    const { fn, angle, answer } = current;
+    const v = evaluate(answer);
+    const nearMisses = [
+      Number.isFinite(v) ? standardForm(-v) : null,
+      exactValue(PARTNER[fn], angle),
+      Number.isFinite(v) && v !== 0 ? standardForm(1 / v) : null,
+    ];
+    const key = (e) => (asDecimal ? decimal(e) : e);
+    const used = new Set([key(answer)]);
+    const out = [];
+    const add = (e) => { if (e && !used.has(key(e)) && out.length < count) { used.add(key(e)); out.push(e); } };
+    shuffle(nearMisses).forEach(add);
+    shuffle(VALUES).forEach(add);
+    return out;
+  }
+
+  function drawChoices(n, asDecimal = false) {
+    const box = $("choices");
+    const options = shuffle([current.answer, ...wrongChoices(n - 1, asDecimal)]);
+    box.innerHTML = "";
+    options.forEach((opt, idx) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "choice";
+      b.dataset.value = opt;
+      b.innerHTML = `<span class="key" aria-hidden="true">${idx + 1}</span>` + (asDecimal ? decimal(opt) : mathHTML(opt));
+      b.setAttribute("aria-label", asDecimal ? decimal(opt).replace("−", "negative ") : spoken(opt));
+      b.addEventListener("click", () => choose(b));
+      box.appendChild(b);
+    });
+  }
+
+  function choose(button) {
+    if (answered) return;
+    const ok = button.dataset.value === current.answer;
+    document.querySelectorAll("#choices .choice").forEach((b) => {
+      b.disabled = true;
+      if (b.dataset.value === current.answer) b.classList.add("is-right");
+      else if (b === button) b.classList.add("is-wrong");
+      else b.classList.add("is-dim");
+    });
+    finish(ok, false);
+  }
+
+  // ----- Build the answer -----
+  const PIECES = ["−", "0", "1", "2", "3", "√2", "√3", "/", "undefined"];
+  const builtText = () => built.join("").replace(/√(\d)/g, "sqrt($1)").replace(/−/g, "-");
+
+  function drawBuilder() {
+    const bank = $("pieces");
+    bank.innerHTML = "";
+    PIECES.forEach((label) => {
+      const p = document.createElement("button");
+      p.type = "button";
+      p.className = "piece";
+      p.textContent = label;
+      p.draggable = true;
+      p.addEventListener("dragstart", (e) => e.dataTransfer.setData("text/plain", label));
+      p.addEventListener("click", () => addPiece(label));
+      bank.appendChild(p);
+    });
+    drawBuildZone();
+  }
+
+  function addPiece(label) {
+    if (answered) return;
+    built.push(label);
+    drawBuildZone();
+  }
+
+  function drawBuildZone() {
+    const zone = $("buildZone");
+    zone.innerHTML = "";
+    if (!built.length) {
+      zone.innerHTML = '<span class="placeholder">Your answer goes here. Click a piece to remove it.</span>';
+    }
+    built.forEach((label, idx) => {
+      const p = document.createElement("button");
+      p.type = "button";
+      p.className = "piece";
+      p.textContent = label;
+      p.setAttribute("aria-label", `Remove ${label}`);
+      p.addEventListener("click", () => { if (!answered) { built.splice(idx, 1); drawBuildZone(); } });
+      zone.appendChild(p);
+    });
+    // Show what they've built, written like on paper, when it makes sense
+    const text = builtText();
+    const v = evaluate(text);
+    const preview = /^-?(\d|sqrt\(\d\))*(\d|sqrt\(\d\))(\/(\d|sqrt\(\d\))+)?$/.test(text) && Number.isFinite(v);
+    $("buildPreview").innerHTML = preview ? "= " + mathHTML(text.replace(/(\d)(sqrt)/g, "$1*$2")) : "";
+  }
+
+  const zone = $("buildZone");
+  zone.addEventListener("dragover", (e) => { e.preventDefault(); zone.classList.add("drag-over"); });
+  zone.addEventListener("dragleave", () => zone.classList.remove("drag-over"));
+  zone.addEventListener("drop", (e) => { e.preventDefault(); zone.classList.remove("drag-over"); addPiece(e.dataTransfer.getData("text/plain")); });
+  $("undoBtn").addEventListener("click", () => { if (!answered) { built.pop(); drawBuildZone(); } });
+  $("clearBtn").addEventListener("click", () => { if (!answered) { built = []; drawBuildZone(); } });
+
+  // ----- Checking build / typed answers -----
+  function matches(text) {
+    if (current.answer === "undefined") return isUndefinedWord(text);
+    if (isUndefinedWord(text)) return false;
+    const v = evaluate(text);
+    return Number.isFinite(v) && same(v, evaluate(current.answer));
+  }
+
+  function check() {
+    if (answered) return;
+    const mode = setting("answer");
+    const text = mode === "build" ? builtText() : $("typeInput").value.trim();
+    if (!text) { showFeedback(false, mode === "build" ? "Build an answer first." : "Type an answer first."); return; }
+    if (!isUndefinedWord(text) && Number.isNaN(evaluate(text))) {
+      showFeedback(false, "I can't read that answer. Check the pieces, or try a form like −√3/2.");
+      return;
+    }
+    finish(matches(text), false);
+  }
+
+  // ----- After an answer (or a skip) -----
+  function finish(ok, skipped) {
+    answered = true;
+    stats.attempted++;
+    if (ok) { stats.correct++; stats.streak++; } else stats.streak = 0;
+    updateScore();
+
+    const { fn, angle, inDegrees, answer } = current;
+    const asDecimal = setting("answer") === "decimal";
+    const result = asDecimal ? decimal(answer) : mathHTML(answer);
+    const line = `<span class="eq">${fn}(${angleHTML(angle, inDegrees)}) = ${result}</span>`;
+    const opener = ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite.";
+    const why = `At ${angleHTML(angle, inDegrees)}, the point is (${mathHTML(angle.x)}, ${mathHTML(angle.y)}), and ${RULES[fn]}.`;
+    showFeedback(ok, `${opener} ${line}${ok ? "" : `<span class="why">${why}</span>`}`, true);
+
+    if (skipped) document.querySelectorAll("#choices .choice").forEach((b) => {
+      b.disabled = true;
+      b.classList.add(b.dataset.value === answer ? "is-right" : "is-dim");
+    });
+    $("checkBtn").hidden = true;
+    $("nextBtn").textContent = "Next problem";
+    $("nextBtn").focus({ preventScroll: true });
+  }
+
+  function showFeedback(good, html, isHTML) {
+    const box = $("feedback");
+    box.hidden = false;
+    box.className = "feedback " + (good ? "good" : "bad");
+    if (isHTML) box.innerHTML = html; else box.textContent = html;
+  }
+  function hideFeedback() { $("feedback").hidden = true; $("feedback").textContent = ""; }
+
+  function updateScore() {
+    $("sCorrect").textContent = stats.correct;
+    $("sAttempted").textContent = stats.attempted;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.attempted ? Math.round((100 * stats.correct) / stats.attempted) + "%" : "–";
+  }
+
+  // ----- Drawing the unit circle -----
+  function drawCircle() {
+    const mode = setting("circle");
+    const wrap = $("circleWrap");
+    if (mode === "none") {
+      wrap.innerHTML = '<p class="no-circle">The unit circle is hidden. Picture it in your head!</p>';
+      return;
+    }
+    const q1 = mode === "q1";
+    const S = 520, c = S / 2, r = 175;
+    const pts = q1 ? ANGLES.filter((a) => a.deg <= 90) : ANGLES;
+    let svg = `<svg viewBox="0 0 ${S} ${S}" role="img" aria-label="${q1 ? "First quadrant of the unit circle" : "The unit circle"} with each standard angle labeled in radians and degrees">`;
+    svg += q1
+      ? `<line class="uc-axis" x1="${c}" y1="${c}" x2="${S - 25}" y2="${c}"/><line class="uc-axis" x1="${c}" y1="${c}" x2="${c}" y2="25"/>
+         <path class="uc-circle" d="M ${c + r} ${c} A ${r} ${r} 0 0 0 ${c} ${c - r}"/>`
+      : `<line class="uc-axis" x1="25" y1="${c}" x2="${S - 25}" y2="${c}"/><line class="uc-axis" x1="${c}" y1="25" x2="${c}" y2="${S - 25}"/>
+         <circle class="uc-circle" cx="${c}" cy="${c}" r="${r}"/>`;
+
+    pts.forEach((a) => {
+      const t = (a.deg * Math.PI) / 180, cos = Math.cos(t), sin = Math.sin(t);
+      const x = c + r * cos, y = c - r * sin;
+      const hi = current && a === current.angle ? " hi" : "";
+      if (hi) svg += `<line class="uc-ray" x1="${c}" y1="${c}" x2="${x}" y2="${y}"/>`;
+      svg += `<circle class="uc-dot${hi}" cx="${x}" cy="${y}" r="${hi ? 6.5 : 4}"/>`;
+      const lx = c + (r + 26) * cos, ly = c - (r + 26) * sin;
+      const anchor = cos > 0.45 ? "start" : cos < -0.45 ? "end" : "middle";
+      const dy = sin > 0.9 ? -14 : sin < -0.9 ? 10 : -2;   // keep top/bottom labels off the axis
+      svg += `<text class="uc-rad${hi}" x="${lx}" y="${ly + dy}" text-anchor="${anchor}">${a.rad}</text>`;
+      svg += `<text class="uc-deg${hi}" x="${lx}" y="${ly + dy + 15}" text-anchor="${anchor}">${a.deg}°</text>`;
+    });
+    svg += "</svg>";
+    wrap.innerHTML = svg;
+  }
+
+  // ----- Settings -----
+  function describeSettings() {
+    const label = (name) => document.querySelector(`input[name="${name}"]:checked`).parentElement.textContent.trim();
+    $("settingsNow").textContent = `· ${label("fns")} · ${label("angles")} · ${label("answer")}`;
+  }
+  document.querySelectorAll('input[name="circle"], input[name="fns"], input[name="angles"]').forEach((el) =>
+    el.addEventListener("change", () => { describeSettings(); newProblem(); }));
+  document.querySelectorAll('input[name="answer"]').forEach((el) =>
+    el.addEventListener("change", () => { describeSettings(); newProblem(); }));
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { correct: 0, attempted: 0, streak: 0 }); updateScore(); });
+
+  // ----- Buttons and keys -----
+  $("checkBtn").addEventListener("click", check);
+  $("nextBtn").addEventListener("click", () => (answered ? newProblem() : finish(false, true)));
+  $("typeInput").addEventListener("keydown", (e) => {
+    if (e.key !== "Enter") return;
+    e.preventDefault();
+    answered ? newProblem() : check();
+  });
+  // Number keys pick a choice; Enter goes to the next problem
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea") || e.ctrlKey || e.metaKey || e.altKey) return;
+    const choices = document.querySelectorAll("#choices .choice");
+    if (!$("pickPanel").hidden && /^[1-6]$/.test(e.key) && choices[e.key - 1] && !answered) choose(choices[e.key - 1]);
+  });
+
+  describeSettings();
+  updateScore();
+  newProblem();
+})();
+</script>
+</body>
+</html>

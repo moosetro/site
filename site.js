@@ -87,6 +87,17 @@ const SITE = {
       ] },
     ] },
   ],
+  // REVIEW TOOLS: the center hex on the home page and the Review Tools page.
+  // To add a tool: put its page in review/<id>/index.html and add one line
+  // to "tools", like
+  //   { id: "unit-circle", title: "Unit Circle Practice", about: "..." },
+  review: { name: "Review Tools", href: "review/index.html", tools: [
+    { id: "unit-circle", title: "Unit Circle Practice", about: "Exact values of sine, cosine, tangent, and the reciprocal functions, in radians or degrees." },
+    { id: "parent-functions", title: "Parent Function Practice", about: "Match each parent function's name, equation, and graph." },
+    { id: "transformations", title: "Transformation Practice", about: "Read an equation and describe its shifts, reflections, stretches, and compressions." },
+    { id: "exponents", title: "Exponent Properties Practice", about: "Simplify with the exponent rules, and switch between radicals and fractional exponents." },
+    { id: "density-curves", title: "Density Curve Explorer", about: "Shape a normal or skewed curve, shade a region, and see probability as area." },
+  ] },
 };
 
 // ---------------------------------------------------------
@@ -132,16 +143,36 @@ function buildHeader() {
   </header>`;
 }
 
-// ----- Home page: hexagon tiles -----
+// ----- Home page: honeycomb of hexagon tiles -----
+// Three rows (2, 3, 2), like the AstroClass dashboard. Each row lists what
+// goes in it, left to right: a course id, "review" (the center), or "soon".
+const HONEYCOMB = [
+  ["ap-precalc", "ap-calc"],
+  ["algebra-2", "review", "ap-physics-1"],
+  ["soon", "soon"],
+];
+
 function buildHexes() {
   const slot = document.getElementById("course-tiles");
   if (!slot) return;
-  slot.innerHTML = SITE.courses.map((c) => {
+  const inner = (title, tag) => `<div class="hex-ring"><div class="hex-shape"><h3>${title}</h3>${tag ? `<span class="tag">${tag}</span>` : ""}</div></div>`;
+
+  const tile = (key) => {
+    if (key === "soon") return `<div class="hex is-soon" aria-hidden="true">${inner("Coming soon", "")}</div>`;
+    if (key === "review") {
+      const r = SITE.review;
+      return r.href
+        ? `<a class="hex is-center" href="${ROOT + r.href}">${inner(esc(r.name), "Open tools")}</a>`
+        : `<div class="hex is-center">${inner(esc(r.name), "Coming soon")}</div>`;
+    }
+    const c = SITE.courses.find((x) => x.id === key);
+    if (!c) return "";
     const open = lessonCount(c) > 0;
     const name = esc(c.name).replace(/ (\S+ \/ )/, "<br>$1");   // "AP Calculus<br>AB / BC"
-    return `<a class="hex${open ? "" : " is-soon"}" href="${courseHref(c)}"${open ? ` style="--c: var(${c.color})"` : ""}>
-      <div class="hex-ring"><div class="hex-shape"><h3>${name}</h3><span class="tag">${open ? "Open notes" : "Coming soon"}</span></div></div></a>`;
-  }).join("");
+    return `<a class="hex${open ? "" : " is-soon"}" href="${courseHref(c)}"${open ? ` style="--c: var(${c.color})"` : ""}>${inner(name, open ? "Open notes" : "Coming soon")}</a>`;
+  };
+
+  slot.innerHTML = HONEYCOMB.map((row) => `<div class="hex-row">${row.map(tile).join("")}</div>`).join("");
 }
 
 // ----- Course page: title + unit timeline -----
@@ -214,6 +245,16 @@ function buildLessonPage() {
   }
 }
 
+// ----- Review Tools page: one link per tool -----
+function buildReviewPage() {
+  const slot = document.getElementById("review-list");
+  if (!slot) return;
+  slot.innerHTML = SITE.review.tools.map((t) =>
+    `<li><a class="lesson-link tool-link" href="${ROOT}review/${t.id}/index.html">
+      <span class="tool-text"><strong>${esc(t.title)}</strong><span class="tool-about">${esc(t.about || "")}</span></span>
+      <span class="go" aria-hidden="true">&rarr;</span></a></li>`).join("");
+}
+
 // ----- Footer (every page) -----
 function buildFooter() {
   if (document.querySelector(".site-footer")) return;
@@ -228,6 +269,7 @@ buildFooter();
 buildHexes();
 buildCoursePage();
 buildLessonPage();
+buildReviewPage();
 
 // ----- Light/dark switch (remembers the choice on this device) -----
 (function () {
