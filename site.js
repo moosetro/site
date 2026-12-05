@@ -109,6 +109,7 @@ const SITE = {
       { section: "Calculus", id: "derivatives", title: "Derivative Rules Practice", about: "Product, quotient, chain, inverse trig, and implicit differentiation, with hints and worked steps." },
       { section: "Calculus", id: "indefinite-integrals", title: "Indefinite Integrals", about: "Antiderivative rules, inverse trig, and u-substitution (linear and non-linear), with + C required." },
       { section: "Calculus", id: "definite-integrals", title: "Definite Integrals", about: "The Fundamental Theorem, changing bounds in u-substitution, initial value problems, properties, and signed area from a graph." },
+      { section: "Calculus", id: "f-fprime-graphs", title: "Reading f, f′, and f″ from Graphs", about: "What the graph of f′ says about f: increasing, extrema, concavity, inflection points, with sign charts and AP-style reasons." },
       { section: "Statistics", id: "density-curves", title: "Density Curve Explorer", about: "Shape a normal or skewed curve, shade a region, and see probability as area." },
     ] },
 };
