@@ -6,6 +6,8 @@
 <title>Parent Function Practice | Review Tools</title>
 <link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script src="../../site.js" defer></script>
 <style>
@@ -168,27 +170,27 @@
   const FUNCS = [
     { id: "linear",    name: "Linear (Identity)",  rhs: "x",                              say: "x",               f: (x) => x,
       look: "a straight line through the origin, slanting up.", twins: ["cuberoot", "cubic", "abs"] },
-    { id: "quadratic", name: "Quadratic",          rhs: "x<sup>2</sup>",                  say: "x squared",       f: (x) => x * x,
+    { id: "quadratic", name: "Quadratic",          rhs: "x^{2}",                          say: "x squared",       f: (x) => x * x,
       look: "a U-shaped parabola with a rounded bottom at the origin.", twins: ["abs", "recip2", "cubic"] },
-    { id: "cubic",     name: "Cubic",              rhs: "x<sup>3</sup>",                  say: "x cubed",         f: (x) => x * x * x,
+    { id: "cubic",     name: "Cubic",              rhs: "x^{3}",                          say: "x cubed",         f: (x) => x * x * x,
       look: "an S-curve that flattens out at the origin.", twins: ["cuberoot", "linear", "quadratic"] },
-    { id: "sqrt",      name: "Square Root",        rhs: '<span class="rad"><span>√</span><span>x</span></span>', say: "the square root of x", f: (x) => (x < 0 ? NaN : Math.sqrt(x)),
+    { id: "sqrt",      name: "Square Root",        rhs: "\\sqrt{x}", say: "the square root of x", f: (x) => (x < 0 ? NaN : Math.sqrt(x)),
       look: "it starts at the origin and curves to the right only.", twins: ["log", "cuberoot", "exp"] },
-    { id: "cuberoot",  name: "Cube Root",          rhs: '<span class="rad"><span>∛</span><span>x</span></span>', say: "the cube root of x", f: Math.cbrt,
+    { id: "cuberoot",  name: "Cube Root",          rhs: "\\sqrt[3]{x}", say: "the cube root of x", f: Math.cbrt,
       look: "an S-curve lying on its side, steepest at the origin.", twins: ["cubic", "sqrt", "linear"] },
-    { id: "abs",       name: "Absolute Value",     rhs: "|x|",                            say: "the absolute value of x", f: Math.abs,
+    { id: "abs",       name: "Absolute Value",     rhs: "\\lvert x \\rvert",                            say: "the absolute value of x", f: Math.abs,
       look: "a V shape with a sharp corner at the origin.", twins: ["quadratic", "linear", "recip2"] },
-    { id: "exp",       name: "Exponential",        rhs: "e<sup>x</sup>",                  say: "e to the x",      f: Math.exp,
+    { id: "exp",       name: "Exponential",        rhs: "e^{x}",                          say: "e to the x",      f: Math.exp,
       look: "it crosses the y-axis at (0, 1), hugs the x-axis on the left, and shoots up on the right.", twins: ["log", "sqrt", "recip2"] },
-    { id: "log",       name: "Logarithmic",        rhs: "ln(x)",                          say: "natural log of x", f: (x) => (x <= 0 ? NaN : Math.log(x)),
+    { id: "log",       name: "Logarithmic",        rhs: "\\ln(x)",                          say: "natural log of x", f: (x) => (x <= 0 ? NaN : Math.log(x)),
       look: "it crosses the x-axis at (1, 0), dives down along the y-axis, and grows slowly to the right.", twins: ["exp", "sqrt", "cuberoot"] },
-    { id: "sin",       name: "Sine",               rhs: "sin(x)",                         say: "sine of x",       f: Math.sin,
+    { id: "sin",       name: "Sine",               rhs: "\\sin(x)",                         say: "sine of x",       f: Math.sin,
       look: "a wave that goes through the origin heading up.", twins: ["cos", "cubic", "cuberoot"] },
-    { id: "cos",       name: "Cosine",             rhs: "cos(x)",                         say: "cosine of x",     f: Math.cos,
+    { id: "cos",       name: "Cosine",             rhs: "\\cos(x)",                         say: "cosine of x",     f: Math.cos,
       look: "a wave that starts at its peak, (0, 1).", twins: ["sin", "quadratic", "abs"] },
-    { id: "recip",     name: "Reciprocal",         rhs: frac("1", "x"),                   say: "1 over x",        f: (x) => 1 / x, split: true,
+    { id: "recip",     name: "Reciprocal",         rhs: "\\frac{1}{x}",                   say: "1 over x",        f: (x) => 1 / x, split: true,
       look: "two separate pieces, one up-right and one down-left, that never touch the axes.", twins: ["recip2", "log", "exp"] },
-    { id: "recip2",    name: "Reciprocal Squared", rhs: frac("1", "x<sup>2</sup>"),       say: "1 over x squared", f: (x) => 1 / (x * x), split: true,
+    { id: "recip2",    name: "Reciprocal Squared", rhs: "\\frac{1}{x^{2}}",       say: "1 over x squared", f: (x) => 1 / (x * x), split: true,
       look: "two separate pieces, both above the x-axis, that never touch the axes.", twins: ["recip", "quadratic", "abs"] },
     { id: "constant",  name: "Constant",           rhs: "c",                              say: "c",               f: null,
       look: "a flat, horizontal line.", twins: ["linear", "abs", "cos"] },
@@ -210,7 +212,9 @@
     for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
     return a;
   }
-  const eqHTML = (fn) => `<span class="eqn">y = ${fn.rhs}</span>`;
+  // Math is drawn with KaTeX, the same typesetter as the slides
+  const K = (t) => katex.renderToString("\\displaystyle " + t, { throwOnError: false });
+  const eqHTML = (fn) => `<span class="eqn">${K(`y = ${fn.rhs}`)}</span>`;
   const eqSay = (fn) => `y equals ${fn.say}`;
 
   // ----- Drawing a graph -----
@@ -486,12 +490,12 @@
     setLeft("Graph", graphSVG(current.fn, { c: current.c }));
     $("prompt").textContent = "Write the equation.";
     $("instructions").textContent = "Pick the piece that finishes the equation for this graph, then press Check.";
-    $("answerArea").innerHTML = `<div class="build-line"><span class="eqn">y =</span><div class="build-zone" id="buildZone"></div></div><div class="pieces" id="pieces"></div>`;
+    $("answerArea").innerHTML = `<div class="build-line"><span class="eqn">${K("y =")}</span><div class="build-zone" id="buildZone"></div></div><div class="pieces" id="pieces"></div>`;
     shuffle(inPlay()).forEach((fn) => {
       const p = document.createElement("button");
       p.type = "button";
       p.className = "piece";
-      p.innerHTML = `<span class="eqn">${fn.rhs}</span>`;
+      p.innerHTML = `<span class="eqn">${K(fn.rhs)}</span>`;
       p.setAttribute("aria-label", fn.say);
       p.addEventListener("click", () => { if (!answered) { built = fn; drawBuildZone(); } });
       $("pieces").appendChild(p);
@@ -502,7 +506,7 @@
   function drawBuildZone() {
     const zone = $("buildZone");
     if (!built) { zone.innerHTML = '<span class="placeholder">Pick a piece below.</span>'; return; }
-    zone.innerHTML = `<button type="button" class="piece" aria-label="Remove ${built.say}"><span class="eqn">${built.rhs}</span></button>`;
+    zone.innerHTML = `<button type="button" class="piece" aria-label="Remove ${built.say}"><span class="eqn">${K(built.rhs)}</span></button>`;
     zone.firstChild.addEventListener("click", () => { if (!answered) { built = null; drawBuildZone(); } });
   }
   function checkBuild() {

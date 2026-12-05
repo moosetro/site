@@ -592,8 +592,13 @@ main { padding-bottom: 4rem; }
 
 /* ---------- 15. Review Tools page ----------
    One card per tool, styled like the lesson links on a course page. */
-.tool-list { list-style: none; margin: 0 0 4rem; padding: 0; display: grid; gap: 0.75rem; max-width: 760px; }
-.tool-link { --c: var(--accent); padding: 1rem 1.25rem; }
+.tool-sections { display: grid; gap: 2.25rem; margin-bottom: 4rem; max-width: 760px; }
+.tool-section-title {
+  font-size: 1.35rem; margin: 0 0 0.75rem; padding-bottom: 0.4rem;
+  border-bottom: 3px solid var(--c, var(--accent));
+}
+.tool-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+.tool-link { padding: 1rem 1.25rem; }
 .tool-text { display: grid; gap: 0.15rem; }
 .tool-text strong { font-family: var(--font-heading); font-size: 1.1rem; }
 .tool-about { color: var(--muted); font-size: 0.95rem; }

@@ -6,6 +6,8 @@
 <title>Unit Circle Practice | Review Tools</title>
 <link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script src="../../site.js" defer></script>
 <style>
@@ -24,7 +26,9 @@
 .uc-rad.hi, .uc-deg.hi { fill: var(--accent); font-weight: 700; opacity: 1; }
 .no-circle { color: var(--muted); text-align: center; padding: 2rem 1rem; max-width: none; }
 
-.prompt .frac { font-size: 0.6em; }
+.prompt { overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
+.prompt .katex { font-size: 0.8em; }
+.choice .katex { font-size: 1em; }
 .build-preview { min-height: 2.2em; margin: 0.5rem 0 0; font-size: 1.5rem; color: var(--muted); max-width: none; }
 /* Type the answer */
 .type-input {
@@ -229,24 +233,26 @@
     return (Object.is(r, -0) ? 0 : r).toFixed(3).replace("-", "−");
   }
 
-  // ----- Writing math on the page (stacked fractions, real square roots) -----
-  function piece(t) {   // "2*sqrt(3)" → 2√3 with a bar over the 3
-    return t.replace(/\*/g, "").replace(/sqrt\((\d+)\)/g, '<span class="rad"><span>√</span><span>$1</span></span>');
+  // ----- Writing math on the page, with KaTeX (the same typesetter as the slides) -----
+  const K = (t) => katex.renderToString("\\displaystyle " + t, { throwOnError: false });
+  function piece(t) {   // "2*sqrt(3)" → 2\sqrt{3}
+    return t.replace(/\*/g, "").replace(/sqrt\((\d+)\)/g, "\\sqrt{$1}").replace(/π/g, "\\pi");
   }
-  function mathHTML(expr) {
-    if (expr === "undefined") return "undefined";
+  function texOf(expr) {
+    if (expr === "undefined") return "\\text{undefined}";
     const neg = expr.startsWith("-");
     const body = neg ? expr.slice(1) : expr;
     const [top, bottom] = body.split("/");
-    const sign = neg ? "−" : "";
-    if (!bottom) return `<span class="m">${sign}${piece(top)}</span>`;
-    return `<span class="m">${sign}<span class="frac"><span>${piece(top)}</span><span>${piece(bottom)}</span></span></span>`;
+    const sign = neg ? "-" : "";
+    return bottom ? `${sign}\\frac{${piece(top)}}{${piece(bottom)}}` : sign + piece(top);
   }
+  const mathHTML = (expr) => K(texOf(expr));
   function spoken(expr) {   // for screen readers: "negative square root 3 over 2"
     if (expr === "undefined") return "undefined";
     return expr.replace(/^-/, "negative ").replace(/\*/g, " ").replace(/sqrt\((\d+)\)/g, "square root $1").replace("/", " over ").replace("π", "pi");
   }
-  const angleHTML = (a, inDegrees) => (inDegrees ? `${a.deg}°` : mathHTML(a.rad));
+  const angleTex = (a, inDegrees) => (inDegrees ? `${a.deg}^{\\circ}` : texOf(a.rad));
+  const angleHTML = (a, inDegrees) => K(angleTex(a, inDegrees));
   const angleSpoken = (a, inDegrees) => (inDegrees ? `${a.deg} degrees` : spoken(a.rad));
 
   // ----- Helpers -----
@@ -282,7 +288,7 @@
     problemCount++;
 
     $("probNum").textContent = problemCount;
-    $("prompt").innerHTML = `${fn}(${angleHTML(angle, inDegrees)})`;
+    $("prompt").innerHTML = K(`\\${fn}\\left(${angleTex(angle, inDegrees)}\\right)`);
     $("prompt").setAttribute("aria-label", `${fn} of ${angleSpoken(angle, inDegrees)}`);
     $("typeInput").value = "";
     hideFeedback();
@@ -445,10 +451,10 @@
 
     const { fn, angle, inDegrees, answer } = current;
     const asDecimal = setting("answer") === "decimal";
-    const result = asDecimal ? decimal(answer) : mathHTML(answer);
-    const line = `<span class="eq">${fn}(${angleHTML(angle, inDegrees)}) = ${result}</span>`;
+    const result = asDecimal ? decimal(answer).replace("−", "-") : texOf(answer);
+    const line = `<span class="eq">${K(`\\${fn}\\left(${angleTex(angle, inDegrees)}\\right) = ${result}`)}</span>`;
     const opener = ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite.";
-    const why = `At ${angleHTML(angle, inDegrees)}, the point is (${mathHTML(angle.x)}, ${mathHTML(angle.y)}), and ${RULES[fn]}.`;
+    const why = `At ${angleHTML(angle, inDegrees)}, the point is ${K(`\\left(${texOf(angle.x)},\\ ${texOf(angle.y)}\\right)`)}, and ${RULES[fn]}.`;
     showFeedback(ok, `${opener} ${line}${ok ? "" : `<span class="why">${why}</span>`}`, true);
 
     if (skipped) document.querySelectorAll("#choices .choice").forEach((b) => {

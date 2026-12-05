@@ -6,6 +6,8 @@
 <title>Exponent Properties Practice | Review Tools</title>
 <link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script src="../../site.js" defer></script>
 <style>
@@ -150,13 +152,17 @@
   //   text: how a student would type it (x^5, 1/x^3, root3(x^2))
   // The text is what gets checked, so the two always agree.
   // =========================================================
-  const M = (html) => `<span class="mx">${html}</span>`;
-  const MINUS = "−";
-  const supH = (e) => `<sup>${String(e).replace(/-/g, MINUS)}</sup>`;
+  // Math is written for KaTeX (the same typesetter as the slides) and drawn with K()
+  const K = (t) => katex.renderToString("\\displaystyle " + t, { throwOnError: false });
+  const M = K;
+  // A worked step: math sits between $ signs, words stay plain text
+  const S = (step) => step.split("$").map((chunk, i) => (i % 2 ? K(chunk) : chunk)).join("");
+  const MINUS = "-";
+  const supH = (e) => `^{${e}}`;
   const powH = (b, e) => (String(e) === "1" ? String(b) : `${b}${supH(e)}`);
   const powT = (b, e) => (String(e) === "1" ? String(b) : /[-/]/.test(String(e)) ? `${b}^(${e})` : `${b}^${e}`);
-  const fracH = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
-  const rootH = (n, inside) => `${n === 2 ? "" : `<span class="idx">${n}</span>`}<span class="rad"><span>√</span><span>${inside}</span></span>`;
+  const fracH = (n, d) => `\\frac{${n}}{${d}}`;
+  const rootH = (n, inside) => (n === 2 ? `\\sqrt{${inside}}` : `\\sqrt[${n}]{${inside}}`);
   const rootT = (n, inside) => (n === 2 ? `sqrt(${inside})` : `root${n}(${inside})`);
   const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
   const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
@@ -283,13 +289,13 @@
   // The properties
   // =========================================================
   const PROPS = {
-    product:       { name: "Product of powers",    core: true,  rule: M(`a${supH("m")} · a${supH("n")} = a${supH("m+n")}`) },
-    quotient:      { name: "Quotient of powers",   core: true,  rule: M(`${fracH(`a${supH("m")}`, `a${supH("n")}`)} = a${supH("m−n")}`) },
+    product:       { name: "Product of powers",    core: true,  rule: M(`a${supH("m")} \\cdot a${supH("n")} = a${supH("m+n")}`) },
+    quotient:      { name: "Quotient of powers",   core: true,  rule: M(`${fracH(`a${supH("m")}`, `a${supH("n")}`)} = a${supH("m-n")}`) },
     power:         { name: "Power of a power",     core: true,  rule: M(`(a${supH("m")})${supH("n")} = a${supH("mn")}`) },
     productPower:  { name: "Power of a product",   core: true,  rule: M(`(ab)${supH("n")} = a${supH("n")}b${supH("n")}`) },
-    quotientPower: { name: "Power of a quotient",  core: false, rule: M(`(${fracH("a", "b")})${supH("n")} = ${fracH(`a${supH("n")}`, `b${supH("n")}`)}`) },
+    quotientPower: { name: "Power of a quotient",  core: false, rule: M(`\\left(${fracH("a", "b")}\\right)${supH("n")} = ${fracH(`a${supH("n")}`, `b${supH("n")}`)}`) },
     zero:          { name: "Zero exponent",        core: true,  rule: M(`a${supH("0")} = 1`) },
-    negative:      { name: "Negative exponent",    core: false, rule: M(`a${supH("−n")} = ${fracH("1", `a${supH("n")}`)}`) },
+    negative:      { name: "Negative exponent",    core: false, rule: M(`a${supH("-n")} = ${fracH("1", `a${supH("n")}`)}`) },
     rational:      { name: "Fractional exponent → radical", core: false, rule: M(`a${supH("m/n")} = ${rootH("n", `a${supH("m")}`)}`) },
     radical:       { name: "Radical → fractional exponent", core: false, rule: M(`${rootH("n", `a${supH("m")}`)} = a${supH("m/n")}`) },
   };
@@ -311,14 +317,14 @@
     if (prop === "product") {
       if (useNum) {
         const b = pick([2, 3, 5]), maxT = { 2: 9, 3: 6, 5: 4 }[b], t = ri(4, maxT), m = ri(2, t - 2), n = t - m;
-        return P({ expr: `${powH(b, m)} · ${powH(b, n)}`, answer: num(b ** t),
-          steps: [`${powH(b, m)} · ${powH(b, n)} = ${powH(b, t)} (add the exponents)`, `${powH(b, t)} = ${b ** t}`],
+        return P({ expr: `${powH(b, m)} \\cdot ${powH(b, n)}`, answer: num(b ** t),
+          steps: [`$${powH(b, m)} \\cdot ${powH(b, n)} = ${powH(b, t)}$ (add the exponents)`, `$${powH(b, t)} = ${b ** t}$`],
           wrong: [num(b ** m + b ** n), num(t * b), raw(powH(b * b, t), `${b * b}^${t}`)] });
       }
       const m = ri(2, 6), n = ri(2, 6), c1 = level === "basic" ? 1 : pick([2, 3, 4]), c2 = level === "basic" ? 1 : pick([2, 3, 5]), c = c1 * c2;
       const lead = (k) => (k === 1 ? "" : k);
-      return P({ expr: `${lead(c1)}${powH(v, m)} · ${lead(c2)}${powH(v, n)}`, answer: mono(c, 1, [[v, m + n]]),
-        steps: [c > 1 ? `Multiply the numbers: ${c1} · ${c2} = ${c}` : "Same base, so add the exponents.", `${powH(v, m)} · ${powH(v, n)} = ${powH(v, m + n)}`],
+      return P({ expr: `${lead(c1)}${powH(v, m)} \\cdot ${lead(c2)}${powH(v, n)}`, answer: mono(c, 1, [[v, m + n]]),
+        steps: [c > 1 ? `Multiply the numbers: $${c1} \\cdot ${c2} = ${c}$` : "Same base, so add the exponents.", `$${powH(v, m)} \\cdot ${powH(v, n)} = ${powH(v, m + n)}$`],
         wrong: [mono(c, 1, [[v, m * n]]), mono(c1 + c2 === 2 ? 2 : c1 + c2, 1, [[v, m + n]]), mono(c, 1, [[v, m + n + 1]])] });
     }
 
@@ -328,12 +334,12 @@
       if (useNum && m > n) {
         const b = pick([2, 3]), d = Math.min(m - n, b === 2 ? 8 : 5); m = n + d;
         return P({ expr: fracH(powH(b, m), powH(b, n)), answer: num(b ** d),
-          steps: [`${fracH(powH(b, m), powH(b, n))} = ${powH(b, d)} (subtract the exponents)`, `${powH(b, d)} = ${b ** d}`],
+          steps: [`$${fracH(powH(b, m), powH(b, n))} = ${powH(b, d)}$ (subtract the exponents)`, `$${powH(b, d)} = ${b ** d}$`],
           wrong: [num(b ** m), num(d), num(b ** d + 1)] });   // forgot to divide, just the exponent, off by one
       }
       const e = m - n;
-      const steps = [`${fracH(powH(v, m), powH(v, n))} = ${powH(v, e)} (subtract: ${m} − ${n} = ${String(e).replace("-", MINUS)})`];
-      if (e < 0) steps.push(`${powH(v, e)} = ${fracH("1", powH(v, -e))} (positive exponents)`);
+      const steps = [`$${fracH(powH(v, m), powH(v, n))} = ${powH(v, e)}$ (subtract: $${m} - ${n} = ${e}$)`];
+      if (e < 0) steps.push(`$${powH(v, e)} = ${fracH("1", powH(v, -e))}$ (positive exponents)`);
       return P({ expr: fracH(powH(v, m), powH(v, n)), answer: e === 0 ? num(1) : mono(1, 1, [[v, e]]),
         task: e < 0 ? "Simplify. Use positive exponents." : "Simplify completely.", steps, negResult: e < 0,
         wrong: [mono(1, 1, [[v, m + n]]), mono(1, 1, [[v, -e]]), mono(1, 1, [[v, m * n]])] });
@@ -343,26 +349,26 @@
       if (useNum) {
         const [m, n] = pick([[2, 2], [2, 3], [3, 2], [2, 4], [4, 2], [2, 5], [5, 2], [3, 3]]);
         return P({ expr: `(${powH(2, m)})${supH(n)}`, answer: num(2 ** (m * n)),
-          steps: [`(${powH(2, m)})${supH(n)} = ${powH(2, m * n)} (multiply the exponents)`, `${powH(2, m * n)} = ${2 ** (m * n)}`],
+          steps: [`$(${powH(2, m)})${supH(n)} = ${powH(2, m * n)}$ (multiply the exponents)`, `$${powH(2, m * n)} = ${2 ** (m * n)}$`],
           wrong: [num(2 ** (m + n)), num(2 ** m * n), num(m * n * 2)] });
       }
       const m = ri(2, 5), n = ri(2, 4);
       return P({ expr: `(${powH(v, m)})${supH(n)}`, answer: mono(1, 1, [[v, m * n]]),
-        steps: [`Multiply the exponents: ${m} · ${n} = ${m * n}`],
+        steps: [`Multiply the exponents: $${m} \\cdot ${n} = ${m * n}$`],
         wrong: [mono(1, 1, [[v, m + n]]), mono(1, 1, [[v, m ** n]]), mono(1, 1, [[v, m * n + 1]])] });
     }
 
     if (prop === "productPower") {
       const n = ri(2, 4), a = n === 4 ? pick([2, 3]) : ri(2, 5);
       return P({ expr: `(${a}${v}${w})${supH(n)}`, answer: mono(a ** n, 1, [[v, n], [w, n]]),
-        steps: ["Raise every factor inside to the outside power.", `${powH(a, n)}${powH(v, n)}${powH(w, n)} = ${a ** n}${powH(v, n)}${powH(w, n)}`],
+        steps: ["Raise every factor inside to the outside power.", `$${powH(a, n)}${powH(v, n)}${powH(w, n)} = ${a ** n}${powH(v, n)}${powH(w, n)}$`],
         wrong: [mono(a * n, 1, [[v, n], [w, n]]), mono(a ** n, 1, [[v, n], [w, 1]]), mono(a, 1, [[v, n], [w, n]])] });
     }
 
     if (prop === "quotientPower") {
       const n = ri(2, 3), a = pick([2, 3]), b = pick([5, 7]);
-      return P({ expr: `(${fracH(`${a}${v}`, `${b}${w}`)})${supH(n)}`, answer: mono(a ** n, b ** n, [[v, n], [w, -n]]),
-        steps: ["Raise the top and the bottom to the power.", `${fracH(`${powH(a, n)}${powH(v, n)}`, `${powH(b, n)}${powH(w, n)}`)} = ${fracH(`${a ** n}${powH(v, n)}`, `${b ** n}${powH(w, n)}`)}`],
+      return P({ expr: `\\left(${fracH(`${a}${v}`, `${b}${w}`)}\\right)${supH(n)}`, answer: mono(a ** n, b ** n, [[v, n], [w, -n]]),
+        steps: ["Raise the top and the bottom to the power.", `$${fracH(`${powH(a, n)}${powH(v, n)}`, `${powH(b, n)}${powH(w, n)}`)} = ${fracH(`${a ** n}${powH(v, n)}`, `${b ** n}${powH(w, n)}`)}$`],
         wrong: [mono(a * n, b * n, [[v, n], [w, -n]]), mono(a ** n, b, [[v, n], [w, -n]]), mono(a ** n, b ** n, [[v, 1], [w, -1]])] });
     }
 
@@ -375,14 +381,14 @@
           wrong: [num(0), raw(ins.replace(/[()]/g, ""), insT.replace(/[()]/g, "")), num(c)] });
       }
       return P({ expr: `${c}${powH(v, 0)}`, answer: num(c),
-        steps: [`Only ${v} is raised to zero: ${powH(v, 0)} = 1.`, `So ${c} · 1 = ${c}.`],
+        steps: [`Only $${v}$ is raised to zero: $${powH(v, 0)} = 1$.`, `So $${c} \\cdot 1 = ${c}$.`],
         wrong: [num(1), num(0), raw(`${c}${v}`, `${c}${v}`)] });
     }
 
     if (prop === "negative") {
       const n = ri(2, 6), c = Math.random() < 0.35 ? ri(2, 5) : 1;
       return P({ expr: `${c === 1 ? "" : c}${powH(v, -n)}`, answer: mono(c, 1, [[v, -n]]), task: "Rewrite with positive exponents.",
-        steps: [`${powH(v, -n)} = ${fracH("1", powH(v, n))}: a negative exponent moves the factor to the bottom.`].concat(c > 1 ? [`Only ${v} moves. The ${c} stays on top.`] : []),
+        steps: [`$${powH(v, -n)} = ${fracH("1", powH(v, n))}$: a negative exponent moves the factor to the bottom.`].concat(c > 1 ? [`Only $${v}$ moves. The ${c} stays on top.`] : []),
         wrong: [mono(c, 1, [[v, n]]), c > 1 ? raw(fracH("1", `${c}${powH(v, n)}`), `1/(${c}${v}^${n})`) : raw(`${MINUS}${powH(v, n)}`, `-${v}^${n}`), mono(c, 1, [[v, -(n + 1)]])] });
     }
 
@@ -392,7 +398,7 @@
       if (level === "advanced" && Math.random() < 0.5) n = pick([den + 1, den + 2].filter((k) => gcd(k, den) === 1));
       const ans = raw(rootH(den, powH(v, n)), rootT(den, powT(v, n)));
       return P({ expr: powH(v, fracExp(n, den)), answer: ans, radical: true, task: "Rewrite as a radical.",
-        steps: [`The bottom of the exponent, ${den}, is the root.`, `The top, ${n}, is the power inside: ${rootH(den, powH(v, n))}`],
+        steps: [`The bottom of the exponent, ${den}, is the root.`, `The top, ${n}, is the power inside: $${rootH(den, powH(v, n))}$`],
         wrong: n === 1 && den === 2
           ? [raw(powH(v, 2), `${v}^2`), raw(rootH(3, v), `root3(${v})`), raw(fracH("1", rootH(2, v)), `1/sqrt(${v})`)]
           : [raw(rootH(n === 1 ? 2 : n, powH(v, den)), rootT(n === 1 ? 2 : n, powT(v, den))), raw(rootH(den, powH(v, den)), rootT(den, powT(v, den))), raw(rootH(den + 1, powH(v, n)), rootT(den + 1, powT(v, n)))] });
@@ -402,7 +408,7 @@
     const den = pick([2, 3, 4, 5]);
     const n = den === 2 ? 1 : pick([...Array(den - 1).keys()].map((k) => k + 1).filter((k) => gcd(k, den) === 1));
     return P({ prop: "radical", expr: rootH(den, powH(v, n)), answer: mono(1, 1, [[v, fracExp(n, den)]]), task: "Rewrite with a fractional exponent.",
-      steps: [`The root, ${den}, becomes the bottom of the exponent.`, `The power inside, ${n}, becomes the top: ${powH(v, fracExp(n, den))}`],
+      steps: [`The root, ${den}, becomes the bottom of the exponent.`, `The power inside, ${n}, becomes the top: $${powH(v, fracExp(n, den))}$`],
       wrong: [mono(1, 1, [[v, fracExp(den, n)]]), mono(1, 1, [[v, n * den]]), mono(1, 1, [[v, den === 2 ? 2 : fracExp(1, den + 1)]])] });
   }
 
@@ -413,30 +419,30 @@
     if (type === 1) {
       const c = pick([2, 3]), q = c === 3 ? pick([2, 3]) : ri(2, 4), p = ri(2, 4), r = ri(1, 3), e = p * q - r;
       return P({ prop: "power", expr: fracH(`(${c}${powH(v, p)})${supH(q)}`, powH(v, r)), answer: mono(c ** q, 1, [[v, e]]),
-        steps: [`Power of a product: (${c}${powH(v, p)})${supH(q)} = ${c ** q}${powH(v, p * q)}`, `Quotient of powers: ${fracH(powH(v, p * q), powH(v, r))} = ${powH(v, e)}`],
+        steps: [`Power of a product: $(${c}${powH(v, p)})${supH(q)} = ${c ** q}${powH(v, p * q)}$`, `Quotient of powers: $${fracH(powH(v, p * q), powH(v, r))} = ${powH(v, e)}$`],
         wrong: [mono(c * q, 1, [[v, e]]), mono(c ** q, 1, [[v, p * q + r]]), mono(c, 1, [[v, e]])] });
     }
     if (type === 2) {
       const a = ri(2, 5), b = ri(1, 3), c = ri(4, 7), d = ri(1, 3), ex = a - c, ey = b + d;
       return P({ prop: "quotient", expr: fracH(`${powH(v, a)}${powH(w, b)}`, `${powH(v, c)}${powH(w, -d)}`), answer: mono(1, 1, [[v, ex], [w, ey]]),
-        steps: [`${v}: ${a} − ${c} = ${String(ex).replace("-", MINUS)}`, `${w}: ${b} − (${MINUS}${d}) = ${ey}`].concat(ex < 0 ? [`${powH(v, ex)} moves to the bottom with a positive exponent.`] : []),
+        steps: [`For $${v}$: $${a} - ${c} = ${ex}$`, `For $${w}$: $${b} - (-${d}) = ${ey}$`].concat(ex < 0 ? [`$${powH(v, ex)}$ moves to the bottom with a positive exponent.`] : []),
         wrong: [mono(1, 1, [[v, a + c], [w, b + d]]), mono(1, 1, [[v, -ex], [w, -ey]]), mono(1, 1, [[v, ex], [w, b - d === 0 ? 1 : b - d]])] });
     }
     if (type === 3) {
       const p = ri(2, 4), n = pick([2, 3]), m = ri(1, n - 1), e = fracExp(p * m, n);
       return P({ prop: "rational", task: "Simplify the exponent.", expr: `(${powH(v, p)})${supH(`${m}/${n}`)}`, answer: mono(1, 1, [[v, e]]),
-        steps: [`Power of a power: multiply ${p} · ${m}/${n} = ${p * m}/${n}`].concat(String(e) !== `${p * m}/${n}` ? [`Reduce: ${p * m}/${n} = ${e}`] : []),
+        steps: [`Power of a power: multiply $${p} \\cdot ${fracH(m, n)} = ${fracH(p * m, n)}$`].concat(String(e) !== `${p * m}/${n}` ? [`Reduce: $${fracH(p * m, n)} = ${String(e).includes("/") ? fracH(...String(e).split("/")) : e}$`] : []),
         wrong: [mono(1, 1, [[v, fracExp(p * n + m, n)]]), mono(1, 1, [[v, fracExp(p, m * n)]]), mono(1, 1, [[v, fracExp(p * n, m)]])] });
     }
     if (type === 4) {
       const p = ri(2, 4), q = ri(1, 3);
       return P({ prop: "negative", expr: fracH(powH(v, -p), powH(w, -q)), answer: mono(1, 1, [[w, q], [v, -p]]),
-        steps: [`${powH(v, -p)} on top moves to the bottom: ${powH(v, p)}`, `${powH(w, -q)} on the bottom moves to the top: ${powH(w, q)}`],
+        steps: [`$${powH(v, -p)}$ on top moves to the bottom: $${powH(v, p)}$`, `$${powH(w, -q)}$ on the bottom moves to the top: $${powH(w, q)}$`],
         wrong: [mono(1, 1, [[v, p], [w, -q]]), raw(fracH("1", `${powH(v, p)}${powH(w, q)}`), `1/(${powT(v, p)}${powT(w, q)})`), mono(1, 1, [[v, p], [w, q]])] });
     }
     const n = pick([2, 3]), p = ri(2, 4), c = pick([2, 3]);
     return P({ prop: "productPower", task: "Simplify completely.", expr: `(${c}${powH(v, p)}${w})${supH(n)}`, answer: mono(c ** n, 1, [[v, p * n], [w, n]]),
-      steps: ["Raise every factor inside to the outside power.", `${powH(c, n)} = ${c ** n}`, `(${powH(v, p)})${supH(n)} = ${powH(v, p * n)}`],
+      steps: ["Raise every factor inside to the outside power.", `$${powH(c, n)} = ${c ** n}$`, `$(${powH(v, p)})${supH(n)} = ${powH(v, p * n)}$`],
       wrong: [mono(c * n, 1, [[v, p * n], [w, n]]), mono(c ** n, 1, [[v, p + n], [w, n]]), mono(c ** n, 1, [[v, p * n], [w, 1]])] });
   }
 
@@ -490,7 +496,7 @@
     $("nextBtn").textContent = "Skip and show answer";
     $("answerArea").innerHTML = "";
     if (mode === "identify") {
-      $("given").innerHTML = `<p class="task">This step:</p><div class="expr">${M(`${p.expr}<span class="arrow">→</span>${p.answer.html}`)}</div>`;
+      $("given").innerHTML = `<p class="task">This step:</p><div class="expr">${M(`${p.expr} \\;\\longrightarrow\\; ${p.answer.html}`)}</div>`;
       $("prompt").textContent = "Which property does this step use?";
       $("instructions").textContent = "Pick the rule that turns the left side into the right side.";
       drawRules();
@@ -535,7 +541,7 @@
       const b = document.createElement("button");
       b.type = "button"; b.className = "choice"; b.dataset.right = String(o === p.answer);
       b.innerHTML = `<span class="key" aria-hidden="true">${idx + 1}</span>${M(o.html)}`;
-      b.setAttribute("aria-label", speak(o.html));
+      b.setAttribute("aria-label", speak(o.text));
       b.addEventListener("click", () => choose(b));
       box.appendChild(b);
     });
@@ -582,11 +588,11 @@
   }
   function pieceHTML(c) {
     let m;
-    if ((m = /^root(\d+)\($/.exec(c))) return `<span class="mx"><span class="idx">${m[1]}</span>√(</span>`;
+    if ((m = /^root(\d+)\($/.exec(c))) return `<span class="mx">${{ 3: "∛", 4: "∜" }[m[1]] || m[1] + "√"}(</span>`;
     if (c === "sqrt(") return '<span class="mx">√(</span>';
-    if ((m = /^([a-z])\^\(?(\d+(?:\/\d+)?)\)?$/.exec(c))) return M(powH(m[1], m[2]));
+    if ((m = /^([a-z])\^\(?(\d+(?:\/\d+)?)\)?$/.exec(c))) return K(powH(m[1], m[2]));
     if (c === "/") return '<span class="mx">÷</span>';
-    return M(c);
+    return K(c);
   }
   function drawBuilder() {
     const real = answerPieces(current);
@@ -685,7 +691,7 @@
     if (mode === "identify") {
       html = `${ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite. It's"} <strong>${PROPS[p.prop].name}</strong>: ${PROPS[p.prop].rule}`;
     } else {
-      const steps = `<ol class="steps">${p.steps.map((s) => `<li>${M(s)}</li>`).join("")}</ol>`;
+      const steps = `<ol class="steps">${p.steps.map((s) => `<li>${S(s)}</li>`).join("")}</ol>`;
       const rule = p.combined ? "" : `<span class="rule-note">${PROPS[p.prop].name}: ${PROPS[p.prop].rule}</span>`;
       html = `${ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite. The answer is"} ${M(p.answer.html)}${ok ? "" : steps + rule}`;
     }
@@ -701,18 +707,11 @@
   }
 
   // For screen readers: "x to the 5", "1 over y to the 3", "cube root of x squared"
-  function speak(html) {
-    const box = document.createElement("div");
-    box.innerHTML = html;
-    const walk = (n) => {
-      if (n.nodeType === 3) return n.textContent.replace(/−/g, " negative ");
-      if (n.tagName === "SUP") return ` to the ${walk(n.firstChild)} `;
-      if (n.classList.contains("frac")) return `${walk(n.children[0])} over ${walk(n.children[1])}`;
-      if (n.classList.contains("idx")) return ({ 3: "cube", 4: "fourth", 5: "fifth" }[n.textContent] || n.textContent + "th") + " ";
-      if (n.classList.contains("rad")) return (n.previousElementSibling && n.previousElementSibling.classList.contains("idx") ? "" : "square ") + "root of " + walk(n.children[1]);
-      return [...n.childNodes].map(walk).join("");
-    };
-    return walk(box).replace(/\s+/g, " ").trim();
+  function speak(text) {
+    return clean(text)
+      .replace(/sqrt\(/g, "square root of (").replace(/root3\(/g, "cube root of (").replace(/root(\d+)\(/g, "root $1 of (")
+      .replace(/\^\((-?\d+)\/(\d+)\)/g, " to the $1 over $2 ").replace(/\^\(?(-?\d+)\)?/g, " to the $1 ")
+      .replace(/\//g, " over ").replace(/-/g, " negative ").replace(/[()*]/g, " ").replace(/\s+/g, " ").trim();
   }
 
   function showFeedback(good, html, isHTML) {

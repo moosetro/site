@@ -142,3 +142,13 @@
   .tool-head h1 { font-size: 1.6rem; }
 }
 @media print { .settings, .actions { display: none; } }
+
+/* KaTeX math inside buttons: the button grows to fit, so nothing pokes out over a neighbor */
+.piece, .choice, .chip { line-height: 1.2; }
+.piece .katex, .choice .katex, .chip .katex { line-height: 1.2; }
+.piece { display: inline-flex; align-items: center; justify-content: center; height: auto; padding-top: 0.35rem; padding-bottom: 0.35rem; }
+.katex-display { margin: 0; }
+/* Keep each button's math (and KaTeX's invisible spacing) inside the button, so a tap
+   always lands on the button you see. Very long answers can still scroll sideways. */
+.choice, .piece { overflow-x: auto; overflow-y: hidden; }
+.choice .katex, .piece .katex, .chip .katex { display: inline-block; padding: 0.15em 0; }

@@ -6,6 +6,8 @@
 <title>Transformation Practice | Review Tools</title>
 <link rel="stylesheet" href="../../style.css">
 <link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
 <script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script src="../../site.js" defer></script>
 <style>
@@ -210,10 +212,11 @@
 (() => {
   "use strict";
 
-  // ----- Writing math on the page -----
-  const frac = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
-  const radical = (sym, inside) => `<span class="rad"><span>${sym}</span><span>${inside}</span></span>`;
-  const MINUS = "−";
+  // ----- Writing math on the page, with KaTeX (the same typesetter as the slides) -----
+  const K = (t) => katex.renderToString("\\displaystyle " + t, { throwOnError: false });
+  const frac = (a, b) => `\\frac{${a}}{${b}}`;
+  const radical = (sym, inside) => (sym === "√" ? `\\sqrt{${inside}}` : `\\sqrt[3]{${inside}}`);
+  const MINUS = "-";
   function num(v) {            // 2 → "2", 0.5 → ½ (stacked), negative gets a real minus sign
     const s = v < 0 ? MINUS : "", a = Math.abs(v);
     if (Number.isInteger(a)) return s + a;
@@ -226,7 +229,7 @@
   // in = { html, bare, atom, group }:
   //   atom  = just "x";  group = already in parentheses, like (x − 3)
   //   bare  = the inside without its outer parentheses
-  const pow = (i, n) => (i.atom || i.group ? `${i.html}<sup>${n}</sup>` : `(${i.html})<sup>${n}</sup>`);
+  const pow = (i, n) => (i.atom || i.group ? `${i.html}^{${n}}` : `\\left(${i.html}\\right)^{${n}}`);
   const call = (name, i) => (i.group ? `${name}${i.html}` : `${name}(${i.html})`);
   const FUNCS = [
     { id: "linear",    name: "Linear",              f: (x) => x,               write: (i) => i.html,                    core: true },
@@ -234,18 +237,18 @@
     { id: "cubic",     name: "Cubic",               f: (x) => x ** 3,          write: (i) => pow(i, 3),                 core: true },
     { id: "sqrt",      name: "Square Root",         f: (x) => (x < 0 ? NaN : Math.sqrt(x)), write: (i) => radical("√", i.bare), core: true },
     { id: "cuberoot",  name: "Cube Root",           f: Math.cbrt,              write: (i) => radical("∛", i.bare),      core: true },
-    { id: "abs",       name: "Absolute Value",      f: Math.abs,               write: (i) => `|${i.bare}|`,             core: true, even: true },
-    { id: "exp",       name: "Exponential",         f: Math.exp,               write: (i) => `e<sup>${i.bare}</sup>`,   core: true },
-    { id: "log",       name: "Natural Log",         f: (x) => (x <= 0 ? NaN : Math.log(x)), write: (i) => call("ln", i), core: true },
+    { id: "abs",       name: "Absolute Value",      f: Math.abs,               write: (i) => `\\lvert ${i.bare} \\rvert`,             core: true, even: true },
+    { id: "exp",       name: "Exponential",         f: Math.exp,               write: (i) => `e^{${i.bare}}`,   core: true },
+    { id: "log",       name: "Natural Log",         f: (x) => (x <= 0 ? NaN : Math.log(x)), write: (i) => call("\\ln", i), core: true },
     { id: "recip",     name: "Reciprocal",          f: (x) => (x === 0 ? NaN : 1 / x), write: (i) => frac(1, i.bare),   core: true, dot: true },
-    { id: "sin",       name: "Sine",                f: Math.sin,               write: (i) => call("sin", i) },
-    { id: "cos",       name: "Cosine",              f: Math.cos,               write: (i) => call("cos", i),            even: true },
+    { id: "sin",       name: "Sine",                f: Math.sin,               write: (i) => call("\\sin", i) },
+    { id: "cos",       name: "Cosine",              f: Math.cos,               write: (i) => call("\\cos", i),            even: true },
     { id: "recip2",    name: "Reciprocal Squared",  f: (x) => (x === 0 ? NaN : 1 / (x * x)), write: (i) => frac(1, pow(i, 2)), even: true, dot: true },
     { id: "constant",  name: "Constant",            f: () => 2,                write: () => "2" },
   ];
   const byId = Object.fromEntries(FUNCS.map((f) => [f.id, f]));
   const X_ATOM = { html: "x", bare: "x", atom: true, group: false };
-  const parentHTML = (fn) => `<span class="eqn">f(x) = ${fn.write(X_ATOM)}</span>`;
+  const parentHTML = (fn) => `<span class="eqn">${K(`f(x) = ${fn.write(X_ATOM)}`)}</span>`;
 
   // Which moves make sense for each parent, so every equation can be read
   // one way only:
@@ -284,7 +287,7 @@
       }
     }
   }
-  const moveHTML = (m) => moveText(m).replace(/1\/(\d)/, (_, d) => frac(1, d));
+  const moveHTML = (m) => moveText(m).replace(/1\/(\d)/, (_, d) => katex.renderToString(`\\tfrac{1}{${d}}`));
   const sortMoves = (ms) => ms.slice().sort((a, b) => ORDER.indexOf(a.type) - ORDER.indexOf(b.type));
   const setKey = (ms) => sortMoves(ms).map(moveText).join("; ");
 
@@ -346,14 +349,15 @@
   }
   function outside(p, core, isCall) {   // a in front, + k after
     const { a, k } = p;
-    let s = a === 1 ? core : a === -1 ? MINUS + core : num(a) + (p.fn.dot && !isCall ? " · " : "") + core;
+    let s = a === 1 ? core : a === -1 ? MINUS + core : num(a) + (p.fn.dot && !isCall ? " \\cdot " : "") + core;
     if (k) s += ` ${k > 0 ? "+" : MINUS} ${Math.abs(k)}`;
     return s;
   }
-  const equationHTML = (p) => `<span class="eqn">y = ${outside(p, p.fn.write(inside(p)))}</span>`;
+  const equationTex = (p) => `y = ${outside(p, p.fn.write(inside(p)))}`;
+  const equationHTML = (p) => `<span class="eqn">${K(equationTex(p))}</span>`;
   function notationHTML(p) {
     const i = inside(p);
-    return `<span class="eqn">g(x) = ${outside(p, `f(${i.bare})`, true)}</span>`;
+    return `<span class="eqn">${K(`g(x) = ${outside(p, `f(${i.bare})`, true)}`)}</span>`;
   }
 
   // ----- Helpers -----
@@ -417,7 +421,7 @@
     const okTypes = allowedMoves(p.fn, ALL_FAMS);
     if ((p.fn.id === "linear" || p.fn.id === "constant") && ms.some((m) => !okTypes.includes(m.type))) return false;
     const q = { fn: p.fn, moves: ms, ...coefficients(ms) };
-    return equationHTML(q) !== equationHTML(p) && !sameGraph(p, q);
+    return equationTex(q) !== equationTex(p) && !sameGraph(p, q);
   }
   // Two equations that draw exactly the same picture, like |4x| and 4|x|,
   // or −x³ and (−x)³. A wrong answer may not do that.
@@ -600,10 +604,10 @@
   function drawBoard() {
     const count = current.moves.length;
     const set = [current];
-    const keys = new Set([setKey(current.moves)]), eqs = new Set([equationHTML(current)]);
+    const keys = new Set([setKey(current.moves)]), eqs = new Set([equationTex(current)]);
     for (let t = 0; t < 80 && set.length < 4; t++) {
       const p = makeProblem(count);
-      const k = setKey(p.moves), e = equationHTML(p);
+      const k = setKey(p.moves), e = equationTex(p);
       if (!keys.has(k) && !eqs.has(e)) { keys.add(k); eqs.add(e); set.push(p); }
     }
     board = { set, left: set.length, eq: null, desc: null };

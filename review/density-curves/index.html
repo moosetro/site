@@ -68,6 +68,13 @@
 .quick button:hover { border-color: var(--accent); }
 .quick button[aria-pressed="true"] { border-color: var(--accent); background: var(--highlight); }
 
+/* Choose your own region */
+.custom { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+.custom-label { font-weight: 700; width: 100%; }
+.custom .custom-kind { flex: 1 1 14rem; width: auto; margin: 0; }
+.custom .custom-val { width: 6rem; }
+.custom-note { margin: 0.6rem 0 0; }
+
 /* Shading */
 .region { width: 100%; min-height: 44px; padding: 0.4rem 0.6rem; border-radius: 8px; border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); font: inherit; margin-bottom: 1rem; }
 .region:focus { outline: none; border-color: var(--accent); }
@@ -192,6 +199,20 @@
           <button type="button" id="threeSD">μ ± 3σ</button>
           <button type="button" id="mid95">Middle 95%</button>
         </div>
+        <div class="custom" role="group" aria-labelledby="customLabel">
+          <span id="customLabel" class="custom-label">Or choose your own:</span>
+          <label class="sr-only" for="cKind">Kind of region</label>
+          <select class="region custom-kind" id="cKind">
+            <option value="sd">Within ___ SDs of the mean</option>
+            <option value="middle">Middle ___ %</option>
+            <option value="lowest">Lowest ___ %</option>
+            <option value="highest">Highest ___ %</option>
+          </select>
+          <label class="sr-only" for="cVal">Number</label>
+          <input class="num custom-val" id="cVal" type="number" step="any" value="1.5">
+          <button type="button" class="btn btn-primary btn-sm" id="cGo">Shade it</button>
+        </div>
+        <p class="note custom-note" id="cNote" role="status"></p>
       </section>
     </div>
 
@@ -434,6 +455,33 @@
     state.a = state.mean - n * state.sd; state.b = state.mean + n * state.sd; $("region").value = "between"; update();
   }));
   $("mid95").addEventListener("click", () => { state.a = model.quantile(0.025); state.b = model.quantile(0.975); $("region").value = "between"; update(); });
+
+  // ----- Choose your own: within k SDs, middle p%, lowest p%, highest p% -----
+  const CUSTOM = {
+    sd: { start: 1.5, unit: "SDs", ok: (k) => k > 0 && k <= 6, bad: "Use a number of SDs between 0 and 6." },
+    middle: { start: 50, unit: "%", ok: (q) => q > 0 && q < 100, bad: "Use a percent between 0 and 100." },
+    lowest: { start: 10, unit: "%", ok: (q) => q > 0 && q < 100, bad: "Use a percent between 0 and 100." },
+    highest: { start: 10, unit: "%", ok: (q) => q > 0 && q < 100, bad: "Use a percent between 0 and 100." },
+  };
+  $("cKind").addEventListener("change", () => { $("cVal").value = CUSTOM[$("cKind").value].start; $("cNote").textContent = ""; });
+  function shadeCustom() {
+    const kind = $("cKind").value, x = +$("cVal").value, c = CUSTOM[kind];
+    if ($("cVal").value === "" || !Number.isFinite(x) || !c.ok(x)) { $("cNote").textContent = c.bad; return; }
+    const q = x / 100;
+    if (kind === "sd") { state.a = state.mean - x * state.sd; state.b = state.mean + x * state.sd; $("region").value = "between"; }
+    if (kind === "middle") { state.a = model.quantile((1 - q) / 2); state.b = model.quantile((1 + q) / 2); $("region").value = "between"; }
+    if (kind === "lowest") { state.b = model.quantile(q); $("region").value = "left"; }
+    if (kind === "highest") { state.a = model.quantile(1 - q); $("region").value = "right"; }
+    update();
+    const z = (v) => three((v - state.mean) / state.sd);
+    $("cNote").textContent =
+      kind === "sd" ? `Shading from ${three(state.a)} to ${three(state.b)}.`
+      : kind === "middle" ? `The middle ${short(x)}% runs from ${three(state.a)} to ${three(state.b)} (z = ${z(state.a)} to ${z(state.b)}).`
+      : kind === "lowest" ? `The lowest ${short(x)}% is everything below ${three(state.b)} (z = ${z(state.b)}).`
+      : `The highest ${short(x)}% is everything above ${three(state.a)} (z = ${z(state.a)}).`;
+  }
+  $("cGo").addEventListener("click", shadeCustom);
+  $("cVal").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); shadeCustom(); } });
   $("region").addEventListener("change", () => render());
   ["showMean", "showMedian", "showSD", "showGrid", "showDensity", "showNums"].forEach((id) => $(id).addEventListener("change", () => render()));
   $("auto").addEventListener("change", () => update());
@@ -452,7 +500,7 @@
     [["mean", -10, 10], ["sd", 0.1, 5], ["skew", -12, 12]].forEach(([k, lo, hi]) => { $(k).min = lo; $(k).max = hi; $(k).value = state[k]; $(k + "N").value = state[k]; });
     ["auto", "showMean", "showMedian", "showGrid", "showNums"].forEach((k) => ($(k).checked = true));
     ["showSD", "showDensity"].forEach((k) => ($(k).checked = false));
-    $("region").value = "between"; $("axisError").textContent = "";
+    $("region").value = "between"; $("axisError").textContent = ""; $("cNote").textContent = "";
     update(true);
   });
   $("printBtn").addEventListener("click", () => window.print());

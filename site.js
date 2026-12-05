@@ -88,16 +88,25 @@ const SITE = {
     ] },
   ],
   // REVIEW TOOLS: the center hex on the home page and the Review Tools page.
+  // The page shows the sections in this order, each with its tools under it.
   // To add a tool: put its page in review/<id>/index.html and add one line
-  // to "tools", like
-  //   { id: "unit-circle", title: "Unit Circle Practice", about: "..." },
-  review: { name: "Review Tools", href: "review/index.html", tools: [
-    { id: "unit-circle", title: "Unit Circle Practice", about: "Exact values of sine, cosine, tangent, and the reciprocal functions, in radians or degrees." },
-    { id: "parent-functions", title: "Parent Function Practice", about: "Match each parent function's name, equation, and graph." },
-    { id: "transformations", title: "Transformation Practice", about: "Read an equation and describe its shifts, reflections, stretches, and compressions." },
-    { id: "exponents", title: "Exponent Properties Practice", about: "Simplify with the exponent rules, and switch between radicals and fractional exponents." },
-    { id: "density-curves", title: "Density Curve Explorer", about: "Shape a normal or skewed curve, shade a region, and see probability as area." },
-  ] },
+  // to "tools" with the section it belongs in, like
+  //   { section: "Algebra", id: "parent-functions", title: "Parent Function Practice", about: "..." },
+  review: { name: "Review Tools", href: "review/index.html",
+    sections: [
+      { name: "Algebra", color: "--algebra" },
+      { name: "Precalculus", color: "--precalc" },
+      { name: "Calculus", color: "--calc" },
+      { name: "Statistics", color: "--physics" },
+    ],
+    tools: [
+      { section: "Algebra", id: "parent-functions", title: "Parent Function Practice", about: "Match each parent function's name, equation, and graph." },
+      { section: "Algebra", id: "transformations", title: "Transformation Practice", about: "Read an equation and describe its shifts, reflections, stretches, and compressions." },
+      { section: "Algebra", id: "exponents", title: "Exponent Properties Practice", about: "Simplify with the exponent rules, and switch between radicals and fractional exponents." },
+      { section: "Precalculus", id: "unit-circle", title: "Unit Circle Practice", about: "Exact values of sine, cosine, tangent, and the reciprocal functions, in radians or degrees." },
+      { section: "Calculus", id: "derivatives", title: "Derivative Rules Practice", about: "Product, quotient, chain, inverse trig, and implicit differentiation, with hints and worked steps." },
+      { section: "Statistics", id: "density-curves", title: "Density Curve Explorer", about: "Shape a normal or skewed curve, shade a region, and see probability as area." },
+    ] },
 };
 
 // ---------------------------------------------------------
@@ -245,14 +254,26 @@ function buildLessonPage() {
   }
 }
 
-// ----- Review Tools page: one link per tool -----
+// ----- Review Tools page: a heading for each section, its tools under it -----
 function buildReviewPage() {
   const slot = document.getElementById("review-list");
   if (!slot) return;
-  slot.innerHTML = SITE.review.tools.map((t) =>
+  const link = (t) =>
     `<li><a class="lesson-link tool-link" href="${ROOT}review/${t.id}/index.html">
       <span class="tool-text"><strong>${esc(t.title)}</strong><span class="tool-about">${esc(t.about || "")}</span></span>
-      <span class="go" aria-hidden="true">&rarr;</span></a></li>`).join("");
+      <span class="go" aria-hidden="true">&rarr;</span></a></li>`;
+  const { sections, tools } = SITE.review;
+  // a tool whose section isn't listed still shows, in an "Other" section at the end
+  const names = sections.map((s) => s.name);
+  const extra = tools.filter((t) => !names.includes(t.section));
+  const all = extra.length ? sections.concat([{ name: "Other", color: "--soon" }]) : sections;
+  slot.innerHTML = all.map((sec) => {
+    const mine = sec.name === "Other" ? extra : tools.filter((t) => t.section === sec.name);
+    if (!mine.length) return "";
+    return `<section class="tool-section" style="--c: var(${sec.color})">
+      <h2 class="tool-section-title">${esc(sec.name)}</h2>
+      <ul class="tool-list">${mine.map(link).join("")}</ul></section>`;
+  }).join("");
 }
 
 // ----- Footer (every page) -----

@@ -1,0 +1,1493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Derivative Rules Practice | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Derivative Rules Practice: only what this page needs.
+   Everything else comes from ../tools.css. */
+
+/* Math written like on paper */
+.mx { font-family: var(--font-body); }
+.mx sup { font-size: 0.68em; line-height: 0; vertical-align: 0.7em; margin-left: 0.03em; }
+.mx sup sup { vertical-align: 0.55em; }
+.mx sub { font-size: 0.68em; line-height: 0; }
+.mx .frac { font-size: 0.92em; margin: 0 0.12em; }
+.mx .frac .frac { font-size: 1em; }
+.mx .rad { vertical-align: baseline; }
+.mx .rad > span:last-child { padding: 0 0.12em; }
+
+.given { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.6rem; text-align: center; padding: 1.25rem 0; }
+/* the problem: room above and below for exponents, and only ever a sideways scroll (for very long ones) */
+.given .expr { font-size: clamp(1.25rem, 2.8vw, 1.75rem); overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.6em 0.3em; }
+.katex { font-size: 1.12em; }
+.choice .katex, .hint-box .katex, .feedback .katex, .done-steps .katex, .step-q .katex { font-size: 1.05em; }
+.choice { overflow-x: auto; overflow-y: hidden; }
+.given .ask { font-family: var(--font-heading); font-weight: 600; font-size: 1.15rem; margin: 0; }
+.given .note { font-size: 0.9rem; color: var(--muted); margin: 0; max-width: 40ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+.tag { font-family: var(--font-heading); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; padding: 0.12rem 0.6rem; border-radius: 999px; background: var(--highlight); color: var(--ink); }
+.hint-box { margin: 0.5rem 0 0; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--highlight); border-left: 5px solid var(--accent); text-align: left; max-width: none; line-height: 1.55; }
+.hint-box[hidden] { display: none; }
+.hint-box .mx { font-size: 1.1em; }
+
+.prompt { font-size: clamp(1.5rem, 3vw, 2rem); }
+.choice { font-size: 1.15rem; padding: 0.7rem 0.6rem; line-height: 1.4; }
+.choice .mx { overflow-x: auto; max-width: 100%; }
+.choice.rule-pick { font-family: var(--font-heading); font-weight: 600; font-size: 1rem; }
+.choices.wide { grid-template-columns: 1fr; }
+
+/* Name the rules: chips */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  font: inherit; font-size: 1rem; cursor: pointer; min-height: 44px; padding: 0.35rem 0.95rem; border-radius: 999px;
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink);
+}
+.chip:hover:not(:disabled) { border-color: var(--accent); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--highlight); box-shadow: inset 0 0 0 2px var(--accent); }
+.chip:disabled { cursor: default; }
+.chip.is-right { border-color: var(--good-line); background: var(--good-bg); color: var(--good-ink); box-shadow: none; }
+.chip.is-wrong { border-color: var(--bad-line); background: var(--bad-bg); color: var(--bad-ink); box-shadow: none; }
+.chip.is-missed { border-style: dashed; border-color: var(--good-line); color: var(--good-ink); }
+.chip.is-dim { opacity: 0.5; }
+
+/* Step by step */
+.done-steps { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.4rem; }
+.done-steps li { padding: 0.5rem 0.75rem; border-radius: 8px; background: var(--bg); border-left: 4px solid var(--good-line); }
+.done-steps li.missed { border-left-color: var(--bad-line); }
+.done-steps .q { display: block; font-size: 0.9rem; color: var(--muted); }
+.step-label { font-family: var(--font-heading); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.3rem; }
+.step-q { font-weight: 700; margin: 0 0 0.6rem; max-width: none; }
+
+/* Type the answer */
+.type-input {
+  width: 100%; min-height: 52px; padding: 0.6rem 0.9rem; border-radius: var(--radius);
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.2rem;
+}
+.type-input:focus { outline: none; border-color: var(--accent); }
+.type-lead { display: flex; align-items: center; gap: 0.6rem; font-size: 1.3rem; }
+.type-lead .type-input { flex: 1; }
+.preview { min-height: 2.4em; margin: 0.6rem 0 0; font-size: 1.2rem; color: var(--muted); max-width: none; overflow-x: auto; overflow-y: hidden; padding: 0.3em 0; }
+.type-help { color: var(--muted); font-size: 0.92rem; margin: 0.4rem 0 0; max-width: none; }
+.type-help code { font-family: var(--font-body); font-weight: 700; color: var(--ink); background: var(--highlight); border-radius: 4px; padding: 0 0.3em; }
+
+/* Worked steps and notes in the feedback box */
+.feedback .answer-line { font-size: 1.1em; }
+.mistake-note { display: block; margin-top: 0.5rem; font-weight: 700; }
+.worked { margin-top: 0.6rem; }
+.worked summary { cursor: pointer; font-weight: 700; }
+.worked ol, .worked ul { margin: 0.4rem 0 0; padding-left: 1.3rem; }
+.worked li { margin: 0.25rem 0; line-height: 1.7; }
+.worked ul { list-style: circle; }
+
+/* Reference card */
+.ref { margin-bottom: 1rem; }
+.ref-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1.5rem; }
+.ref-grid h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0.75rem 0 0.3rem; }
+.ref-grid ul { list-style: none; margin: 0; padding: 0; }
+.ref-grid li { padding: 0.45rem 0; line-height: 1.6; }
+.ref-grid .mx { font-size: 1.05em; }
+
+/* Settings */
+.settings .wide { grid-column: span 2; }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+.settings .note { font-size: 0.85rem; color: var(--muted); margin: 0.2rem 0 0; }
+
+@media (max-width: 900px) {
+  .problem-card { order: 0; }   /* the problem comes first */
+  .ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .settings .wide { grid-column: auto; }
+  .two-col, .ref-grid { grid-template-columns: 1fr; }
+  .choices { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Derivative Rules Practice</h1>
+      <p>Product, quotient, chain, inverse trig, and implicit, one step at a time.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> correct</li>
+      <li><strong id="sAttempted">0</strong> tried</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> accuracy</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body">
+      <fieldset>
+        <legend>Rules to practice</legend>
+        <label><input type="checkbox" name="rule" value="basic" checked> Basic rules (power, sums, trig, e, ln)</label>
+        <label><input type="checkbox" name="rule" value="product" checked> Product rule</label>
+        <label><input type="checkbox" name="rule" value="quotient" checked> Quotient rule</label>
+        <label><input type="checkbox" name="rule" value="chain" checked> Chain rule</label>
+        <label><input type="checkbox" name="rule" value="invtrig"> Inverse trig</label>
+        <label><input type="checkbox" name="rule" value="implicit"> Implicit differentiation</label>
+      </fieldset>
+      <div>
+        <fieldset>
+          <legend>Level</legend>
+          <label><input type="radio" name="level" value="1" checked> 1: one rule at a time</label>
+          <label><input type="radio" name="level" value="2"> 2: two rules together</label>
+          <label><input type="radio" name="level" value="3"> 3: a mix, up to three rules</label>
+        </fieldset>
+        <fieldset>
+          <legend>Letters</legend>
+          <label><input type="radio" name="letters" value="mix" checked> A mix of x, t, y, θ</label>
+          <label><input type="radio" name="letters" value="x"> Always x</label>
+        </fieldset>
+      </div>
+      <fieldset>
+        <legend>Practice style</legend>
+        <label><input type="radio" name="mode" value="pick4" checked> Pick from 4 choices</label>
+        <label><input type="radio" name="mode" value="pick6"> Pick from 6 choices</label>
+        <label><input type="radio" name="mode" value="type"> Type the answer</label>
+        <label><input type="radio" name="mode" value="name"> Name the rules</label>
+        <label><input type="radio" name="mode" value="steps"> Step by step</label>
+      </fieldset>
+      <fieldset>
+        <legend>Functions to use</legend>
+        <label><input type="checkbox" name="fam" value="powers" checked> Powers and roots</label>
+        <label><input type="checkbox" name="fam" value="trig1" checked> sin, cos, tan</label>
+        <label><input type="checkbox" name="fam" value="trig2"> sec, csc, cot</label>
+        <label><input type="checkbox" name="fam" value="explog" checked> <span>e<sup>x</sup>, ln x, a<sup>x</sup>, log<sub>b</sub> x</span></label>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <details class="settings ref" id="ref">
+    <summary>Rules reference card<span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body" style="display:block">
+      <div class="ref-grid" id="refGrid"></div>
+    </div>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="card picture-card" aria-label="Problem">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <div class="given" id="given"></div>
+      <p class="hint-box" id="hintBox" hidden></p>
+    </section>
+
+    <section class="card problem-card" aria-label="Your answer">
+      <p class="eyebrow">Your answer</p>
+      <h2 class="prompt" id="prompt"></h2>
+      <p class="instructions" id="instructions"></p>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn" hidden>Check</button>
+        <button type="button" class="btn btn-outline" id="hintBtn">Hint</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Skip and show answer</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+// =========================================================
+// Derivative Rules Practice: the math engine.
+// Expressions are small trees. The engine can build them, simplify them,
+// take derivatives (correctly, or with one named student mistake),
+// write them on the page, read what a student types, and work out values.
+// =========================================================
+const DerivEngine = (() => {
+  "use strict";
+
+  // ----- Fractions for exact numbers -----
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+  function R(p, q = 1) { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q); return { p: p / g, q: q / g }; }
+  const rAdd = (a, b) => R(a.p * b.q + b.p * a.q, a.q * b.q);
+  const rMul = (a, b) => R(a.p * b.p, a.q * b.q);
+
+  // ----- Nodes -----
+  // n: number p/q   v: variable   E: the number e   +: sum   *: product
+  // /: fraction     ^: power      f: function (sin, ln, arcsin, ...)
+  const N = (p, q = 1) => { const r = R(p, q); return { k: "n", p: r.p, q: r.q }; };
+  const V = (name) => ({ k: "v", name });
+  const E = { k: "E" };
+  const isN = (n) => n.k === "n";
+  const isZero = (n) => isN(n) && n.p === 0;
+  const isOne = (n) => isN(n) && n.p === 1 && n.q === 1;
+  const val = (n) => n.p / n.q;
+  const key = (n) => JSON.stringify(n);
+
+  const isNeg = (t) => (t.k === "n" && t.p < 0) || (t.k === "*" && t.a[0].k === "n" && t.a[0].p < 0);
+  // split a term into (number) × (the rest)
+  function coefSplit(t) {
+    if (isN(t)) return [R(t.p, t.q), null];
+    if (t.k === "*" && isN(t.a[0])) {
+      const rest = t.a.slice(1);
+      return [R(t.a[0].p, t.a[0].q), rest.length === 1 ? rest[0] : { k: "*", a: rest }];
+    }
+    return [R(1), t];
+  }
+
+  function add(...xs) {
+    const flat = [];
+    xs.forEach((x) => (x.k === "+" ? flat.push(...x.a) : flat.push(x)));
+    let c = R(0);
+    const order = [], groups = new Map();
+    flat.forEach((t) => {
+      if (isN(t)) { c = rAdd(c, R(t.p, t.q)); return; }
+      const [co, rest] = coefSplit(t), kk = key(rest);
+      if (!groups.has(kk)) { groups.set(kk, { co: R(0), rest }); order.push(kk); }
+      groups.get(kk).co = rAdd(groups.get(kk).co, co);
+    });
+    const terms = [];
+    order.forEach((kk) => { const g = groups.get(kk); if (g.co.p !== 0) terms.push(mul(N(g.co.p, g.co.q), g.rest)); });
+    if (c.p !== 0) terms.push(N(c.p, c.q));
+    if (!terms.length) return N(0);
+    return terms.length === 1 ? terms[0] : { k: "+", a: terms };
+  }
+
+  const rank = (f) => (isN(f) ? 0 : f.k === "v" && f.name === "Y" ? 2.5 : f.k === "v" || (f.k === "^" && f.b.k === "v") ? 1 : f.k === "E" || (f.k === "^" && f.b.k === "E") ? 3 : 2);
+  function mul(...xs) {
+    const flat = [];
+    xs.forEach((x) => (x.k === "*" ? flat.push(...x.a) : flat.push(x)));
+    let c = R(1);
+    const dens = [];
+    const bases = new Map(), order = [];
+    for (const f of flat) {
+      if (isN(f)) { c = rMul(c, R(f.p, f.q)); continue; }
+      if (f.k === "/") { dens.push(f.d); flat.push(f.n); continue; }
+      const b = f.k === "^" && isN(f.e) ? f.b : f, e = f.k === "^" && isN(f.e) ? R(f.e.p, f.e.q) : R(1);
+      const kk = key(b);
+      if (!bases.has(kk)) { bases.set(kk, { b, e: R(0) }); order.push(kk); }
+      bases.get(kk).e = rAdd(bases.get(kk).e, e);
+    }
+    if (c.p === 0) return N(0);
+    let fs = [];
+    order.forEach((kk) => { const g = bases.get(kk); if (g.e.p !== 0) fs.push(pow(g.b, N(g.e.p, g.e.q))); });
+    if (fs.some((f) => f.k === "*" || isN(f))) return mul(N(c.p, c.q), ...fs, ...dens.map((d) => div(N(1), d)));   // a power spread over a product
+    fs.sort((a, b) => rank(a) - rank(b));
+    // −1 times a single sum: share the minus sign with every term
+    if (c.p === -1 && c.q === 1 && fs.length === 1 && fs[0].k === "+" && !dens.length) return add(...fs[0].a.map((t) => mul(N(-1), t)));
+    let out;
+    if (!fs.length) out = N(c.p, c.q);
+    else if (c.p === 1 && c.q === 1) out = fs.length === 1 ? fs[0] : { k: "*", a: fs };
+    else out = { k: "*", a: [N(c.p, c.q), ...fs] };
+    return dens.length ? div(out, mul(...dens)) : out;
+  }
+
+  function div(n, d) {
+    if (isZero(n)) return N(0);
+    if (isOne(d)) return n;
+    if (isN(d)) return mul(N(d.q, d.p), n);
+    if (n.k === "/") return div(n.n, mul(n.d, d));
+    if (d.k === "/") return div(mul(n, d.d), d.n);
+    // pull out number factors so 6x/(3y) shows as 2x/y
+    const [cn, rn] = coefSplit(n), [cd, rd] = coefSplit(d);
+    const c = R(cn.p * cd.q, cn.q * cd.p);
+    if (key(rn) === key(rd)) return N(c.p, c.q);
+    let top = rn ? mul(N(c.p), rn) : N(c.p);
+    let bot = rd ? mul(N(c.q), rd) : N(c.q);
+    // cancel matching factors top and bottom: x³/(x ln 10) → x²/ln 10
+    if (rn && rd) {
+      const both = mul(N(c.p, c.q), rn, ...(rd.k === "*" ? rd.a : [rd]).map((f) => (f.k === "^" && isN(f.e) ? pow(f.b, N(-f.e.p, f.e.q)) : pow(f, N(-1)))));
+      const fs = both.k === "*" ? both.a : [both], up = [], down = [];
+      fs.forEach((f) => {
+        if (isN(f)) { if (f.p !== 1) up.push(N(f.p)); if (f.q !== 1) down.push(N(f.q)); }
+        else if (f.k === "^" && isN(f.e) && f.e.p < 0) down.push(pow(f.b, N(-f.e.p, f.e.q)));
+        else up.push(f);
+      });
+      top = up.length ? mul(...up) : N(1);
+      bot = down.length ? mul(...down) : N(1);
+    }
+    // a bottom that's all minus signs: flip both, so −1/(−sin y − 2y) reads 1/(sin y + 2y)
+    if (bot.k === "+" && bot.a.every(isNeg)) { top = mul(N(-1), top); bot = mul(N(-1), bot); }
+    if (isOne(bot)) return top;
+    if (top.k === "/" || bot.k === "/") return div(top, bot);
+    return { k: "/", n: top, d: bot };
+  }
+
+  function pow(b, e) {
+    if (isN(e) && e.p === 0) return N(1);
+    if (isN(e) && isOne(e)) return b;
+    if (isN(b) && isN(e) && e.q === 1) {
+      const k = Math.abs(e.p), r = R(b.p ** k, b.q ** k);
+      return e.p > 0 ? N(r.p, r.q) : N(r.q, r.p);
+    }
+    if (b.k === "^" && isN(b.e) && isN(e)) return pow(b.b, N(b.e.p * e.p, b.e.q * e.q));
+    if (b.k === "f" && (b.f === "exp" || b.f === "apow") && isN(e)) return fn(b.f, mul(e, b.a), b.base);   // (eˣ)² = e²ˣ
+    if (b.k === "*" && isN(e) && e.q === 1 && e.p > 0 && b.a.every((f) => (isN(f) && Math.abs(f.p ** e.p) <= 64 && f.q === 1) || f.k === "v" || (f.k === "^" && f.b.k === "v")))
+      return mul(...b.a.map((f) => pow(f, e)));
+    return { k: "^", b, e };
+  }
+  const fn = (f, arg, base) => (base === undefined ? { k: "f", f, a: arg } : { k: "f", f, a: arg, base });
+  const neg = (x) => mul(N(-1), x);
+  const sub = (a, b) => add(a, neg(b));
+
+  // ----- Working out a value -----
+  function evaluate(n, env) {
+    switch (n.k) {
+      case "n": return n.p / n.q;
+      case "E": return Math.E;
+      case "v": if (!(n.name in env)) throw new Error("unknown " + n.name); return env[n.name];
+      case "+": return n.a.reduce((s, t) => s + evaluate(t, env), 0);
+      case "*": return n.a.reduce((s, t) => s * evaluate(t, env), 1);
+      case "/": return evaluate(n.n, env) / evaluate(n.d, env);
+      case "^": {
+        const b = evaluate(n.b, env), e = evaluate(n.e, env);
+        if (b < 0 && isN(n.e) && n.e.q % 2 === 1) return (n.e.p % 2 ? -1 : 1) * Math.pow(-b, e);   // cube roots of negatives
+        return Math.pow(b, e);
+      }
+      case "f": {
+        const u = evaluate(n.a, env);
+        switch (n.f) {
+          case "sin": return Math.sin(u); case "cos": return Math.cos(u); case "tan": return Math.tan(u);
+          case "sec": return 1 / Math.cos(u); case "csc": return 1 / Math.sin(u); case "cot": return 1 / Math.tan(u);
+          case "exp": return Math.exp(u); case "ln": return Math.log(u);
+          case "apow": return Math.pow(n.base, u); case "log": return Math.log(u) / Math.log(n.base);
+          case "arcsin": return Math.asin(u); case "arccos": return Math.acos(u); case "arctan": return Math.atan(u);
+        }
+      }
+    }
+    throw new Error("bad node");
+  }
+
+  // ----- Derivatives -----
+  // ctx: { v: variable, implicit: true if y depends on v, mistake: a named
+  //        student mistake to make on purpose, rules: Set of rules used }
+  const Y = V("Y");   // stands for dy/dv in implicit problems
+  const has = (n, name) => n.k === "v" ? n.name === name : n.k === "+" || n.k === "*" ? n.a.some((t) => has(t, name))
+    : n.k === "/" ? has(n.n, name) || has(n.d, name) : n.k === "^" ? has(n.b, name) || has(n.e, name) : n.k === "f" ? has(n.a, name) : false;
+  const depends = (n, ctx) => has(n, ctx.v) || (ctx.implicit && has(n, "y"));
+  const isPlain = (u, ctx) => u.k === "v" && (u.name === ctx.v || (ctx.implicit && u.name === "y"));
+
+  function D(n, ctx) {
+    if (!depends(n, ctx)) return N(0);
+    switch (n.k) {
+      case "v": return n.name === ctx.v ? N(1) : Y;
+      case "+": return add(...n.a.map((t) => D(t, ctx)));
+      case "*": {
+        const cs = n.a.filter((f) => !depends(f, ctx)), fs = n.a.filter((f) => depends(f, ctx));
+        const c = mul(...cs);
+        if (fs.length === 1) return mul(c, D(fs[0], ctx));
+        ctx.rules.add("product");
+        if (ctx.mistake === "productAdd") return mul(c, ...fs.map((f) => D(f, ctx)));
+        return mul(c, add(...fs.map((f, i) => mul(D(f, ctx), ...fs.filter((_, j) => j !== i)))));
+      }
+      case "/": {
+        if (!depends(n.d, ctx)) return div(D(n.n, ctx), n.d);
+        if (!depends(n.n, ctx) && n.d.k === "^" && isPlain(n.d.b, ctx) && isN(n.d.e)) return D(mul(n.n, pow(n.d.b, N(-n.d.e.p, n.d.e.q))), ctx);
+        if (!depends(n.n, ctx) && isPlain(n.d, ctx)) return D(mul(n.n, pow(n.d, N(-1))), ctx);
+        ctx.rules.add("quotient");
+        const du = D(n.n, ctx), dv = D(n.d, ctx);
+        const top = ctx.mistake === "quotientSign" ? sub(mul(n.n, dv), mul(du, n.d)) : sub(mul(du, n.d), mul(n.n, dv));
+        return div(top, ctx.mistake === "quotientNoSquare" ? n.d : pow(n.d, N(2)));
+      }
+      case "^": {
+        if (!isN(n.e)) throw new Error("variable exponent");
+        const e = R(n.e.p, n.e.q), em = rAdd(e, R(-1));
+        const outer = ctx.mistake === "powerNoReduce" ? mul(N(e.p, e.q), n) : mul(N(e.p, e.q), pow(n.b, N(em.p, em.q)));
+        return mul(outer, inner(n.b, ctx));
+      }
+      case "f": {
+        const u = n.a;
+        let o;
+        const sign = (s) => (ctx.mistake === "trigSign" ? N(1) : N(s));
+        switch (n.f) {
+          case "sin": o = fn("cos", u); break;
+          case "cos": o = mul(sign(-1), fn("sin", u)); break;
+          case "tan": o = pow(fn("sec", u), N(2)); break;
+          case "sec": o = mul(fn("sec", u), fn("tan", u)); break;
+          case "csc": o = mul(sign(-1), fn("csc", u), fn("cot", u)); break;
+          case "cot": o = mul(sign(-1), pow(fn("csc", u), N(2))); break;
+          case "exp": o = fn("exp", u); break;
+          case "ln": o = div(N(1), u); break;
+          case "apow": o = ctx.mistake === "aPowNoLn" ? n : mul(n, fn("ln", N(n.base))); break;
+          case "log": o = ctx.mistake === "logNoLn" ? div(N(1), u) : div(N(1), mul(u, fn("ln", N(n.base)))); break;
+          case "arcsin": case "arccos": case "arctan": {
+            ctx.rules.add("invtrig");
+            const root = div(N(1), pow(sub(N(1), pow(u, N(2))), N(1, 2)));
+            const atan = div(N(1), add(N(1), pow(u, N(2))));
+            const swap = ctx.mistake === "invForm";
+            if (n.f === "arcsin") o = swap ? atan : root;
+            else if (n.f === "arctan") o = swap ? root : atan;
+            else o = ctx.mistake === "invSign" ? root : mul(N(-1), swap ? atan : root);
+            break;
+          }
+        }
+        return mul(o, inner(u, ctx));
+      }
+      case "E": case "n": return N(0);
+    }
+    throw new Error("bad node " + n.k);
+  }
+  // the "times the inside's derivative" part of the chain rule
+  function inner(u, ctx) {
+    if (isPlain(u, ctx)) {
+      if (u.name === "y" && ctx.mistake === "implicitForgetY") return N(1);
+      return D(u, ctx);
+    }
+    ctx.rules.add("chain");
+    if (ctx.mistake === "chainForget") return N(1);
+    return D(u, ctx);
+  }
+
+  const newCtx = (v, implicit = false, mistake = null) => ({ v, implicit, mistake, rules: new Set() });
+  function derivative(n, v, mistake = null) { const ctx = newCtx(v, false, mistake); const d = D(n, ctx); return { d, rules: ctx.rules }; }
+
+  // Implicit: differentiate both sides, then solve for y′.
+  // The derivative is A + B·y′ = 0; so y′ = −A / B.
+  function lin(n) {
+    if (!has(n, "Y")) return [n, N(0)];
+    if (n.k === "v") return [N(0), N(1)];
+    if (n.k === "+") { const parts = n.a.map(lin); return [add(...parts.map((p) => p[0])), add(...parts.map((p) => p[1]))]; }
+    if (n.k === "*") {
+      const i = n.a.findIndex((f) => has(f, "Y")), others = n.a.filter((_, j) => j !== i), [a, b] = lin(n.a[i]);
+      return [mul(...others, a), mul(...others, b)];
+    }
+    if (n.k === "/" && !has(n.d, "Y")) { const [a, b] = lin(n.n); return [div(a, n.d), div(b, n.d)]; }
+    throw new Error("not linear in y′");
+  }
+  function implicit(lhs, rhs, v, mistake = null) {
+    const ctx = newCtx(v, true, ["implicitSign", "implicitFlip"].includes(mistake) ? null : mistake);
+    const dl = D(lhs, ctx), dr = D(rhs, ctx);
+    const [A, B] = lin(sub(dl, dr));
+    if (isZero(B)) return null;
+    let ans;
+    if (mistake === "implicitSign") ans = div(A, B);
+    else if (mistake === "implicitFlip") { if (isZero(A)) return null; ans = div(neg(B), A); }
+    else ans = div(neg(A), B);
+    ctx.rules.add("implicit");
+    return { d: ans, dl, dr, A, B, rules: ctx.rules };
+  }
+
+  // ----- Writing math on the page (HTML) -----
+  const MINUS = "−";
+  const VN = (name) => (name === "theta" ? "θ" : name === "Y" ? "y′" : name);
+  const fracH = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+  const supH = (s) => `<sup>${s}</sup>`;
+  const rootH = (s) => `<span class="rad"><span>√</span><span>${s}</span></span>`;
+  const FNAME = { sin: "sin", cos: "cos", tan: "tan", sec: "sec", csc: "csc", cot: "cot", ln: "ln", arcsin: "arcsin", arccos: "arccos", arctan: "arctan" };
+  const numH = (p, q) => (q === 1 ? String(p) : fracH(p, q)).replace("-", MINUS);
+  const paren = (s) => `(${s})`;
+  const atomic = (n) => n.k === "v" || n.k === "E" || (isN(n) && n.q === 1 && n.p >= 0) || n.k === "f";
+
+  function html(n) {
+    switch (n.k) {
+      case "n": return numH(n.p, n.q);
+      case "E": return "e";
+      case "v": return VN(n.name);
+      case "+": {
+        let s = "";
+        const first = n.a.findIndex((t) => !isNeg(t));   // start with a positive term: 1 − x² rather than −x² + 1
+        const terms = first > 0 ? [n.a[first], ...n.a.filter((_, j) => j !== first)] : n.a;
+        terms.forEach((t, i) => {
+          if (i === 0) { s += html(t); return; }
+          s += isNeg(t) ? ` ${MINUS} ${html(neg(t))}` : ` + ${html(t)}`;
+        });
+        return s;
+      }
+      case "*": return productH(n.a);
+      case "/": return fracH(html(n.n), html(n.d));
+      case "^": return powH(n.b, n.e);
+      case "f": return fnH(n);
+    }
+  }
+  function fnH(n, power) {
+    const arg = html(n.a);
+    if (n.f === "exp") return `e${supH(arg)}`;
+    if (n.f === "apow") return `${n.base}${supH(arg)}`;
+    const name = n.f === "log" ? `log<sub>${n.base}</sub>` : FNAME[n.f];
+    const p = power ? supH(power) : "";
+    if (n.f === "ln" && isN(n.a)) return `ln ${arg}`;
+    return `${name}${p}(${arg})`;
+  }
+  function powH(b, e) {
+    if (isN(e) && e.p < 0) return fracH("1", powH(b, N(-e.p, e.q)));
+    if (isN(e) && e.p === 1 && e.q === 2) return rootH(html(b));
+    const es = isN(e) ? (e.q === 1 ? String(e.p) : `${e.p}/${e.q}`) : html(e);
+    if (b.k === "f" && !["exp", "apow"].includes(b.f) && isN(e) && e.q === 1 && e.p > 0) return fnH(b, es);
+    const bs = atomic(b) && b.k !== "f" ? html(b) : paren(html(b));
+    return bs + supH(es);
+  }
+  // A product: numbers first, anything with a negative power goes underneath
+  function productH(fs) {
+    const top = [], bot = [];
+    let sign = "";
+    fs.forEach((f) => {
+      if (isN(f)) {
+        let p = f.p; if (p < 0) { sign = MINUS; p = -p; }
+        if (p !== 1) top.push(String(p));
+        if (f.q !== 1) bot.push(String(f.q));
+        return;
+      }
+      if (f.k === "^" && isN(f.e) && f.e.p < 0) { bot.push(join([pow(f.b, N(-f.e.p, f.e.q))])); return; }
+      top.push(f);
+    });
+    const t = join(top), b = bot.length ? bot.map((x) => (typeof x === "string" ? x : html(x))).join("") : "";
+    if (b) return sign + fracH(t || "1", b);
+    return sign + (t || "1");
+  }
+  function join(fs) {
+    let s = "";
+    fs.forEach((f, i) => {
+      const piece = typeof f === "string" ? f : f.k === "+" ? paren(html(f)) : html(f);
+      if (i > 0) {
+        const prevIsNum = typeof fs[i - 1] === "string" || isN(fs[i - 1]);
+        const startsDigit = /^[0-9]/.test(piece.replace(/<[^>]+>/g, ""));
+        s += startsDigit ? " · " : prevIsNum ? "" : " ";
+      }
+      s += piece;
+    });
+    return s;
+  }
+
+  // ----- The same thing written for KaTeX (the math typesetter the slides use) -----
+  const TV = (name) => (name === "theta" ? "\\theta" : name === "Y" ? "y'" : name);
+  const TF = { sin: "\\sin", cos: "\\cos", tan: "\\tan", sec: "\\sec", csc: "\\csc", cot: "\\cot", ln: "\\ln", arcsin: "\\arcsin", arccos: "\\arccos", arctan: "\\arctan" };
+  const tfrac = (a, b) => `\\frac{${a}}{${b}}`;
+  // plain parentheses hug the function name (tan(t), not tan (t)); tall ones stretch to fit
+  const tpar = (s) => (/\\frac|\\sqrt|\^\{[^}]*\^/.test(s) ? `\\left(${s}\\right)` : `(${s})`);
+  function tex(n) {
+    switch (n.k) {
+      case "n": return n.q === 1 ? String(n.p) : (n.p < 0 ? "-" : "") + tfrac(Math.abs(n.p), n.q);
+      case "E": return "e";
+      case "v": return TV(n.name);
+      case "+": {
+        const first = n.a.findIndex((t) => !isNeg(t));
+        const terms = first > 0 ? [n.a[first], ...n.a.filter((_, j) => j !== first)] : n.a;
+        return terms.map((t, i) => (i === 0 ? tex(t) : isNeg(t) ? ` - ${tex(neg(t))}` : ` + ${tex(t)}`)).join("");
+      }
+      case "*": return productT(n.a);
+      case "/": return tfrac(tex(n.n), tex(n.d));
+      case "^": return powT(n.b, n.e);
+      case "f": return fnT(n);
+    }
+  }
+  function fnT(n, power) {
+    const arg = tex(n.a);
+    if (n.f === "exp") return `e^{${arg}}`;
+    if (n.f === "apow") return `${n.base}^{${arg}}`;
+    if (n.f === "ln" && isN(n.a)) return `\\ln ${arg}`;
+    const name = n.f === "log" ? `\\log_{${n.base}}` : TF[n.f];
+    return `${name}${power ? `^{${power}}` : ""}${tpar(arg)}`;
+  }
+  function powT(b, e) {
+    if (isN(e) && e.p < 0) return tfrac("1", powT(b, N(-e.p, e.q)));
+    if (isN(e) && e.p === 1 && e.q === 2) return `\\sqrt{${tex(b)}}`;
+    const es = isN(e) ? (e.q === 1 ? String(e.p) : `${e.p}/${e.q}`) : tex(e);
+    if (b.k === "f" && !["exp", "apow"].includes(b.f) && isN(e) && e.q === 1 && e.p > 0) return fnT(b, es);
+    const bs = atomic(b) && b.k !== "f" ? tex(b) : tpar(tex(b));
+    return `${bs}^{${es}}`;
+  }
+  function productT(fs) {
+    const top = [], bot = [];
+    let sign = "";
+    fs.forEach((f) => {
+      if (isN(f)) {
+        let p = f.p; if (p < 0) { sign = "-"; p = -p; }
+        if (p !== 1) top.push(String(p));
+        if (f.q !== 1) bot.push(String(f.q));
+        return;
+      }
+      if (f.k === "^" && isN(f.e) && f.e.p < 0) { bot.push(joinT([pow(f.b, N(-f.e.p, f.e.q))])); return; }
+      top.push(f);
+    });
+    const t = joinT(top), b = bot.join(" ");
+    return sign + (b ? tfrac(t || "1", b) : t || "1");
+  }
+  function joinT(fs) {
+    return fs.map((f, i) => {
+      const piece = typeof f === "string" ? f : f.k === "+" ? tpar(tex(f)) : tex(f);
+      if (i === 0) return piece;
+      return (/^[0-9]/.test(piece) ? " \\cdot " : " ") + piece;   // 5x², x sin(x): KaTeX spaces it like handwriting
+    }).join("");
+  }
+
+  // ----- The same thing as plain text (for screen readers and for typing) -----
+  function text(n) {
+    const T = (x) => text(x);
+    const P = (x) => (x.k === "+" || x.k === "/" || x.k === "*" || (isN(x) && (x.q !== 1 || x.p < 0)) ? `(${T(x)})` : T(x));
+    switch (n.k) {
+      case "n": return n.q === 1 ? String(n.p) : `${n.p}/${n.q}`;
+      case "E": return "e";
+      case "v": return n.name === "Y" ? "y'" : n.name;
+      case "+": return n.a.map((t, i) => (i === 0 ? T(t) : isNeg(t) ? ` - ${P(neg(t))}`.replace(/^ - \((.*)\)$/, (m, x) => ` - (${x})`) : ` + ${T(t)}`)).join("");
+      case "*": return n.a.map((f) => P(f)).join("*");
+      case "/": return `${P(n.n)}/${P(n.d)}`;
+      case "^": return `${n.b.k === "^" || (n.b.k === "f" && ["exp", "apow"].includes(n.b.f)) ? `(${T(n.b)})` : P(n.b)}^${isN(n.e) && n.e.q === 1 && n.e.p >= 0 ? T(n.e) : `(${T(n.e)})`}`;
+      case "f":
+        if (n.f === "exp") return `e^(${T(n.a)})`;
+        if (n.f === "apow") return `${n.base}^(${T(n.a)})`;
+        if (n.f === "log") return `log_${n.base}(${T(n.a)})`;
+        return `${n.f}(${T(n.a)})`;
+    }
+  }
+
+  // ----- Reading what a student types -----
+  const SUPS = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-" };
+  const NAMES = ["arcsin", "arccos", "arctan", "asin", "acos", "atan", "theta", "sqrt", "sin", "cos", "tan", "sec", "csc", "cot", "exp", "log", "ln", "pi"];
+  function parse(input, allowed) {
+    let s = String(input).toLowerCase()
+      .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => "^(" + [...m].map((c) => SUPS[c]).join("") + ")")
+      .replace(/[−–]/g, "-").replace(/[·×]/g, "*").replace(/÷/g, "/").replace(/θ/g, "theta").replace(/π/g, "pi").replace(/√/g, "sqrt")
+      .replace(/\s+/g, " ").trim();
+    let i = 0;
+    const skip = () => { while (s[i] === " ") i++; };
+    const peek = () => { skip(); return s[i]; };
+    function ident() {
+      skip();
+      for (const nm of NAMES) if (s.startsWith(nm, i)) { i += nm.length; return nm; }
+      if (/[a-z]/.test(s[i] || "")) return s[i++];
+      return null;
+    }
+    function expr() {
+      let t = term();
+      for (;;) {
+        const c = peek();
+        if (c === "+") { i++; t = add(t, term()); }
+        else if (c === "-") { i++; t = sub(t, term()); }
+        else return t;
+      }
+    }
+    function term() {
+      let t = unary();
+      for (;;) {
+        const c = peek();
+        if (c === "*") { i++; t = mul(t, unary()); }
+        else if (c === "/") { i++; t = div(t, unary()); }
+        else if (c && /[0-9a-z(.]/.test(c)) t = mul(t, power());   // 2x, x sin(x), (x+1)(x-1)
+        else return t;
+      }
+    }
+    function unary() { if (peek() === "-") { i++; return neg(unary()); } if (peek() === "+") { i++; return unary(); } return power(); }
+    function power() {
+      const b = primary();
+      if (peek() === "^") { i++; const e = unary(); return mkPow(b, e); }
+      return b;
+    }
+    function mkPow(b, e) {
+      if (b.k === "E") return fn("exp", e);
+      if (isN(b) && b.q === 1 && b.p > 0 && !isN(e)) return fn("apow", e, b.p);
+      if (isN(e)) return pow(b, e);
+      return { k: "^", b, e };
+    }
+    function number() { skip(); const m = /^\d*\.?\d+/.exec(s.slice(i)); if (!m) return null; i += m[0].length; const x = parseFloat(m[0]); return Number.isInteger(x) ? N(x) : decimal(x); }
+    function decimal(x) { const q = 10 ** (String(x).split(".")[1] || "").length; return N(Math.round(x * q), q); }
+    function primary() {
+      const c = peek();
+      if (c === "(") { i++; const e = expr(); if (peek() !== ")") throw new Error("missing )"); i++; return e; }
+      if (c === "|") { throw new Error("abs"); }
+      const num = number(); if (num) return num;
+      const id = ident();
+      if (!id) throw new Error("unexpected " + (s[i] || "end"));
+      if (id === "e") return E;
+      if (id === "pi") return N(355, 113);   // only used for checking values
+      if (id === "theta" || id.length === 1) {
+        if (allowed && !allowed.includes(id)) throw new Error(`use ${allowed.map(VN).join(" and ")}`);
+        return V(id);
+      }
+      // a function
+      let name = { asin: "arcsin", acos: "arccos", atan: "arctan" }[id] || id, base, fpow = null;
+      if (name === "log") {
+        if (s[i] === "_") i++;
+        const b = number(); base = b ? val(b) : 10;
+      }
+      if (peek() === "^") {   // sin^2(x) or sin^-1(x)
+        i++; const save = i; const e = unary();
+        if (isN(e) && e.p === -1 && e.q === 1 && ["sin", "cos", "tan"].includes(name)) name = "arc" + name;
+        else fpow = e;
+        if (save === i) throw new Error("power");
+      }
+      const arg = peek() === "(" ? primary() : power();
+      let out;
+      if (name === "sqrt") out = pow(arg, N(1, 2));
+      else if (name === "exp") out = fn("exp", arg);
+      else if (name === "log") out = fn("log", arg, base);
+      else out = fn(name, arg);
+      return fpow ? mkPow(out, fpow) : out;
+    }
+    const out = expr();
+    if (peek() !== undefined) throw new Error("unexpected " + s[i]);
+    return out;
+  }
+
+  return { tex, N, V, E, R, add, mul, div, pow, fn, neg, sub, evaluate, derivative, implicit, html, text, parse, has, Y, isN, key, newCtx, D };
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const { N, V, E, add, mul, div, pow, fn, neg, sub, evaluate, derivative, implicit, tex: html, text, parse, has, isN, D, newCtx } = DerivEngine;
+  const $ = (id) => document.getElementById(id);
+  // All math goes through KaTeX, the same typesetter as the slideshows.
+  // "big" uses display style, so fractions are full size.
+  const M = (t, big = true) => katex.renderToString((big ? "\\displaystyle " : "") + t, { throwOnError: false });
+  const TL = (v) => (v === "theta" ? "\\theta" : v);   // the letter, written for KaTeX
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const setting = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((b) => b.value);
+  const LETTER = (v) => (v === "theta" ? "θ" : v);
+
+  const RULE_NAMES = { product: "Product rule", quotient: "Quotient rule", chain: "Chain rule", invtrig: "Inverse trig derivative", implicit: "Implicit differentiation", basic: "Only the basic rules" };
+
+  // =========================================================
+  // Building problems
+  // =========================================================
+  // One simple function of the letter, from a family that's switched on
+  const TRIG = ["trig1", "trig2"];
+  function piece(v, fams, avoid = [], positive = false) {
+    const pool = fams.filter((f) => !avoid.includes(f));
+    const fam = pick(pool.length ? pool : fams), x = V(v);
+    let node;
+    if (fam === "powers") node = pick([() => pow(x, N(ri(2, 5))), () => pow(x, N(ri(2, 4))), () => pow(x, N(1, 2)), () => pow(x, N(positive ? 3 : -1)), () => pow(x, N(positive ? 2 : -2))])();
+    if (fam === "trig1") node = fn(pick(["sin", "cos", "tan"]), x);
+    if (fam === "trig2") node = fn(pick(["sec", "csc", "cot"]), x);
+    if (fam === "explog") node = pick([() => fn("exp", x), () => fn("exp", x), () => fn("ln", x), () => fn("ln", x), () => fn("apow", x, pick([2, 3, 5, 10])), () => fn("log", x, pick([2, 3, 10]))])();
+    return { node, fam };
+  }
+  // A polynomial "inside" for the chain rule
+  function insidePoly(v) {
+    const x = V(v);
+    return pick([
+      () => mul(N(ri(2, 6)), x),
+      () => add(pow(x, N(2)), N(ri(1, 5))),
+      () => add(mul(N(ri(2, 4)), pow(x, N(2))), N(ri(1, 3))),
+      () => add(pow(x, N(3)), N(ri(1, 4))),
+      () => sub(mul(N(ri(2, 5)), x), N(ri(1, 4))),
+      () => pow(x, N(ri(2, 3))),
+    ])();
+  }
+  // An "outside" function for the chain rule
+  function outside(fams, u, friendly = false) {
+    const fam = pick(friendly ? fams.filter((f) => f !== "trig2").concat(fams.includes("trig2") && fams.length === 1 ? ["trig2"] : []) : fams);
+    if (fam === "powers" && u.k === "^") u = add(u, N(ri(1, 4)));   // (x²)⁴ would just be x⁸
+    if (friendly && fam === "trig1") return fn(pick(["sin", "cos"]), u);
+    if (fam === "powers") return pick([() => pow(u, N(ri(2, 5))), () => pow(u, N(1, 2)), () => pow(u, N(ri(2, 4)))])();
+    if (fam === "trig1") return fn(pick(["sin", "cos", "tan"]), u);
+    if (fam === "trig2") return fn(pick(["sec", "csc", "cot"]), u);
+    return pick([() => fn("exp", u), () => fn("exp", u), () => fn("ln", u), () => fn("apow", u, pick([2, 3])), () => fn("log", u, pick([2, 10]))])();
+  }
+  const withCoef = (n) => (Math.random() < 0.4 ? mul(N(ri(2, 6)), n) : n);
+
+  // Apply a list of rules, outermost first: ["product", "chain"] → x²·sin(3x)
+  function build(seq, v, fams) {
+    const x = V(v);
+    if (!seq.length) return piece(v, fams).node;
+    const [r, ...rest] = seq;
+    if (r === "basic") {
+      const terms = [];
+      const k = ri(2, 3);
+      const used = [];
+      for (let i = 0; i < k; i++) { const p = piece(v, fams, used); used.push(p.fam); terms.push(mul(N(pick([1, 2, 3, 4, 5, -2, -3])), p.node)); }
+      if (Math.random() < 0.5) terms.push(N(ri(1, 9)));
+      return add(...terms);
+    }
+    if (r === "product") {
+      const nonPow = fams.filter((f) => f !== "powers");
+      // only powers on: x²·x³ would just be x⁵, so use two binomials instead
+      const binomial = () => pick([() => add(pow(x, N(ri(2, 4))), N(ri(1, 5))), () => sub(pow(x, N(ri(2, 3))), mul(N(ri(2, 4)), x)), () => add(mul(N(ri(2, 5)), x), N(ri(1, 4)))])();
+      if (!rest.length) {
+        if (!nonPow.length) return mul(binomial(), binomial());
+        const o = piece(v, nonPow);
+        const other = o.node;
+        // never two trig functions together (cos·csc is just cot in disguise)
+        const rest2 = nonPow.filter((f) => f !== o.fam && !(TRIG.includes(o.fam) && TRIG.includes(f)));
+        const first = fams.includes("powers") && (Math.random() < 0.6 || !rest2.length) ? withCoef(pow(x, N(ri(2, 4)))) : piece(v, rest2.length ? rest2 : nonPow).node;
+        return Math.random() < 0.5 ? mul(first, other) : mul(other, first);
+      }
+      const a = build(rest, v, fams);
+      const b = fams.includes("powers") && Math.random() < 0.6 ? pow(x, N(ri(1, 3))) : (nonPow.length ? piece(v, nonPow, [], true).node : binomial());
+      return Math.random() < 0.5 ? mul(withCoef(b), a) : mul(a, b);
+    }
+    if (r === "quotient") {
+      const tp = rest.length ? null : piece(v, fams, [], true);
+      const top = rest.length ? build(rest, v, fams) : withCoef(tp.node);
+      const bottoms = [() => add(x, N(ri(1, 5))), () => add(pow(x, N(2)), N(ri(1, 4))), () => sub(x, N(ri(1, 4)))];
+      if (fams.includes("trig1") && !(tp && TRIG.includes(tp.fam))) bottoms.push(() => fn(pick(["sin", "cos"]), x));
+      if (fams.includes("explog")) bottoms.push(() => fn("exp", x), () => fn("ln", x));
+      if (fams.includes("powers")) bottoms.push(() => add(pow(x, N(3)), N(1)));
+      return div(top, pick(bottoms)());
+    }
+    if (r === "chain") {
+      // chain inside chain: like sin²(3x) or e^(cos 2x), using friendly functions
+      const u = rest.length ? outside(fams, insidePoly(v), true) : insidePoly(v);
+      return withCoef(outside(fams, u, rest.length > 0));
+    }
+    if (r === "invtrig") {
+      // inverse trig of a simple inside: arctan(3x), arcsin(x²)
+      const u = rest.length && rest[0] === "chain" ? pick([() => mul(N(ri(2, 5)), x), () => pow(x, N(2)), () => pow(x, N(2)), () => fn("exp", x)])() : x;
+      return withCoef(fn(pick(["arcsin", "arccos", "arctan", "arctan"]), u));
+    }
+    throw new Error("rule " + r);
+  }
+
+  // Implicit problems, by level. Each needs some rules and some function families.
+  function implicitProblem(level, v, fams, rules) {
+    const x = V(v), y = V("y"), c = () => N(ri(2, 9));
+    const T = [
+      { lv: 1, need: [], make: () => [add(pow(x, N(2)), pow(y, N(2))), N(pick([4, 9, 16, 25]))] },
+      { lv: 1, need: [], make: () => [add(pow(x, N(3)), pow(y, N(3))), c()] },
+      { lv: 1, need: [], make: () => [pow(y, N(2)), add(pow(x, N(3)), mul(N(ri(2, 4)), x))] },
+      { lv: 1, need: [], make: () => [add(mul(N(ri(2, 4)), pow(x, N(2))), mul(N(ri(2, 5)), pow(y, N(2)))), c()] },
+      { lv: 2, need: ["product"], make: () => [add(pow(x, N(2)), mul(x, y), pow(y, N(2))), c()] },
+      { lv: 2, need: ["product"], make: () => [mul(x, pow(y, N(ri(2, 3)))), add(x, N(ri(1, 5)))] },
+      { lv: 2, need: ["product"], make: () => [add(pow(x, N(3)), pow(y, N(3))), mul(N(ri(2, 6)), x, y)] },
+      { lv: 2, need: [], fam: "trig1", make: () => [add(fn("sin", y), pow(x, N(2))), y] },
+      { lv: 2, need: [], fam: "trig1", make: () => [add(fn("cos", y), x), pow(y, N(2))] },
+      { lv: 2, need: [], fam: "explog", make: () => [fn("exp", y), add(pow(x, N(2)), y)] },
+      { lv: 2, need: [], fam: "explog", make: () => [add(fn("ln", y), mul(N(ri(2, 4)), x)), pow(y, N(2))] },
+      { lv: 3, need: ["product"], fam: "explog", make: () => [mul(x, fn("exp", y)), add(x, y)] },
+      { lv: 3, need: ["product"], fam: "trig1", make: () => [mul(pow(x, N(2)), fn("sin", y)), add(y, N(1))] },
+      { lv: 3, need: ["chain", "product"], fam: "trig1", make: () => [fn("sin", mul(x, y)), x] },
+      { lv: 3, need: ["chain"], make: () => [pow(add(x, y), N(2)), add(mul(N(ri(2, 5)), x), N(1))] },
+      { lv: 3, need: ["chain", "product"], fam: "explog", make: () => [fn("exp", mul(x, y)), add(x, mul(N(2), y))] },
+      { lv: 3, need: ["product", "quotient"], make: () => [div(x, y), add(pow(x, N(2)), y)] },
+      { lv: 3, need: ["invtrig"], make: () => [fn("arctan", y), add(pow(x, N(2)), y)] },
+    ];
+    const ok = T.filter((t) => t.lv <= level && t.need.every((r) => rules.includes(r)) && (!t.fam || fams.includes(t.fam)));
+    const top = ok.filter((t) => t.lv === Math.max(...ok.map((q) => q.lv)));
+    const tpl = pick(Math.random() < 0.65 ? top : ok);
+    const [lhs, rhs] = tpl.make();
+    return { implicit: true, v, lhs, rhs };
+  }
+
+  // Sample points where the problem and its answer both make sense
+  function samplePoints(p) {
+    const pts = [];
+    for (let t = 0; t < 400 && pts.length < 6; t++) {
+      const xv = Math.random() < 0.6 ? 0.05 + Math.random() * 0.9 : -2 + Math.random() * 4;
+      const env = { [p.v]: xv };
+      if (p.implicit) env.y = 0.3 + Math.random() * 1.6;
+      try {
+        const a = evaluate(p.answer, env);
+        const f = p.implicit ? 0 : evaluate(p.f, env);
+        if (Number.isFinite(a) && Number.isFinite(f) && Math.abs(a) < 1e4 && Math.abs(f) < 1e4) pts.push(env);
+        else if (Number.isFinite(a) && Math.abs(a) >= 1e4) return [];   // too steep to be a fair problem
+      } catch (e) { /* skip */ }
+    }
+    return pts;
+  }
+
+  function levelSeq(level, rules) {
+    const big = rules.filter((r) => ["product", "quotient", "chain", "invtrig"].includes(r));
+    const basic = rules.includes("basic");
+    let L = level === 3 ? pick([1, 2, 2, 3, 3]) : level;
+    if (!big.length) return ["basic"];
+    if (L === 1) return basic && Math.random() < 1 / (big.length + 1) ? ["basic"] : [pick(big)];
+    let seq = shuffle(big).slice(0, L);
+    while (seq.length < L) seq.push(pick(big));
+    // nest them the way textbooks do: product/quotient outside, then inverse trig, chain innermost
+    const ORDER = { product: 0, quotient: 0, invtrig: 1, chain: 2 };
+    return seq.sort((a, b) => ORDER[a] - ORDER[b]);
+  }
+
+  let lastKey = "";
+  function makeProblem() {
+    const level = +setting("level"), rules = checked("rule"), fams = checked("fam");
+    const letters = setting("letters") === "x" ? ["x"] : ["x", "t", "y", "theta"];
+    const allowed = new Set(rules);
+    const explicitRules = rules.filter((r) => r !== "implicit");
+    for (let tries = 0; tries < 200; tries++) {
+      let p;
+      const doImplicit = rules.includes("implicit") && (!explicitRules.length || Math.random() < 1 / (explicitRules.length + 1));
+      if (doImplicit) {
+        const v = setting("letters") === "x" ? "x" : pick(["x", "x", "t", "theta"]);
+        p = implicitProblem(level, v, fams, rules);
+        const r = implicit(p.lhs, p.rhs, v);
+        if (!r) continue;
+        Object.assign(p, { answer: r.d, rules: r.rules, dl: r.dl, dr: r.dr, A: r.A, B: r.B });
+      } else {
+        const v = pick(letters);
+        const seq = levelSeq(level, explicitRules);
+        const f = build(seq, v, fams);
+        const r = derivative(f, v);
+        p = { implicit: false, v, f, answer: r.d, rules: r.rules, seq };
+        const used = [...r.rules];
+        if (used.some((u) => !allowed.has(u))) continue;
+        const bigOn = explicitRules.filter((u) => u !== "basic").length;
+        if (level === 1 && used.length > 1) continue;
+        if (level === 2 && (used.length > 2 || used.length < Math.min(2, bigOn))) continue;
+        if (!used.length && !rules.includes("basic")) continue;
+        if (isN(r.d)) continue;
+        const dvals = samplePoints({ v, f, answer: r.d, implicit: false }).map((env) => evaluate(r.d, env));
+        if (dvals.length && dvals.every((y) => Math.abs(y) < 1e-9)) continue;   // like sec·cos = 1: the derivative is secretly 0
+      }
+      p.key = p.implicit ? text(p.lhs) + "=" + text(p.rhs) : text(p.f);
+      if (p.key === lastKey) continue;
+      p.points = samplePoints(p);
+      if (p.points.length < 4) continue;
+      lastKey = p.key;
+      return p;
+    }
+    throw new Error("no problem found");
+  }
+
+  // =========================================================
+  // Comparing answers by value
+  // =========================================================
+  function prints(n, pts) {
+    return pts.map((env) => { try { const x = evaluate(n, env); return Number.isFinite(x) ? x : NaN; } catch (e) { return NaN; } });
+  }
+  function sameValues(a, b) {
+    let compared = 0;
+    for (let i = 0; i < a.length; i++) {
+      if (Number.isNaN(a[i]) !== Number.isNaN(b[i])) return false;
+      if (Number.isNaN(a[i])) continue;
+      if (Math.abs(a[i] - b[i]) > 1e-6 * Math.max(1, Math.abs(a[i]))) return false;
+      compared++;
+    }
+    return compared >= 3;
+  }
+  // For implicit answers that only match on the curve itself (they used the equation to simplify)
+  function curvePoints(p) {
+    const F = sub(p.lhs, p.rhs), Fy = D(F, { v: "y", implicit: false, mistake: null, rules: new Set() });
+    const pts = [];
+    for (let t = 0; t < 60 && pts.length < 5; t++) {
+      const xv = 0.1 + Math.random() * 1.8;
+      let yv = pick([0.5, 1, 1.5, 2, 3, -1]);
+      for (let k = 0; k < 40; k++) {
+        const env = { [p.v]: xv, y: yv };
+        const f = evaluate(F, env), d = evaluate(Fy, env);
+        if (!Number.isFinite(f) || !Number.isFinite(d) || d === 0) break;
+        yv -= f / d;
+      }
+      const env = { [p.v]: xv, y: yv };
+      try { if (Math.abs(evaluate(F, env)) < 1e-9 && Number.isFinite(evaluate(p.answer, env))) pts.push(env); } catch (e) { /* skip */ }
+    }
+    return pts;
+  }
+  function equalToAnswer(n, p) {
+    if (sameValues(prints(n, p.points), prints(p.answer, p.points))) return true;
+    if (p.implicit) { const cp = curvePoints(p); return cp.length >= 3 && sameValues(prints(n, cp), prints(p.answer, cp)); }
+    return false;
+  }
+
+  // =========================================================
+  // Wrong answers built from real mistakes, with a note for each
+  // =========================================================
+  const NOTES = {
+    chainForget: "That's what you get if you forget the chain rule: multiply by the derivative of the inside.",
+    productAdd: "The derivative of a product isn't the product of the derivatives. Use u′v + uv′.",
+    quotientSign: "The quotient rule's top is subtracted in a set order: u′v − uv′ (\"low d-high minus high d-low\").",
+    quotientNoSquare: "The bottom of the quotient rule is squared: v².",
+    trigSign: "Check the sign: the derivatives of cos, csc, and cot all start with a minus.",
+    powerNoReduce: "Power rule: bring the exponent down, then lower the exponent by 1.",
+    aPowNoLn: "aˣ needs an extra factor of ln a: d/dx[aˣ] = aˣ · ln a.",
+    logNoLn: "log_b x needs ln b underneath: d/dx[log_b x] = 1/(x ln b).",
+    invSign: "arccos has a minus sign: d/dx[arccos u] = −u′/√(1 − u²).",
+    invForm: "Those inverse trig formulas got switched: arcsin → 1/√(1 − u²), arctan → 1/(1 + u²).",
+    implicitSign: "Moving the other terms across the equals sign flips their sign. Check the minus.",
+    implicitFlip: "Divide by what multiplies y′, not by the other terms.",
+    implicitForgetY: "Every y term needs a y′ when you differentiate it. That's the chain rule.",
+    notDifferentiated: "That's the original function, not its derivative.",
+    filler: "",
+  };
+  const MISTAKES = ["chainForget", "productAdd", "quotientSign", "quotientNoSquare", "trigSign", "powerNoReduce", "aPowNoLn", "logNoLn", "invSign", "invForm"];
+  const IMPLICIT_MISTAKES = ["implicitSign", "implicitFlip", "implicitForgetY", "productAdd", "chainForget", "trigSign"];
+
+  function mistakeAnswers(p) {
+    const out = [];
+    const list = p.implicit ? IMPLICIT_MISTAKES : MISTAKES;
+    list.forEach((m) => {
+      try {
+        const r = p.implicit ? implicit(p.lhs, p.rhs, p.v, m) : derivative(p.f, p.v, m);
+        if (r) out.push({ node: r.d, why: m });
+      } catch (e) { /* not possible for this problem */ }
+    });
+    return out;
+  }
+  function fillers(node) {
+    const out = [{ node: neg(node), why: "filler" }, { node: mul(N(2), node), why: "filler" }];
+    if (node.k === "+" && node.a.length > 1) {
+      out.push({ node: add(...node.a.slice(1)), why: "filler" });
+      out.push({ node: add(...node.a.slice(0, -1), neg(node.a[node.a.length - 1])), why: "filler" });
+    }
+    out.push({ node: mul(N(1, 2), node), why: "filler" }, { node: mul(N(3), node), why: "filler" }, { node: add(node, N(1)), why: "filler" }, { node: mul(N(-2), node), why: "filler" });
+    return out;
+  }
+  // Pick n different options: the right one first, then mistakes, then fillers
+  function options(right, wrongs, n, pts) {
+    const chosen = [{ node: right, right: true, why: "" }];
+    const fps = [prints(right, pts)];
+    for (const w of wrongs) {
+      if (chosen.length >= n) break;
+      const fp = prints(w.node, pts);
+      if (fp.filter((x) => !Number.isNaN(x)).length < 3) continue;
+      if (fps.some((f) => sameValues(f, fp))) continue;
+      chosen.push({ ...w, right: false });
+      fps.push(fp);
+    }
+    return chosen;
+  }
+
+  // =========================================================
+  // Describing the problem: hints and worked steps
+  // =========================================================
+  const dv = (v) => `d/d${LETTER(v)}`;
+  const isPlainVar = (u, v) => u.k === "v" && u.name === v;
+  const dependsOn = (n, v) => has(n, v);
+  function split(n, v) {   // strip a number in front: 3·sin(x²) → [3, sin(x²)]
+    if (n.k === "*" && isN(n.a[0])) { const rest = n.a.slice(1); return [n.a[0], rest.length === 1 ? rest[0] : { k: "*", a: rest }]; }
+    return [N(1), n];
+  }
+  // What's the outermost rule for this piece?
+  function topRule(n, v) {
+    const [, core] = split(n, v);
+    if (core.k === "+") return { rule: "sum", core };
+    if (core.k === "*") {
+      const fs = core.a.filter((f) => dependsOn(f, v));
+      if (fs.length >= 2) return { rule: "product", core, u: fs[0], w: mul(...core.a.filter((f) => f !== fs[0])) };
+      return topRule(fs[0], v);
+    }
+    if (core.k === "/") {
+      if (!dependsOn(core.d, v)) return topRule(core.n, v);
+      const simplePow = !dependsOn(core.n, v) && (isPlainVar(core.d, v) || (core.d.k === "^" && isPlainVar(core.d.b, v)));
+      if (simplePow) return { rule: "basic", core };
+      return { rule: "quotient", core, u: core.n, w: core.d };
+    }
+    if (core.k === "^" && !isPlainVar(core.b, v)) return { rule: "chain", core, inside: core.b };
+    if (core.k === "f" && !isPlainVar(core.a, v) && dependsOn(core.a, v)) return { rule: "chain", core, inside: core.a };
+    if (core.k === "f" && core.f.startsWith("arc")) return { rule: "invtrig", core };
+    return { rule: "basic", core };
+  }
+  // Replace the inside with u, to talk about "the outside"
+  function swapInside(n, inside) {
+    if (DerivEngine.key(n) === DerivEngine.key(inside)) return V("u");
+    if (n.k === "^") return { ...n, b: swapInside(n.b, inside) };
+    if (n.k === "f") return { ...n, a: swapInside(n.a, inside) };
+    return n;
+  }
+  function putBack(n, inside) {
+    if (n.k === "v" && n.name === "u") return inside;
+    if (n.k === "+") return add(...n.a.map((t) => putBack(t, inside)));
+    if (n.k === "*") return mul(...n.a.map((t) => putBack(t, inside)));
+    if (n.k === "/") return div(putBack(n.n, inside), putBack(n.d, inside));
+    if (n.k === "^") return pow(putBack(n.b, inside), n.e);
+    if (n.k === "f") return { ...n, a: putBack(n.a, inside) };
+    return n;
+  }
+  // The outside's derivative with the inside left alone, e.g. cos(x²) for sin(x²)
+  function outsideDerivative(core, inside, mistake = null) {
+    const outer = swapInside(core, inside);
+    return putBack(derivative(outer, "u", mistake).d, inside);
+  }
+  const d = (n, v) => derivative(n, v).d;
+  const par = (n) => (n.k === "+" ? `\\left(${html(n)}\\right)` : html(n));
+
+  function hint(p) {
+    if (p.implicit) return `Take ${dv(p.v)} of both sides. Each time you differentiate a y term, multiply by y′ (that's dy/d${LETTER(p.v)}). Then gather the y′ terms on one side and divide.`;
+    const t = topRule(p.f, p.v);
+    if (t.rule === "product") return `This is a product. Let u = ${M(html(t.u))} and v = ${M(html(t.w))}. Then use (uv)′ = u′v + uv′.`;
+    if (t.rule === "quotient") return `This is a quotient. Top: ${M(html(t.u))}. Bottom: ${M(html(t.w))}. Use (u′v − uv′) / v², "low d-high minus high d-low, over low squared."`;
+    if (t.rule === "chain") return `There's a function inside a function. Inside: ${M(html(t.inside))}. Take the outside's derivative, leave the inside alone, then multiply by the inside's derivative.`;
+    if (t.rule === "invtrig") return "Use the inverse trig formulas: arcsin → 1/√(1 − u²), arccos → −1/√(1 − u²), arctan → 1/(1 + u²).";
+    if (t.rule === "sum") return "Take the derivative of each term separately. Numbers in front just come along, and a constant term's derivative is 0.";
+    return "This only needs a basic rule. Open the rules card if you need a reminder.";
+  }
+
+  // Worked steps, nested for pieces that need their own rule
+  function explain(n, v, depth = 0) {
+    const lines = [];
+    const [c, core] = split(n, v);
+    const t = topRule(n, v);
+    if (!isN(c) || c.p !== 1 || c.q !== 1) if (t.rule !== "sum") lines.push(`The number ${M(html(c))} in front just comes along.`);
+    // explain a piece only if it needs a real rule (not for something like t + 3)
+    const sub = (piece) => (topRule(piece, v).rule === "basic" || depth > 2 || !derivative(piece, v).rules.size ? "" : `<ul>${explain(piece, v, depth + 1).map((l) => `<li>${l}</li>`).join("")}</ul>`);
+    if (t.rule === "sum") {
+      const items = core.a.map((term) => dependsOn(term, v) ? `${M(`\\frac{d}{d${TL(v)}}\\left[${html(term)}\\right] = ${html(d(term, v))}`)}${sub(term)}` : `${M(html(term))} is a constant, so its derivative is 0.`);
+      lines.push(`Take each term separately:<ul>${items.map((x) => `<li>${x}</li>`).join("")}</ul>`);
+    } else if (t.rule === "product") {
+      const du = d(t.u, v), dw = d(t.w, v);
+      lines.push(`Product rule with u = ${M(html(t.u))} and v = ${M(html(t.w))}.`);
+      lines.push(`u′ = ${M(html(du))}${sub(t.u)}`);
+      lines.push(`v′ = ${M(html(dw))}${sub(t.w)}`);
+      lines.push(`u′v + uv′ = ${M(`${par(du)} \\cdot ${par(t.w)} + ${par(t.u)} \\cdot ${par(dw)}`)}`);
+    } else if (t.rule === "quotient") {
+      const du = d(t.u, v), dw = d(t.w, v);
+      lines.push(`Quotient rule with top u = ${M(html(t.u))} and bottom v = ${M(html(t.w))}.`);
+      lines.push(`u′ = ${M(html(du))}${sub(t.u)}`);
+      lines.push(`v′ = ${M(html(dw))}${sub(t.w)}`);
+      lines.push(`(u′v − uv′) / v² = ${M(`\\frac{${par(du)} \\cdot ${par(t.w)} - ${par(t.u)} \\cdot ${par(dw)}}{\\left(${html(t.w)}\\right)^{2}}`)}`);
+    } else if (t.rule === "chain") {
+      const outer = swapInside(t.core, t.inside);
+      lines.push(`Chain rule. Outside: ${M(html(outer))}, with inside u = ${M(html(t.inside))}.`);
+      lines.push(`Outside's derivative, inside left alone: ${M(html(outsideDerivative(t.core, t.inside)))}`);
+      lines.push(`Inside's derivative: u′ = ${M(html(d(t.inside, v)))}${sub(t.inside)}`);
+      lines.push("Multiply them together.");
+    } else {
+      lines.push(`Basic rule: ${M(`\\frac{d}{d${TL(v)}}\\left[${html(core)}\\right] = ${html(d(core, v))}`)}`);
+    }
+    if (depth === 0) lines.push(`<strong>Answer:</strong> ${M(html(d(n, v)))}`);
+    return lines;
+  }
+  function explainImplicit(p) {
+    const Yh = `y′`;
+    return [
+      `Take ${dv(p.v)} of both sides. Every y term picks up a ${Yh} (chain rule).`,
+      `Left side: ${M(html(p.dl))}`,
+      `Right side: ${M(html(p.dr))}`,
+      `Gather the ${Yh} terms on one side: ${M(`y' \\left(${html(p.B)}\\right) = ${html(neg(p.A))}`)}`,
+      `Divide: ${M(`\\frac{dy}{d${TL(p.v)}} = ${html(p.answer)}`)}`,
+    ];
+  }
+  function workedHTML(p) {
+    const lines = p.implicit ? explainImplicit(p) : explain(p.f, p.v);
+    return `<details class="worked" open><summary>Worked steps</summary><ol>${lines.map((l) => `<li>${l}</li>`).join("")}</ol></details>`;
+  }
+
+  // =========================================================
+  // State and drawing
+  // =========================================================
+  let current = null, answered = false, problemCount = 0, chosenRules = [], stepState = null;
+  const stats = { correct: 0, attempted: 0, streak: 0 };
+
+  const askText = (p) => (p.implicit ? `Find dy/d${LETTER(p.v)}.` : `Find f′(${LETTER(p.v)}).`);
+  const answerLead = (p) => (p.implicit ? `dy/d${LETTER(p.v)} =` : `f′(${LETTER(p.v)}) =`);
+  const leadTex = (p) => (p.implicit ? `\\frac{dy}{d${TL(p.v)}} =` : `f'(${TL(p.v)}) =`);
+
+  function newProblem() {
+    current = makeProblem();
+    answered = false;
+    chosenRules = [];
+    stepState = null;
+    problemCount++;
+    $("probNum").textContent = problemCount;
+    hideFeedback();
+    $("hintBox").hidden = true;
+    $("hintBtn").hidden = false;
+    draw();
+  }
+
+  function draw() {
+    const p = current, mode = setting("mode");
+    const expr = p.implicit ? `${html(p.lhs)} = ${html(p.rhs)}` : `f(${TL(p.v)}) = ${html(p.f)}`;
+    $("given").innerHTML = `<div class="expr">${M(expr)}</div><p class="ask">${askText(p)}</p>` +
+      (p.implicit ? `<p class="note">y depends on ${LETTER(p.v)}. Answer in terms of ${LETTER(p.v)} and y.</p>` : "");
+    $("checkBtn").hidden = !(mode === "type" || mode === "name");
+    $("nextBtn").textContent = "Skip and show answer";
+    $("answerArea").innerHTML = "";
+    if (mode === "pick4" || mode === "pick6") drawPick(mode === "pick4" ? 4 : 6);
+    else if (mode === "type") drawType();
+    else if (mode === "name") drawName();
+    else drawSteps();
+  }
+
+  // ----- Pick -----
+  function drawPick(n) {
+    const p = current;
+    $("prompt").textContent = "Which is the derivative?";
+    $("instructions").textContent = "Pick one. Any wrong pick comes with a note on the mistake it shows.";
+    const opts = options(p.answer, [...shuffle(mistakeAnswers(p)), ...fillers(p.answer), { node: p.implicit ? N(0) : p.f, why: "notDifferentiated" }], n, p.points);
+    const box = document.createElement("div");
+    box.className = "choices";
+    shuffle(opts).forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice"; b.dataset.right = String(o.right); b.dataset.why = o.why;
+      b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span>${M(html(o.node))}`;
+      b.setAttribute("aria-label", text(o.node));
+      b.addEventListener("click", () => {
+        if (answered) return;
+        markChoices(box, b);
+        finish(o.right, false, o.right ? "" : NOTES[o.why]);
+      });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+    fitChoices(box);
+  }
+  // Make long answers fit: first one column, then slightly smaller math
+  function fitChoices(box) {
+    const over = (el) => el.scrollWidth > el.clientWidth + 1;
+    const btns = [...box.querySelectorAll(".choice")];
+    if (btns.some(over)) box.classList.add("wide");
+    btns.forEach((b) => { for (let size = 0.92; over(b) && size >= 0.56; size -= 0.06) b.style.fontSize = size + "em"; });
+  }
+  function markChoices(box, chosen) {
+    box.querySelectorAll(".choice").forEach((x) => {
+      x.disabled = true;
+      if (x.dataset.right === "true") x.classList.add("is-right");
+      else if (x === chosen) x.classList.add("is-wrong");
+      else x.classList.add("is-dim");
+    });
+  }
+
+  // ----- Type -----
+  function drawType() {
+    const p = current;
+    $("prompt").textContent = "Type the derivative.";
+    $("instructions").textContent = p.implicit ? `Use ${LETTER(p.v)} and y. It doesn't need to be simplified.` : "It doesn't need to be simplified. Any equal form counts.";
+    $("answerArea").innerHTML = `<div class="type-lead">${M(leadTex(p), false)}
+      <label class="sr-only" for="typeInput">Your answer</label>
+      <input id="typeInput" class="type-input" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="Example: 3x^2 sin(x) + x^3 cos(x)"></div>
+      <p class="preview" id="preview" aria-live="polite"></p>
+      <p class="type-help">Use <code>^</code> for powers, <code>*</code> or a space to multiply, <code>/</code> to divide (with parentheses: <code>(2x)/(x^2+1)</code>).
+      Functions: <code>sin(x)</code>, <code>sec(x)^2</code>, <code>e^(3x)</code>, <code>ln(x)</code>, <code>log_2(x)</code>, <code>sqrt(x)</code>, <code>arctan(x)</code> or <code>tan^-1(x)</code>. Type <code>theta</code> for θ. Press Enter to check.</p>`;
+    const input = $("typeInput");
+    const allowed = p.implicit ? [p.v, "y"] : [p.v];
+    input.addEventListener("input", () => {
+      try { const n = parse(input.value, allowed); $("preview").innerHTML = input.value.trim() ? "= " + M(html(n)) : ""; }
+      catch (e) { $("preview").innerHTML = ""; }
+    });
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); answered ? newProblem() : checkTyped(); } });
+    if (window.matchMedia("(hover: hover)").matches) setTimeout(() => input.focus(), 0);
+  }
+  function checkTyped() {
+    if (answered) return;
+    const p = current, raw = $("typeInput").value.trim();
+    if (!raw) { showFeedback(false, "Type an answer first."); return; }
+    let n;
+    try { n = parse(raw, p.implicit ? [p.v, "y"] : [p.v]); }
+    catch (e) {
+      const m = String(e.message);
+      showFeedback(false, m.startsWith("use ") ? `Only ${m.slice(4)} should appear in your answer.` : "I can't read that yet. Check the parentheses, and see the typing help under the box.");
+      return;
+    }
+    if (equalToAnswer(n, p)) { finish(true); return; }
+    // Does it match a known mistake? Then say which.
+    const fp = prints(n, p.points);
+    const hit = mistakeAnswers(p).find((w) => sameValues(fp, prints(w.node, p.points)));
+    finish(false, false, hit ? NOTES[hit.why] : "");
+  }
+
+  // ----- Name the rules -----
+  function drawName() {
+    $("prompt").textContent = "Which rules does this need?";
+    $("instructions").textContent = "Pick every rule you'd use, then press Check. (The basic rules are always allowed, so pick them only if nothing bigger is needed.)";
+    const box = document.createElement("div");
+    box.className = "chips";
+    ["product", "quotient", "chain", "invtrig", "implicit", "basic"].forEach((r) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.dataset.rule = r; b.textContent = RULE_NAMES[r];
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", () => {
+        if (answered) return;
+        const on = b.getAttribute("aria-pressed") !== "true";
+        b.setAttribute("aria-pressed", String(on));
+        chosenRules = on ? [...chosenRules, r] : chosenRules.filter((x) => x !== r);
+      });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+  const rightRules = (p) => (p.rules.size ? [...p.rules] : ["basic"]);
+  function checkName(skipped = false) {
+    if (answered) return;
+    if (!skipped && !chosenRules.length) { showFeedback(false, "Pick at least one rule first."); return; }
+    const right = rightRules(current);
+    const ok = !skipped && chosenRules.length === right.length && chosenRules.every((r) => right.includes(r));
+    document.querySelectorAll("#answerArea .chip").forEach((b) => {
+      b.disabled = true;
+      const r = b.dataset.rule, picked = chosenRules.includes(r);
+      b.setAttribute("aria-pressed", "false");
+      if (right.includes(r)) b.classList.add(picked ? "is-right" : "is-missed");
+      else if (picked) b.classList.add("is-wrong");
+      else b.classList.add("is-dim");
+    });
+    finish(ok, skipped, "", `This one uses: ${right.map((r) => RULE_NAMES[r]).join(", ")}.`);
+  }
+
+  // ----- Step by step -----
+  // Steps: 1) the outermost rule, 2–3) the pieces' derivatives, 4) the answer
+  function planSteps(p) {
+    const steps = [];
+    const ruleStep = (right, exclude = []) => ({
+      q: "Which rule comes first (the outermost one)?",
+      kind: "rule",
+      options: shuffle(["product", "quotient", "chain", "invtrig", "basic", ...(p.implicit ? ["implicit"] : [])].filter((r) => r !== right && !exclude.includes(r))).slice(0, 3).concat([right]),
+      right,
+    });
+    const pieceStep = (label, pieceNode, ctxV, implicitSide = false) => {
+      const right = implicitSide ? D(pieceNode, newCtx(ctxV, true)) : d(pieceNode, ctxV);
+      const wrongs = [];
+      (implicitSide ? ["implicitForgetY", "productAdd", "chainForget", "trigSign"] : MISTAKES).forEach((m) => {
+        try { wrongs.push({ node: implicitSide ? D(pieceNode, newCtx(ctxV, true, m)) : derivative(pieceNode, ctxV, m).d, why: m }); } catch (e) { /* skip */ }
+      });
+      wrongs.push({ node: pieceNode, why: "notDifferentiated" }, ...fillers(right));
+      return { q: label, kind: "pick", right, wrongs, implicitSide };
+    };
+    if (p.implicit) {
+      steps.push(ruleStep("implicit"));
+      steps.push(pieceStep(`What's ${dv(p.v)} of the left side, ${M(html(p.lhs))}?`, p.lhs, p.v, true));
+      steps.push(pieceStep(`What's ${dv(p.v)} of the right side, ${M(html(p.rhs))}?`, p.rhs, p.v, true));
+    } else {
+      const t = topRule(p.f, p.v);
+      if (t.rule === "product") {
+        steps.push(ruleStep("product"));
+        steps.push(pieceStep(`With u = ${M(html(t.u))}, what's u′?`, t.u, p.v));
+        steps.push(pieceStep(`With v = ${M(html(t.w))}, what's v′?`, t.w, p.v));
+      } else if (t.rule === "quotient") {
+        steps.push(ruleStep("quotient"));
+        steps.push(pieceStep(`The top is ${M(html(t.u))}. What's its derivative?`, t.u, p.v));
+        steps.push(pieceStep(`The bottom is ${M(html(t.w))}. What's its derivative?`, t.w, p.v));
+      } else if (t.rule === "chain") {
+        steps.push(ruleStep("chain", ["invtrig"]));
+        steps.push(pieceStep(`The inside is ${M(html(t.inside))}. What's its derivative?`, t.inside, p.v));
+        const right = outsideDerivative(t.core, t.inside);
+        const wrongs = MISTAKES.filter((m) => m !== "chainForget").map((m) => { try { return { node: outsideDerivative(t.core, t.inside, m), why: m }; } catch (e) { return null; } }).filter(Boolean);
+        wrongs.push({ node: t.core, why: "notDifferentiated" }, ...fillers(right));
+        steps.push({ q: `Now the outside: take its derivative and leave the inside, ${M(html(t.inside))}, alone. What do you get?`, kind: "pick", right, wrongs });
+      } else if (t.rule === "invtrig") {
+        steps.push(ruleStep("invtrig", ["chain"]));
+      } else {
+        steps.push(ruleStep("basic"));
+      }
+    }
+    steps.push({ q: `Put it together. ${answerLead(p)}`, kind: "final" });
+    return steps;
+  }
+  function drawSteps() {
+    $("prompt").textContent = "Step by step.";
+    $("instructions").textContent = "Answer each step. If one goes wrong, you'll see the right piece and keep going.";
+    stepState = { steps: planSteps(current), at: 0, allRight: true, done: [] };
+    drawStep();
+  }
+  function drawStep() {
+    const st = stepState, step = st.steps[st.at], p = current;
+    const area = $("answerArea");
+    area.innerHTML = (st.done.length ? `<ol class="done-steps">${st.done.map((x) => `<li class="${x.ok ? "" : "missed"}"><span class="q">${x.q}</span>${x.a}</li>`).join("")}</ol>` : "") +
+      `<p class="step-label">Step ${st.at + 1} of ${st.steps.length}</p><p class="step-q">${step.q}</p>`;
+    const box = document.createElement("div");
+    let opts;
+    if (step.kind === "rule") {
+      box.className = "choices";
+      opts = shuffle(step.options).map((r) => ({ label: RULE_NAMES[r], right: r === step.right, why: "" }));
+    } else {
+      let right, wrongs, pts = p.points;
+      if (step.kind === "final") { right = p.answer; wrongs = [...shuffle(mistakeAnswers(p)), ...fillers(p.answer)]; }
+      else { right = step.right; wrongs = shuffle(step.wrongs.filter((w) => w.why !== "filler")).concat(step.wrongs.filter((w) => w.why === "filler")); }
+      if (step.implicitSide) pts = pts.map((env) => ({ ...env, Y: 0.37 + env.y * 0.21 }));
+      opts = options(right, wrongs, 4, pts).map((o) => ({ label: M(html(o.node)), right: o.right, why: o.why }));
+      box.className = "choices";
+    }
+    shuffle(opts).forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice" + (step.kind === "rule" ? " rule-pick" : ""); b.dataset.right = String(o.right);
+      b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span>${o.label}`;
+      b.addEventListener("click", () => {
+        if (answered) return;
+        markChoices(box, b);
+        if (!o.right) st.allRight = false;
+        const rightLabel = opts.find((x) => x.right).label;
+        st.done.push({ q: step.q, a: o.right ? rightLabel : `${rightLabel} <em>(you picked another one${o.why && NOTES[o.why] ? ": " + NOTES[o.why] : ""})</em>`, ok: o.right });
+        st.at++;
+        if (st.at >= st.steps.length) {
+          finish(st.allRight, false, st.allRight ? "" : "Some steps went wrong. Look over the worked steps below.");
+          area.innerHTML = `<ol class="done-steps">${st.done.map((x) => `<li class="${x.ok ? "" : "missed"}"><span class="q">${x.q}</span>${x.a}</li>`).join("")}</ol>`;
+        } else setTimeout(drawStep, o.right ? 450 : 1400);
+      });
+      box.appendChild(b);
+    });
+    area.appendChild(box);
+    if (step.kind !== "rule") fitChoices(box);
+  }
+
+  // ----- After an answer -----
+  function finish(ok, skipped = false, note = "", extra = "") {
+    answered = true;
+    stats.attempted++;
+    if (ok) { stats.correct++; stats.streak++; } else stats.streak = 0;
+    updateScore();
+    const p = current;
+    const opener = ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite.";
+    let h = `${opener} <span class="answer-line">${M(`${leadTex(p)} ${html(p.answer)}`)}</span>`;
+    if (extra) h += `<span class="mistake-note" style="font-weight:400">${extra}</span>`;
+    if (note) h += `<span class="mistake-note">${note}</span>`;
+    h += workedHTML(p);
+    showFeedback(ok, h, true);
+    if (ok) $("feedback").querySelector(".worked").open = false;
+    $("checkBtn").hidden = true;
+    $("hintBtn").hidden = true;
+    $("nextBtn").textContent = "Next problem";
+    $("nextBtn").focus({ preventScroll: true });
+  }
+  function skip() {
+    const mode = setting("mode");
+    if (mode === "name") { checkName(true); return; }
+    const box = $("answerArea").querySelector(".choices");
+    if (box && (mode === "pick4" || mode === "pick6")) markChoices(box, null);
+    finish(false, true);
+  }
+
+  function showFeedback(good, h, isHTML) {
+    const box = $("feedback");
+    box.hidden = false;
+    box.className = "feedback " + (good ? "good" : "bad");
+    if (isHTML) box.innerHTML = h; else box.textContent = h;
+  }
+  function hideFeedback() { $("feedback").hidden = true; $("feedback").textContent = ""; }
+  function updateScore() {
+    $("sCorrect").textContent = stats.correct;
+    $("sAttempted").textContent = stats.attempted;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.attempted ? Math.round((100 * stats.correct) / stats.attempted) + "%" : "–";
+  }
+
+  // ----- Rules reference card -----
+  (function drawReference() {
+    const row = (t) => `<li>${M(t)}</li>`;
+    const dx = (s) => `\\frac{d}{dx}\\left[${s}\\right]`;
+    $("refGrid").innerHTML = `
+      <div><h3>Basic rules</h3><ul>
+        ${row(`${dx("x^{n}")} = n x^{n-1}`)}${row(`${dx("c")} = 0`)}${row(`${dx("c\\,f")} = c\\,f'`)}${row(`${dx("f + g")} = f' + g'`)}
+        ${row(`${dx("e^{x}")} = e^{x}`)}${row(`${dx("a^{x}")} = a^{x} \\ln a`)}${row(`${dx("\\ln x")} = \\frac{1}{x}`)}${row(`${dx("\\log_{b} x")} = \\frac{1}{x \\ln b}`)}</ul></div>
+      <div><h3>Trig</h3><ul>
+        ${row(`${dx("\\sin x")} = \\cos x`)}${row(`${dx("\\cos x")} = -\\sin x`)}${row(`${dx("\\tan x")} = \\sec^{2} x`)}
+        ${row(`${dx("\\sec x")} = \\sec x \\tan x`)}${row(`${dx("\\csc x")} = -\\csc x \\cot x`)}${row(`${dx("\\cot x")} = -\\csc^{2} x`)}</ul></div>
+      <div><h3>Inverse trig</h3><ul>
+        ${row(`${dx("\\arcsin u")} = \\frac{u'}{\\sqrt{1 - u^{2}}}`)}${row(`${dx("\\arccos u")} = -\\frac{u'}{\\sqrt{1 - u^{2}}}`)}${row(`${dx("\\arctan u")} = \\frac{u'}{1 + u^{2}}`)}</ul></div>
+      <div><h3>Product rule</h3><ul>${row("(uv)' = u'v + uv'")}</ul></div>
+      <div><h3>Quotient rule</h3><ul>${row("\\left(\\frac{u}{v}\\right)' = \\frac{u'v - uv'}{v^{2}}")}<li>"Low d-high minus high d-low, over low squared."</li></ul></div>
+      <div><h3>Chain rule</h3><ul>${row("\\big[f(g(x))\\big]' = f'(g(x)) \\cdot g'(x)")}<li>Outside's derivative (inside left alone), times the inside's derivative.</li></ul></div>
+      <div style="grid-column: 1 / -1"><h3>Implicit differentiation</h3><ul><li>1. Take d/dx of both sides. Every y term gets a y′ (that's dy/dx).
+        2. Move the y′ terms to one side, everything else to the other. 3. Factor out y′ and divide.</li></ul></div>`;
+  })();
+
+  // ----- Settings -----
+  function describeSettings() {
+    const rules = checked("rule");
+    const names = rules.map((r) => ({ basic: "basic", product: "product", quotient: "quotient", chain: "chain", invtrig: "inverse trig", implicit: "implicit" }[r]));
+    const mode = document.querySelector('input[name="mode"]:checked').parentElement.textContent.trim();
+    $("settingsNow").textContent = `· Level ${setting("level")} · ${names.join(", ")} · ${mode}`;
+  }
+  function changed() { describeSettings(); newProblem(); }
+  ["rule", "fam"].forEach((name) => document.querySelectorAll(`input[name="${name}"]`).forEach((box) => box.addEventListener("change", () => {
+    if (!checked(name).length) { box.checked = true; showFeedback(false, name === "rule" ? "Keep at least one rule checked." : "Keep at least one kind of function checked."); return; }
+    changed();
+  })));
+  document.querySelectorAll('input[name="level"], input[name="mode"], input[name="letters"]').forEach((el) => el.addEventListener("change", changed));
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { correct: 0, attempted: 0, streak: 0 }); updateScore(); });
+
+  // ----- Buttons and keys -----
+  $("checkBtn").addEventListener("click", () => (setting("mode") === "type" ? checkTyped() : checkName()));
+  $("hintBtn").addEventListener("click", () => { $("hintBox").innerHTML = `<strong>Hint:</strong> ${hint(current)}`; $("hintBox").hidden = false; $("hintBtn").hidden = true; });
+  $("nextBtn").addEventListener("click", () => (answered ? newProblem() : skip()));
+  document.addEventListener("keydown", (e) => {   // number keys pick a choice
+    if (e.target.matches("input, textarea") || e.ctrlKey || e.metaKey || e.altKey || answered) return;
+    if (!/^[1-6]$/.test(e.key)) return;
+    const b = document.querySelectorAll("#answerArea .choices .choice:not(:disabled)")[e.key - 1];
+    if (b) b.click();
+  });
+
+  describeSettings();
+  updateScore();
+  newProblem();
+})();
+</script>
+</body>
+</html>
