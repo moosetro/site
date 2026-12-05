@@ -1,0 +1,2200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Definite Integrals | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Definite Integrals: only what this page needs.
+   Everything else comes from ../tools.css. */
+
+/* Math written like on paper */
+.mx { font-family: var(--font-body); }
+.mx sup { font-size: 0.68em; line-height: 0; vertical-align: 0.7em; margin-left: 0.03em; }
+.mx sup sup { vertical-align: 0.55em; }
+.mx sub { font-size: 0.68em; line-height: 0; }
+.mx .frac { font-size: 0.92em; margin: 0 0.12em; }
+.mx .frac .frac { font-size: 1em; }
+.mx .rad { vertical-align: baseline; }
+.mx .rad > span:last-child { padding: 0 0.12em; }
+
+.given { flex: 1; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.6rem; text-align: center; padding: 1.25rem 0; }
+/* the problem: room above and below for exponents, and only ever a sideways scroll (for very long ones) */
+.given .expr { font-size: clamp(1.25rem, 2.8vw, 1.75rem); overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.6em 0.3em; }
+.katex { font-size: 1.12em; }
+.choice .katex, .hint-box .katex, .feedback .katex, .done-steps .katex, .step-q .katex { font-size: 1.05em; }
+.choice { overflow-x: auto; overflow-y: hidden; }
+.given .ask { font-family: var(--font-heading); font-weight: 600; font-size: 1.15rem; margin: 0; }
+.given .note { font-size: 0.9rem; color: var(--muted); margin: 0; max-width: 40ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+.tag { font-family: var(--font-heading); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; padding: 0.12rem 0.6rem; border-radius: 999px; background: var(--highlight); color: var(--ink); }
+.hint-box { margin: 0.5rem 0 0; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--highlight); border-left: 5px solid var(--accent); text-align: left; max-width: none; line-height: 1.55; }
+.hint-box[hidden] { display: none; }
+.hint-box .mx { font-size: 1.1em; }
+
+.prompt { font-size: clamp(1.5rem, 3vw, 2rem); }
+.choice { font-size: 1.15rem; padding: 0.7rem 0.6rem; line-height: 1.4; }
+.choice .mx { overflow-x: auto; max-width: 100%; }
+.choice.rule-pick { font-family: var(--font-heading); font-weight: 600; font-size: 1rem; }
+.choices.wide { grid-template-columns: 1fr; }
+
+/* The graph: shaded signed area */
+.plot { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
+.p-grid { stroke: var(--border); stroke-width: 1; }
+.p-axis { stroke: var(--muted); stroke-width: 2; }
+.p-num { font-family: var(--font-body); font-size: 13px; fill: var(--muted); }
+.p-curve { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.p-pos { fill: var(--sage); opacity: 0.45; }
+.p-neg { fill: var(--accent); opacity: 0.35; }
+.p-bound { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 5; opacity: 0.7; }
+.p-blabel { font-family: var(--font-body); font-size: 14px; font-weight: 700; fill: var(--ink); }
+.p-name { font-family: var(--font-heading); font-weight: 700; font-size: 16px; fill: var(--ink); }
+.p-dot { fill: var(--ink); }
+.p-num, .p-blabel, .p-name { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.legend { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; font-size: 0.88rem; color: var(--muted); margin: 0.3rem 0 0; }
+.legend span::before { content: ""; display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; margin-right: 0.35em; vertical-align: -0.1em; }
+.legend .lp::before { background: var(--sage); opacity: 0.6; }
+.legend .ln::before { background: var(--accent); opacity: 0.5; }
+.givens { display: grid; gap: 0.35rem; justify-items: center; }
+.given .expr.small { font-size: clamp(1.05rem, 2.2vw, 1.3rem); padding: 0.2em 0.3em; }
+.graph-box { width: 100%; }
+
+/* The plan so far (choosing u and du first) */
+.plan { list-style: none; margin: 0.25rem 0 0; padding: 0; width: 100%; }
+.plan li { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.45rem 0.75rem; margin-top: 0.4rem; border-radius: var(--radius); background: var(--good-bg); color: var(--good-ink); line-height: 1.5; text-align: left; }
+.plan li::before { content: "✓"; font-weight: 700; }
+.sub-opts { margin: 0 0 0.3rem 1.6rem; }
+.sub-opts label { font-size: 0.95rem; padding: 0.2rem 0; }
+.choice .katex-html, .answer-line .katex-html, .type-lead .katex-html, .given .expr .katex-html, .step-q .katex-html, .done-steps .katex-html { white-space: nowrap; }
+.worked .muted { opacity: 0.75; font-size: 0.92em; }
+.plus-c { font-family: var(--font-body); font-size: 1.2rem; white-space: nowrap; }
+
+/* Name the rules: chips */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  font: inherit; font-size: 1rem; cursor: pointer; min-height: 44px; padding: 0.35rem 0.95rem; border-radius: 999px;
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink);
+}
+.chip:hover:not(:disabled) { border-color: var(--accent); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--highlight); box-shadow: inset 0 0 0 2px var(--accent); }
+.chip:disabled { cursor: default; }
+.chip.is-right { border-color: var(--good-line); background: var(--good-bg); color: var(--good-ink); box-shadow: none; }
+.chip.is-wrong { border-color: var(--bad-line); background: var(--bad-bg); color: var(--bad-ink); box-shadow: none; }
+.chip.is-missed { border-style: dashed; border-color: var(--good-line); color: var(--good-ink); }
+.chip.is-dim { opacity: 0.5; }
+
+/* Step by step */
+.done-steps { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.4rem; }
+.done-steps li { padding: 0.5rem 0.75rem; border-radius: 8px; background: var(--bg); border-left: 4px solid var(--good-line); }
+.done-steps li.missed { border-left-color: var(--bad-line); }
+.done-steps .q { display: block; font-size: 0.9rem; color: var(--muted); }
+.step-label { font-family: var(--font-heading); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.3rem; }
+.step-q { font-weight: 700; margin: 0 0 0.6rem; max-width: none; }
+
+/* Type the answer */
+.type-input {
+  width: 100%; min-height: 52px; padding: 0.6rem 0.9rem; border-radius: var(--radius);
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.2rem;
+}
+.type-input:focus { outline: none; border-color: var(--accent); }
+.type-lead { display: flex; align-items: center; gap: 0.6rem; font-size: 1.3rem; }
+.type-lead .type-input { flex: 1; }
+.preview { min-height: 2.4em; margin: 0.6rem 0 0; font-size: 1.2rem; color: var(--muted); max-width: none; overflow-x: auto; overflow-y: hidden; padding: 0.3em 0; }
+.type-help { color: var(--muted); font-size: 0.92rem; margin: 0.4rem 0 0; max-width: none; }
+.type-help code { font-family: var(--font-body); font-weight: 700; color: var(--ink); background: var(--highlight); border-radius: 4px; padding: 0 0.3em; }
+
+/* Worked steps and notes in the feedback box */
+.feedback .answer-line { font-size: 1.1em; }
+.mistake-note { display: block; margin-top: 0.5rem; font-weight: 700; }
+.worked { margin-top: 0.6rem; }
+.worked summary { cursor: pointer; font-weight: 700; }
+.worked ol, .worked ul { margin: 0.4rem 0 0; padding-left: 1.3rem; }
+.worked li { margin: 0.25rem 0; line-height: 1.7; }
+.worked ul { list-style: circle; }
+
+/* Reference card */
+.ref { margin-bottom: 1rem; }
+.ref-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1.5rem; }
+.ref-grid h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0.75rem 0 0.3rem; }
+.ref-grid ul { list-style: none; margin: 0; padding: 0; }
+.ref-grid li { padding: 0.45rem 0; line-height: 1.6; }
+.ref-grid .mx { font-size: 1.05em; }
+
+/* Settings */
+.settings .wide { grid-column: span 2; }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+.settings .note { font-size: 0.85rem; color: var(--muted); margin: 0.2rem 0 0; }
+
+@media (max-width: 900px) {
+  .problem-card { order: 0; }   /* the problem comes first */
+  .ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .settings .wide { grid-column: auto; }
+  .two-col, .ref-grid { grid-template-columns: 1fr; }
+  .choices { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Definite Integrals</h1>
+      <p>Evaluate with the Fundamental Theorem of Calculus, change the bounds in u-substitution, and read area from a graph.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> correct</li>
+      <li><strong id="sAttempted">0</strong> tried</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> accuracy</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body">
+      <fieldset>
+        <legend>Evaluate ∫ from a to b</legend>
+        <label><input type="checkbox" name="tier" value="core" checked> 1: Core rules</label>
+        <label><input type="checkbox" name="tier" value="inv"> 2: Core rules with inverse trig</label>
+        <label><input type="checkbox" name="tier" value="ulin"> 3: u-substitution, linear inside</label>
+        <label><input type="checkbox" name="tier" value="unon"> 4: u-substitution, non-linear inside</label>
+      </fieldset>
+      <fieldset>
+        <legend>More problem types</legend>
+        <label><input type="checkbox" name="tier" value="ivp"> Initial value problems</label>
+        <label><input type="checkbox" name="tier" value="props"> Properties of integrals</label>
+        <label><input type="checkbox" name="tier" value="graph"> Area from a graph</label>
+      </fieldset>
+      <div>
+        <fieldset>
+          <legend>Support</legend>
+          <label><input type="checkbox" id="chooseU" checked> Choose u, du, and the new bounds first (u-substitution)</label>
+        </fieldset>
+        <fieldset>
+          <legend>Letters</legend>
+          <label><input type="radio" name="letters" value="mix" checked> A mix of x, t, θ</label>
+          <label><input type="radio" name="letters" value="x"> Always x</label>
+        </fieldset>
+      </div>
+      <fieldset>
+        <legend>Practice style</legend>
+        <label><input type="radio" name="mode" value="pick4" checked> Pick from 4 choices</label>
+        <label><input type="radio" name="mode" value="pick6"> Pick from 6 choices</label>
+        <label><input type="radio" name="mode" value="type"> Type the answer</label>
+        <label><input type="radio" name="mode" value="steps"> Step by step</label>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <details class="settings ref" id="ref">
+    <summary>Rules reference card<span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body" style="display:block">
+      <div class="ref-grid" id="refGrid"></div>
+    </div>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="card picture-card" aria-label="Problem">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <div class="given" id="given"></div>
+      <div class="graph-box" id="graphBox"></div>
+      <ol class="plan" id="plan" aria-label="Your plan so far"></ol>
+      <p class="hint-box" id="hintBox" hidden></p>
+    </section>
+
+    <section class="card problem-card" aria-label="Your answer">
+      <p class="eyebrow">Your answer</p>
+      <h2 class="prompt" id="prompt"></h2>
+      <p class="instructions" id="instructions"></p>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn" hidden>Check</button>
+        <button type="button" class="btn btn-outline" id="hintBtn">Hint</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Skip and show answer</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+// =========================================================
+// Definite Integrals: the math engine (same as Indefinite Integrals, plus π) (a copy of the Derivative Rules engine,
+// plus absolute values for ln|x|).
+// Derivative Rules Practice engine, originally:
+// Expressions are small trees. The engine can build them, simplify them,
+// take derivatives (correctly, or with one named student mistake),
+// write them on the page, read what a student types, and work out values.
+// =========================================================
+const MathEngine = (() => {
+  "use strict";
+
+  // ----- Fractions for exact numbers -----
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+  function R(p, q = 1) { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q); return { p: p / g, q: q / g }; }
+  const rAdd = (a, b) => R(a.p * b.q + b.p * a.q, a.q * b.q);
+  const rMul = (a, b) => R(a.p * b.p, a.q * b.q);
+
+  // ----- Nodes -----
+  // n: number p/q   v: variable   E: the number e   +: sum   *: product
+  // /: fraction     ^: power      f: function (sin, ln, arcsin, ...)
+  const N = (p, q = 1) => { const r = R(p, q); return { k: "n", p: r.p, q: r.q }; };
+  const V = (name) => ({ k: "v", name });
+  const E = { k: "E" };
+  const PI = { k: "PI" };
+  const isN = (n) => n.k === "n";
+  const isZero = (n) => isN(n) && n.p === 0;
+  const isOne = (n) => isN(n) && n.p === 1 && n.q === 1;
+  const val = (n) => n.p / n.q;
+  const key = (n) => JSON.stringify(n);
+
+  const isNeg = (t) => (t.k === "n" && t.p < 0) || (t.k === "*" && t.a[0].k === "n" && t.a[0].p < 0) || (t.k === "/" && isNeg(t.n));
+  // split a term into (number) × (the rest)
+  function coefSplit(t) {
+    if (isN(t)) return [R(t.p, t.q), null];
+    if (t.k === "*" && isN(t.a[0])) {
+      const rest = t.a.slice(1);
+      return [R(t.a[0].p, t.a[0].q), rest.length === 1 ? rest[0] : { k: "*", a: rest }];
+    }
+    return [R(1), t];
+  }
+
+  function add(...xs) {
+    const flat = [];
+    xs.forEach((x) => (x.k === "+" ? flat.push(...x.a) : flat.push(x)));
+    let c = R(0);
+    const order = [], groups = new Map();
+    flat.forEach((t) => {
+      if (isN(t)) { c = rAdd(c, R(t.p, t.q)); return; }
+      const [co, rest] = coefSplit(t), kk = key(rest);
+      if (!groups.has(kk)) { groups.set(kk, { co: R(0), rest }); order.push(kk); }
+      groups.get(kk).co = rAdd(groups.get(kk).co, co);
+    });
+    const terms = [];
+    order.forEach((kk) => { const g = groups.get(kk); if (g.co.p !== 0) terms.push(mul(N(g.co.p, g.co.q), g.rest)); });
+    if (c.p !== 0) terms.push(N(c.p, c.q));
+    if (!terms.length) return N(0);
+    return terms.length === 1 ? terms[0] : { k: "+", a: terms };
+  }
+
+  const rank = (f) => (isN(f) ? 0 : f.k === "v" && f.name === "Y" ? 2.5 : f.k === "v" || (f.k === "^" && f.b.k === "v") ? 1 : f.k === "E" || (f.k === "^" && f.b.k === "E") ? 3 : 2);
+  function mul(...xs) {
+    const flat = [];
+    xs.forEach((x) => (x.k === "*" ? flat.push(...x.a) : flat.push(x)));
+    let c = R(1);
+    const dens = [];
+    const bases = new Map(), order = [];
+    for (const f of flat) {
+      if (isN(f)) { c = rMul(c, R(f.p, f.q)); continue; }
+      if (f.k === "/") { dens.push(f.d); flat.push(f.n); continue; }
+      const b = f.k === "^" && isN(f.e) ? f.b : f, e = f.k === "^" && isN(f.e) ? R(f.e.p, f.e.q) : R(1);
+      const kk = key(b);
+      if (!bases.has(kk)) { bases.set(kk, { b, e: R(0) }); order.push(kk); }
+      bases.get(kk).e = rAdd(bases.get(kk).e, e);
+    }
+    if (c.p === 0) return N(0);
+    let fs = [];
+    order.forEach((kk) => { const g = bases.get(kk); if (g.e.p !== 0) fs.push(pow(g.b, N(g.e.p, g.e.q))); });
+    if (fs.some((f) => f.k === "*" || isN(f))) return mul(N(c.p, c.q), ...fs, ...dens.map((d) => div(N(1), d)));   // a power spread over a product
+    fs.sort((a, b) => rank(a) - rank(b));
+    // −1 times a single sum: share the minus sign with every term
+    if (c.p === -1 && c.q === 1 && fs.length === 1 && fs[0].k === "+" && !dens.length) return add(...fs[0].a.map((t) => mul(N(-1), t)));
+    let out;
+    if (!fs.length) out = N(c.p, c.q);
+    else if (c.p === 1 && c.q === 1) out = fs.length === 1 ? fs[0] : { k: "*", a: fs };
+    else out = { k: "*", a: [N(c.p, c.q), ...fs] };
+    return dens.length ? div(out, mul(...dens)) : out;
+  }
+
+  function div(n, d) {
+    if (isZero(n)) return N(0);
+    if (isOne(d)) return n;
+    if (isN(d)) return mul(N(d.q, d.p), n);
+    if (n.k === "/") return div(n.n, mul(n.d, d));
+    if (d.k === "/") return div(mul(n, d.d), d.n);
+    // pull out number factors so 6x/(3y) shows as 2x/y
+    const [cn, rn] = coefSplit(n), [cd, rd] = coefSplit(d);
+    const c = R(cn.p * cd.q, cn.q * cd.p);
+    if (key(rn) === key(rd)) return N(c.p, c.q);
+    let top = rn ? mul(N(c.p), rn) : N(c.p);
+    let bot = rd ? mul(N(c.q), rd) : N(c.q);
+    // cancel matching factors top and bottom: x³/(x ln 10) → x²/ln 10
+    if (rn && rd) {
+      const both = mul(N(c.p, c.q), rn, ...(rd.k === "*" ? rd.a : [rd]).map((f) => (f.k === "^" && isN(f.e) ? pow(f.b, N(-f.e.p, f.e.q)) : pow(f, N(-1)))));
+      const fs = both.k === "*" ? both.a : [both], up = [], down = [];
+      fs.forEach((f) => {
+        if (isN(f)) { if (f.p !== 1) up.push(N(f.p)); if (f.q !== 1) down.push(N(f.q)); }
+        else if (f.k === "^" && isN(f.e) && f.e.p < 0) down.push(pow(f.b, N(-f.e.p, f.e.q)));
+        else up.push(f);
+      });
+      top = up.length ? mul(...up) : N(1);
+      bot = down.length ? mul(...down) : N(1);
+    }
+    // a bottom that's all minus signs: flip both, so −1/(−sin y − 2y) reads 1/(sin y + 2y)
+    if (bot.k === "+" && bot.a.every(isNeg)) { top = mul(N(-1), top); bot = mul(N(-1), bot); }
+    if (isOne(bot)) return top;
+    if (top.k === "/" || bot.k === "/") return div(top, bot);
+    return { k: "/", n: top, d: bot };
+  }
+
+  function pow(b, e) {
+    if (isN(e) && e.p === 0) return N(1);
+    if (isN(e) && isOne(e)) return b;
+    if (isN(b) && isN(e) && e.q === 1) {
+      const k = Math.abs(e.p), r = R(b.p ** k, b.q ** k);
+      return e.p > 0 ? N(r.p, r.q) : N(r.q, r.p);
+    }
+    if (b.k === "^" && isN(b.e) && isN(e)) return pow(b.b, N(b.e.p * e.p, b.e.q * e.q));
+    if (b.k === "f" && (b.f === "exp" || b.f === "apow") && isN(e)) return fn(b.f, mul(e, b.a), b.base);   // (eˣ)² = e²ˣ
+    if (b.k === "*" && isN(e) && e.q === 1 && e.p > 0 && b.a.every((f) => (isN(f) && Math.abs(f.p ** e.p) <= 64 && f.q === 1) || f.k === "v" || (f.k === "^" && f.b.k === "v")))
+      return mul(...b.a.map((f) => pow(f, e)));
+    return { k: "^", b, e };
+  }
+  const fn = (f, arg, base) => (base === undefined ? { k: "f", f, a: arg } : { k: "f", f, a: arg, base });
+  const neg = (x) => mul(N(-1), x);
+  const sub = (a, b) => add(a, neg(b));
+
+  // ----- Working out a value -----
+  function evaluate(n, env) {
+    switch (n.k) {
+      case "n": return n.p / n.q;
+      case "E": return Math.E;
+      case "PI": return Math.PI;
+      case "v": if (!(n.name in env)) throw new Error("unknown " + n.name); return env[n.name];
+      case "+": return n.a.reduce((s, t) => s + evaluate(t, env), 0);
+      case "*": return n.a.reduce((s, t) => s * evaluate(t, env), 1);
+      case "/": return evaluate(n.n, env) / evaluate(n.d, env);
+      case "^": {
+        const b = evaluate(n.b, env), e = evaluate(n.e, env);
+        if (b < 0 && isN(n.e) && n.e.q % 2 === 1) return (n.e.p % 2 ? -1 : 1) * Math.pow(-b, e);   // cube roots of negatives
+        return Math.pow(b, e);
+      }
+      case "f": {
+        const u = evaluate(n.a, env);
+        switch (n.f) {
+          case "sin": return Math.sin(u); case "cos": return Math.cos(u); case "tan": return Math.tan(u);
+          case "sec": return 1 / Math.cos(u); case "csc": return 1 / Math.sin(u); case "cot": return 1 / Math.tan(u);
+          case "exp": return Math.exp(u); case "ln": return Math.log(u);
+          case "apow": return Math.pow(n.base, u); case "log": return Math.log(u) / Math.log(n.base);
+          case "arcsin": return Math.asin(u); case "arccos": return Math.acos(u); case "arctan": return Math.atan(u);
+          case "arcsec": return Math.abs(u) >= 1 ? Math.acos(1 / u) : NaN;
+          case "abs": return Math.abs(u);
+        }
+      }
+    }
+    throw new Error("bad node");
+  }
+
+  // ----- Derivatives -----
+  // ctx: { v: variable, implicit: true if y depends on v, mistake: a named
+  //        student mistake to make on purpose, rules: Set of rules used }
+  const Y = V("Y");   // stands for dy/dv in implicit problems
+  const has = (n, name) => n.k === "v" ? n.name === name : n.k === "+" || n.k === "*" ? n.a.some((t) => has(t, name))
+    : n.k === "/" ? has(n.n, name) || has(n.d, name) : n.k === "^" ? has(n.b, name) || has(n.e, name) : n.k === "f" ? has(n.a, name) : false;
+  const depends = (n, ctx) => has(n, ctx.v) || (ctx.implicit && has(n, "y"));
+  const isPlain = (u, ctx) => u.k === "v" && (u.name === ctx.v || (ctx.implicit && u.name === "y"));
+
+  function D(n, ctx) {
+    if (!depends(n, ctx)) return N(0);
+    switch (n.k) {
+      case "v": return n.name === ctx.v ? N(1) : Y;
+      case "+": return add(...n.a.map((t) => D(t, ctx)));
+      case "*": {
+        const cs = n.a.filter((f) => !depends(f, ctx)), fs = n.a.filter((f) => depends(f, ctx));
+        const c = mul(...cs);
+        if (fs.length === 1) return mul(c, D(fs[0], ctx));
+        ctx.rules.add("product");
+        if (ctx.mistake === "productAdd") return mul(c, ...fs.map((f) => D(f, ctx)));
+        return mul(c, add(...fs.map((f, i) => mul(D(f, ctx), ...fs.filter((_, j) => j !== i)))));
+      }
+      case "/": {
+        if (!depends(n.d, ctx)) return div(D(n.n, ctx), n.d);
+        if (!depends(n.n, ctx) && n.d.k === "^" && isPlain(n.d.b, ctx) && isN(n.d.e)) return D(mul(n.n, pow(n.d.b, N(-n.d.e.p, n.d.e.q))), ctx);
+        if (!depends(n.n, ctx) && isPlain(n.d, ctx)) return D(mul(n.n, pow(n.d, N(-1))), ctx);
+        ctx.rules.add("quotient");
+        const du = D(n.n, ctx), dv = D(n.d, ctx);
+        const top = ctx.mistake === "quotientSign" ? sub(mul(n.n, dv), mul(du, n.d)) : sub(mul(du, n.d), mul(n.n, dv));
+        return div(top, ctx.mistake === "quotientNoSquare" ? n.d : pow(n.d, N(2)));
+      }
+      case "^": {
+        if (!isN(n.e)) throw new Error("variable exponent");
+        const e = R(n.e.p, n.e.q), em = rAdd(e, R(-1));
+        const outer = ctx.mistake === "powerNoReduce" ? mul(N(e.p, e.q), n) : mul(N(e.p, e.q), pow(n.b, N(em.p, em.q)));
+        return mul(outer, inner(n.b, ctx));
+      }
+      case "f": {
+        const u = n.a;
+        let o;
+        const sign = (s) => (ctx.mistake === "trigSign" ? N(1) : N(s));
+        switch (n.f) {
+          case "sin": o = fn("cos", u); break;
+          case "cos": o = mul(sign(-1), fn("sin", u)); break;
+          case "tan": o = pow(fn("sec", u), N(2)); break;
+          case "sec": o = mul(fn("sec", u), fn("tan", u)); break;
+          case "csc": o = mul(sign(-1), fn("csc", u), fn("cot", u)); break;
+          case "cot": o = mul(sign(-1), pow(fn("csc", u), N(2))); break;
+          case "exp": o = fn("exp", u); break;
+          case "ln": o = div(N(1), u); break;
+          case "apow": o = ctx.mistake === "aPowNoLn" ? n : mul(n, fn("ln", N(n.base))); break;
+          case "log": o = ctx.mistake === "logNoLn" ? div(N(1), u) : div(N(1), mul(u, fn("ln", N(n.base)))); break;
+          case "arcsin": case "arccos": case "arctan": {
+            ctx.rules.add("invtrig");
+            const root = div(N(1), pow(sub(N(1), pow(u, N(2))), N(1, 2)));
+            const atan = div(N(1), add(N(1), pow(u, N(2))));
+            const swap = ctx.mistake === "invForm";
+            if (n.f === "arcsin") o = swap ? atan : root;
+            else if (n.f === "arctan") o = swap ? root : atan;
+            else o = ctx.mistake === "invSign" ? root : mul(N(-1), swap ? atan : root);
+            break;
+          }
+        }
+        return mul(o, inner(u, ctx));
+      }
+      case "E": case "PI": case "n": return N(0);
+    }
+    throw new Error("bad node " + n.k);
+  }
+  // the "times the inside's derivative" part of the chain rule
+  function inner(u, ctx) {
+    if (isPlain(u, ctx)) {
+      if (u.name === "y" && ctx.mistake === "implicitForgetY") return N(1);
+      return D(u, ctx);
+    }
+    ctx.rules.add("chain");
+    if (ctx.mistake === "chainForget") return N(1);
+    return D(u, ctx);
+  }
+
+  const newCtx = (v, implicit = false, mistake = null) => ({ v, implicit, mistake, rules: new Set() });
+  function derivative(n, v, mistake = null) { const ctx = newCtx(v, false, mistake); const d = D(n, ctx); return { d, rules: ctx.rules }; }
+
+  // Implicit: differentiate both sides, then solve for y′.
+  // The derivative is A + B·y′ = 0; so y′ = −A / B.
+  function lin(n) {
+    if (!has(n, "Y")) return [n, N(0)];
+    if (n.k === "v") return [N(0), N(1)];
+    if (n.k === "+") { const parts = n.a.map(lin); return [add(...parts.map((p) => p[0])), add(...parts.map((p) => p[1]))]; }
+    if (n.k === "*") {
+      const i = n.a.findIndex((f) => has(f, "Y")), others = n.a.filter((_, j) => j !== i), [a, b] = lin(n.a[i]);
+      return [mul(...others, a), mul(...others, b)];
+    }
+    if (n.k === "/" && !has(n.d, "Y")) { const [a, b] = lin(n.n); return [div(a, n.d), div(b, n.d)]; }
+    throw new Error("not linear in y′");
+  }
+  function implicit(lhs, rhs, v, mistake = null) {
+    const ctx = newCtx(v, true, ["implicitSign", "implicitFlip"].includes(mistake) ? null : mistake);
+    const dl = D(lhs, ctx), dr = D(rhs, ctx);
+    const [A, B] = lin(sub(dl, dr));
+    if (isZero(B)) return null;
+    let ans;
+    if (mistake === "implicitSign") ans = div(A, B);
+    else if (mistake === "implicitFlip") { if (isZero(A)) return null; ans = div(neg(B), A); }
+    else ans = div(neg(A), B);
+    ctx.rules.add("implicit");
+    return { d: ans, dl, dr, A, B, rules: ctx.rules };
+  }
+
+  // ----- Writing math on the page (HTML) -----
+  const MINUS = "−";
+  const VN = (name) => (name === "theta" ? "θ" : name === "Y" ? "y′" : name);
+  const fracH = (a, b) => `<span class="frac"><span>${a}</span><span>${b}</span></span>`;
+  const supH = (s) => `<sup>${s}</sup>`;
+  const rootH = (s) => `<span class="rad"><span>√</span><span>${s}</span></span>`;
+  const FNAME = { sin: "sin", cos: "cos", tan: "tan", sec: "sec", csc: "csc", cot: "cot", ln: "ln", arcsin: "arcsin", arccos: "arccos", arctan: "arctan", arcsec: "arcsec" };
+  const numH = (p, q) => (q === 1 ? String(p) : fracH(p, q)).replace("-", MINUS);
+  const paren = (s) => `(${s})`;
+  const atomic = (n) => n.k === "v" || n.k === "E" || n.k === "PI" || (isN(n) && n.q === 1 && n.p >= 0) || n.k === "f";
+
+  function html(n) {
+    switch (n.k) {
+      case "n": return numH(n.p, n.q);
+      case "E": return "e";
+      case "PI": return "π";
+      case "v": return VN(n.name);
+      case "+": {
+        let s = "";
+        const first = n.a.findIndex((t) => !isNeg(t));   // start with a positive term: 1 − x² rather than −x² + 1
+        const terms = first > 0 ? [n.a[first], ...n.a.filter((_, j) => j !== first)] : n.a;
+        terms.forEach((t, i) => {
+          if (i === 0) { s += html(t); return; }
+          s += isNeg(t) ? ` ${MINUS} ${html(neg(t))}` : ` + ${html(t)}`;
+        });
+        return s;
+      }
+      case "*": return productH(n.a);
+      case "/": return fracH(html(n.n), html(n.d));
+      case "^": return powH(n.b, n.e);
+      case "f": return fnH(n);
+    }
+  }
+  function fnH(n, power) {
+    const arg = html(n.a);
+    if (n.f === "abs") return `|${arg}|`;
+    if (n.f === "exp") return `e${supH(arg)}`;
+    if (n.f === "apow") return `${n.base}${supH(arg)}`;
+    const name = n.f === "log" ? `log<sub>${n.base}</sub>` : FNAME[n.f];
+    const p = power ? supH(power) : "";
+    if (n.f === "ln" && isN(n.a)) return `ln ${arg}`;
+    return `${name}${p}(${arg})`;
+  }
+  function powH(b, e) {
+    if (isN(e) && e.p < 0) return fracH("1", powH(b, N(-e.p, e.q)));
+    if (isN(e) && e.p === 1 && e.q === 2) return rootH(html(b));
+    const es = isN(e) ? (e.q === 1 ? String(e.p) : `${e.p}/${e.q}`) : html(e);
+    if (b.k === "f" && !["exp", "apow"].includes(b.f) && isN(e) && e.q === 1 && e.p > 0) return fnH(b, es);
+    const bs = atomic(b) && b.k !== "f" ? html(b) : paren(html(b));
+    return bs + supH(es);
+  }
+  // A product: numbers first, anything with a negative power goes underneath
+  function productH(fs) {
+    const top = [], bot = [];
+    let sign = "";
+    fs.forEach((f) => {
+      if (isN(f)) {
+        let p = f.p; if (p < 0) { sign = MINUS; p = -p; }
+        if (p !== 1) top.push(String(p));
+        if (f.q !== 1) bot.push(String(f.q));
+        return;
+      }
+      if (f.k === "^" && isN(f.e) && f.e.p < 0) { bot.push(join([pow(f.b, N(-f.e.p, f.e.q))])); return; }
+      top.push(f);
+    });
+    const t = join(top), b = bot.length ? bot.map((x) => (typeof x === "string" ? x : html(x))).join("") : "";
+    if (b) return sign + fracH(t || "1", b);
+    return sign + (t || "1");
+  }
+  function join(fs) {
+    let s = "";
+    fs.forEach((f, i) => {
+      const piece = typeof f === "string" ? f : f.k === "+" ? paren(html(f)) : html(f);
+      if (i > 0) {
+        const prevIsNum = typeof fs[i - 1] === "string" || isN(fs[i - 1]);
+        const startsDigit = /^[0-9]/.test(piece.replace(/<[^>]+>/g, ""));
+        s += startsDigit ? " · " : prevIsNum ? "" : " ";
+      }
+      s += piece;
+    });
+    return s;
+  }
+
+  // ----- The same thing written for KaTeX (the math typesetter the slides use) -----
+  const TV = (name) => (name === "theta" ? "\\theta" : name === "Y" ? "y'" : name);
+  const TF = { sin: "\\sin", cos: "\\cos", tan: "\\tan", sec: "\\sec", csc: "\\csc", cot: "\\cot", ln: "\\ln", arcsin: "\\arcsin", arccos: "\\arccos", arctan: "\\arctan", arcsec: "\\operatorname{arcsec}" };
+  const tfrac = (a, b) => `\\frac{${a}}{${b}}`;
+  // plain parentheses hug the function name (tan(t), not tan (t)); tall ones stretch to fit
+  const tpar = (s) => (/\\frac|\\sqrt|\^\{[^}]*\^/.test(s) ? `\\left(${s}\\right)` : `(${s})`);
+  function tex(n) {
+    switch (n.k) {
+      case "n": return n.q === 1 ? String(n.p) : (n.p < 0 ? "-" : "") + tfrac(Math.abs(n.p), n.q);
+      case "E": return "e";
+      case "PI": return "\\pi";
+      case "v": return TV(n.name);
+      case "+": {
+        const first = n.a.findIndex((t) => !isNeg(t));
+        const terms = first > 0 ? [n.a[first], ...n.a.filter((_, j) => j !== first)] : n.a;
+        return terms.map((t, i) => (i === 0 ? tex(t) : isNeg(t) ? ` - ${tex(neg(t))}` : ` + ${tex(t)}`)).join("");
+      }
+      case "*": return productT(n.a);
+      case "/": return tfrac(tex(n.n), tex(n.d));
+      case "^": return powT(n.b, n.e);
+      case "f": return fnT(n);
+    }
+  }
+  function fnT(n, power) {
+    const arg = tex(n.a);
+    if (n.f === "abs") return `\\left|${arg}\\right|`;
+    if (n.f === "arcsec" && n.a.k === "f" && n.a.f === "abs") return `\\operatorname{arcsec}\\left|${tex(n.a.a)}\\right|`;
+    if (n.f === "ln" && n.a.k === "f" && n.a.f === "abs") return `\\ln${power ? `^{${power}}` : ""}\\left|${tex(n.a.a)}\\right|`;
+    if (n.f === "exp") return `e^{${arg}}`;
+    if (n.f === "apow") return `${n.base}^{${arg}}`;
+    if (n.f === "ln" && isN(n.a)) return `\\ln ${arg}`;
+    const name = n.f === "log" ? `\\log_{${n.base}}` : TF[n.f];
+    return `${name}${power ? `^{${power}}` : ""}${tpar(arg)}`;
+  }
+  function powT(b, e) {
+    if (isN(e) && e.p < 0) return tfrac("1", powT(b, N(-e.p, e.q)));
+    if (isN(e) && e.p === 1 && e.q === 2) return `\\sqrt{${tex(b)}}`;
+    const es = isN(e) ? (e.q === 1 ? String(e.p) : `${e.p}/${e.q}`) : tex(e);
+    if (b.k === "f" && !["exp", "apow"].includes(b.f) && isN(e) && e.q === 1 && e.p > 0) return fnT(b, es);
+    const bs = atomic(b) && b.k !== "f" ? tex(b) : tpar(tex(b));
+    return `${bs}^{${es}}`;
+  }
+  function productT(fs) {
+    const top = [], bot = [];
+    let sign = "";
+    fs.forEach((f) => {
+      if (isN(f)) {
+        let p = f.p; if (p < 0) { sign = "-"; p = -p; }
+        if (p !== 1) top.push(String(p));
+        if (f.q !== 1) bot.push(String(f.q));
+        return;
+      }
+      if (f.k === "^" && isN(f.e) && f.e.p < 0) { bot.push(joinT([pow(f.b, N(-f.e.p, f.e.q))])); return; }
+      top.push(f);
+    });
+    const t = joinT(top), b = bot.join(" ");
+    return sign + (b ? tfrac(t || "1", b) : t || "1");
+  }
+  function joinT(fs) {
+    return fs.map((f, i) => {
+      const piece = typeof f === "string" ? f : f.k === "+" ? tpar(tex(f)) : tex(f);
+      if (i === 0) return piece;
+      return (/^[0-9]/.test(piece) ? " \\cdot " : " ") + piece;   // 5x², x sin(x): KaTeX spaces it like handwriting
+    }).join("");
+  }
+
+  // ----- The same thing as plain text (for screen readers and for typing) -----
+  function text(n) {
+    const T = (x) => text(x);
+    const P = (x) => (x.k === "+" || x.k === "/" || x.k === "*" || (isN(x) && (x.q !== 1 || x.p < 0)) ? `(${T(x)})` : T(x));
+    switch (n.k) {
+      case "n": return n.q === 1 ? String(n.p) : `${n.p}/${n.q}`;
+      case "E": return "e";
+      case "PI": return "pi";
+      case "v": return n.name === "Y" ? "y'" : n.name;
+      case "+": return n.a.map((t, i) => (i === 0 ? T(t) : isNeg(t) ? ` - ${P(neg(t))}`.replace(/^ - \((.*)\)$/, (m, x) => ` - (${x})`) : ` + ${T(t)}`)).join("");
+      case "*": return n.a.map((f) => P(f)).join("*");
+      case "/": return `${P(n.n)}/${P(n.d)}`;
+      case "^": return `${n.b.k === "^" || (n.b.k === "f" && ["exp", "apow"].includes(n.b.f)) ? `(${T(n.b)})` : P(n.b)}^${isN(n.e) && n.e.q === 1 && n.e.p >= 0 ? T(n.e) : `(${T(n.e)})`}`;
+      case "f":
+        if (n.f === "exp") return `e^(${T(n.a)})`;
+        if (n.f === "apow") return `${n.base}^(${T(n.a)})`;
+        if (n.f === "log") return `log_${n.base}(${T(n.a)})`;
+        if (n.f === "abs") return `|${T(n.a)}|`;
+        if (n.f === "ln" && n.a.k === "f" && n.a.f === "abs") return `ln|${T(n.a.a)}|`;
+        if (n.f === "arcsec" && n.a.k === "f" && n.a.f === "abs") return `arcsec|${T(n.a.a)}|`;
+        return `${n.f}(${T(n.a)})`;
+    }
+  }
+
+  // ----- Reading what a student types -----
+  const SUPS = { "⁰": "0", "¹": "1", "²": "2", "³": "3", "⁴": "4", "⁵": "5", "⁶": "6", "⁷": "7", "⁸": "8", "⁹": "9", "⁻": "-" };
+  const NAMES = ["abs", "arcsec", "asec", "arcsin", "arccos", "arctan", "asin", "acos", "atan", "theta", "sqrt", "sin", "cos", "tan", "sec", "csc", "cot", "exp", "log", "ln", "pi"];
+  function parse(input, allowed) {
+    let s = String(input).toLowerCase()
+      .replace(/[⁻⁰¹²³⁴⁵⁶⁷⁸⁹]+/g, (m) => "^(" + [...m].map((c) => SUPS[c]).join("") + ")")
+      .replace(/[−–]/g, "-").replace(/[·×]/g, "*").replace(/÷/g, "/").replace(/θ/g, "theta").replace(/π/g, "pi").replace(/√/g, "sqrt")
+      .replace(/\s+/g, " ").trim();
+    let i = 0;
+    const skip = () => { while (s[i] === " ") i++; };
+    const peek = () => { skip(); return s[i]; };
+    function ident() {
+      skip();
+      for (const nm of NAMES) if (s.startsWith(nm, i)) { i += nm.length; return nm; }
+      if (/[a-z]/.test(s[i] || "")) return s[i++];
+      return null;
+    }
+    function expr() {
+      let t = term();
+      for (;;) {
+        const c = peek();
+        if (c === "+") { i++; t = add(t, term()); }
+        else if (c === "-") { i++; t = sub(t, term()); }
+        else return t;
+      }
+    }
+    function term() {
+      let t = unary();
+      for (;;) {
+        const c = peek();
+        if (c === "*") { i++; t = mul(t, unary()); }
+        else if (c === "/") { i++; t = div(t, unary()); }
+        else if (c && /[0-9a-z(.]/.test(c)) t = mul(t, power());   // 2x, x sin(x), (x+1)(x-1)
+        else return t;
+      }
+    }
+    function unary() { if (peek() === "-") { i++; return neg(unary()); } if (peek() === "+") { i++; return unary(); } return power(); }
+    function power() {
+      const b = primary();
+      if (peek() === "^") { i++; const e = unary(); return mkPow(b, e); }
+      return b;
+    }
+    function mkPow(b, e) {
+      if (b.k === "E") return fn("exp", e);
+      if (isN(b) && b.q === 1 && b.p > 0 && !isN(e)) return fn("apow", e, b.p);
+      if (isN(e)) return pow(b, e);
+      return { k: "^", b, e };
+    }
+    function number() { skip(); const m = /^\d*\.?\d+/.exec(s.slice(i)); if (!m) return null; i += m[0].length; const x = parseFloat(m[0]); return Number.isInteger(x) ? N(x) : decimal(x); }
+    function decimal(x) { const q = 10 ** (String(x).split(".")[1] || "").length; return N(Math.round(x * q), q); }
+    function primary() {
+      const c = peek();
+      if (c === "(") { i++; const e = expr(); if (peek() !== ")") throw new Error("missing )"); i++; return e; }
+      if (c === "|") { i++; const e = expr(); if (peek() !== "|") throw new Error("missing |"); i++; return fn("abs", e); }
+      const num = number(); if (num) return num;
+      const id = ident();
+      if (!id) throw new Error("unexpected " + (s[i] || "end"));
+      if (id === "e") return E;
+      if (id === "pi") return PI;
+      if (id === "theta" || id.length === 1) {
+        if (allowed && !allowed.includes(id)) throw new Error(`use ${allowed.map(VN).join(" and ")}`);
+        return V(id);
+      }
+      // a function
+      let name = { asin: "arcsin", acos: "arccos", atan: "arctan", asec: "arcsec" }[id] || id, base, fpow = null;
+      if (name === "log") {
+        if (s[i] === "_") i++;
+        const b = number(); base = b ? val(b) : 10;
+      }
+      if (peek() === "^") {   // sin^2(x) or sin^-1(x)
+        i++; const save = i; const e = unary();
+        if (isN(e) && e.p === -1 && e.q === 1 && ["sin", "cos", "tan"].includes(name)) name = "arc" + name;
+        else fpow = e;
+        if (save === i) throw new Error("power");
+      }
+      const arg = peek() === "(" || peek() === "|" ? primary() : power();
+      let out;
+      if (name === "sqrt") out = pow(arg, N(1, 2));
+      else if (name === "exp") out = fn("exp", arg);
+      else if (name === "log") out = fn("log", arg, base);
+      else out = fn(name, arg);
+      return fpow ? mkPow(out, fpow) : out;
+    }
+    const out = expr();
+    if (peek() !== undefined) throw new Error("unexpected " + s[i]);
+    return out;
+  }
+
+  return { evaluateSafe: (n, env) => { try { return evaluate(n, env); } catch (e) { return NaN; } }, tex, N, V, E, PI, R, add, mul, div, pow, fn, neg, sub, evaluate, derivative, implicit, html, text, parse, has, Y, isN, key, newCtx, D };
+})();
+</script>
+<script>
+// =========================================================
+// Exact numbers for definite integrals.
+// A number is a sum of terms; each term is a fraction times a product of
+// "atoms": √2, √3, π, e, and ln p (p prime). So answers like
+// (e² − 1)/2, π/4, 2 − √2, ln(5/2) are kept exactly, and written the way
+// a teacher would write them. Anything that isn't a "nice" value throws.
+// =========================================================
+const Exact = (() => {
+  "use strict";
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+  const Q = (p, q = 1) => { if (q === 0) throw new Error("divide by 0"); if (q < 0) { p = -p; q = -q; } const g = gcd(p, q); return [p / g, q / g]; };
+  const qAdd = (a, b) => Q(a[0] * b[1] + b[0] * a[1], a[1] * b[1]);
+  const qMul = (a, b) => Q(a[0] * b[0], a[1] * b[1]);
+  const big = (r) => Math.abs(r[0]) > 1e7 || r[1] > 1e7;
+  const ATOMS = ["e", "pi", "s2", "s3"];
+  const PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47];
+
+  const mkey = (m) => Object.keys(m).sort().map((k) => k + ":" + m[k]).join("|");
+  function reduce(t) {
+    let c = t.c; const m = {};
+    for (const [k, v] of Object.entries(t.m)) if (v) m[k] = v;
+    for (const [s, n] of [["s2", 2], ["s3", 3]]) {
+      if (!m[s]) continue;
+      const k = m[s], q = Math.floor(k / 2);
+      c = qMul(c, q >= 0 ? Q(n ** q) : Q(1, n ** -q));
+      if (k - 2 * q) m[s] = 1; else delete m[s];
+    }
+    if (big(c)) throw new Error("too big");
+    return { c, m };
+  }
+  function norm(terms) {
+    const map = new Map();
+    terms.forEach((t0) => {
+      const t = reduce(t0), k = mkey(t.m);
+      if (map.has(k)) map.get(k).c = qAdd(map.get(k).c, t.c); else map.set(k, { c: t.c, m: t.m });
+    });
+    return [...map.values()].filter((t) => t.c[0] !== 0);
+  }
+  const rat = (p, q = 1) => norm([{ c: Q(p, q), m: {} }]);
+  const atom = (name, pow = 1) => norm([{ c: [1, 1], m: { [name]: pow } }]);
+  const add = (...xs) => norm([].concat(...xs));
+  const neg = (x) => x.map((t) => ({ c: [-t.c[0], t.c[1]], m: t.m }));
+  const sub = (a, b) => add(a, neg(b));
+  function mul(a, b) {
+    const out = [];
+    a.forEach((s) => b.forEach((t) => {
+      const m = { ...s.m };
+      for (const [k, v] of Object.entries(t.m)) m[k] = (m[k] || 0) + v;
+      out.push({ c: qMul(s.c, t.c), m });
+    }));
+    return norm(out);
+  }
+  const single = (x) => (x.length === 1 ? x[0] : null);
+  function inv(x) {
+    const t = single(x);
+    if (!t) throw new Error("can't divide by a sum");
+    const m = {};
+    for (const [k, v] of Object.entries(t.m)) m[k] = -v;
+    return norm([{ c: Q(t.c[1], t.c[0]), m }]);
+  }
+  function powInt(x, n) {
+    if (n === 0) return rat(1);
+    if (n < 0) return inv(powInt(x, -n));
+    let r = rat(1);
+    for (let i = 0; i < n; i++) r = mul(r, x);
+    return r;
+  }
+  // square-free part check: n = a²·s
+  function splitSquare(n) {
+    let a = 1, s = n;
+    for (let p = 2; p * p <= s; p++) while (s % (p * p) === 0) { s /= p * p; a *= p; }
+    return [a, s];
+  }
+  function sqrt(x) {
+    if (!x.length) return [];
+    const t = single(x);
+    if (!t || t.c[0] < 0) throw new Error("sqrt");
+    const m = {};
+    for (const [k, v] of Object.entries(t.m)) { if (v % 2) throw new Error("sqrt of atom"); m[k] = v / 2; }
+    const [a, s] = splitSquare(t.c[0]), [b, u] = splitSquare(t.c[1]);
+    // √(a²s / b²u) = a/(b u) · √(s u)
+    let r = norm([{ c: Q(a, b * u), m }]);
+    let su = s * u;
+    if (su % 2 === 0) { r = mul(r, atom("s2")); su /= 2; }
+    if (su % 3 === 0) { r = mul(r, atom("s3")); su /= 3; }
+    if (su !== 1) throw new Error("ugly root");
+    return r;
+  }
+  function cbrt(x) {
+    if (!x.length) return [];
+    const t = single(x);
+    if (!t || Object.keys(t.m).length) throw new Error("cbrt");
+    const c3 = (n) => { const r = Math.round(Math.cbrt(n)); if (r ** 3 !== n) throw new Error("cbrt"); return r; };
+    return rat(c3(t.c[0]), c3(t.c[1]));
+  }
+  function pow(x, [p, q]) {
+    if (q === 1) return powInt(x, p);
+    if (q === 2) return powInt(sqrt(x), p);
+    if (q === 3) return powInt(cbrt(x), p);
+    throw new Error("power");
+  }
+  function atomVal(k) {
+    if (k === "e") return Math.E; if (k === "pi") return Math.PI; if (k === "s2") return Math.SQRT2; if (k === "s3") return Math.sqrt(3);
+    if (k[0] === "l") return Math.log(+k.slice(1));
+    throw new Error("atom " + k);
+  }
+  const value = (x) => x.reduce((s, t) => s + (t.c[0] / t.c[1]) * Object.entries(t.m).reduce((pr, [k, v]) => pr * atomVal(k) ** v, 1), 0);
+  const isRational = (x) => x.every((t) => !Object.keys(t.m).length);
+
+  // ----- functions at exact values -----
+  // sin at kπ/12 (only the angles in the unit circle table)
+  function sinPi(r) {   // sin(rπ)
+    let k = (r[0] * 12) / r[1];
+    if (!Number.isInteger(k)) throw new Error("angle");
+    k = ((k % 24) + 24) % 24;
+    const sign = k >= 12 ? -1 : 1;
+    const kk = k % 12, base = kk > 6 ? 12 - kk : kk;
+    const T = { 0: rat(0), 2: rat(1, 2), 3: mul(rat(1, 2), atom("s2")), 4: mul(rat(1, 2), atom("s3")), 6: rat(1) };
+    if (!(base in T)) throw new Error("angle");
+    return sign < 0 ? neg(T[base]) : T[base];
+  }
+  function angle(x) {
+    if (!x.length) return [0, 1];
+    const t = single(x);
+    if (!t || mkey(t.m) !== "pi:1") throw new Error("not a nice angle");
+    return t.c;
+  }
+  const sin = (x) => sinPi(angle(x));
+  const cos = (x) => sinPi(qAdd(angle(x), [1, 2]));
+  const tan = (x) => mul(sin(x), inv(cos(x)));
+  // e^x: x = whole number + (fractions of ln p)
+  function exp(x) {
+    let k = [0, 1]; const lnPart = {};
+    x.forEach((t) => {
+      const keys = Object.keys(t.m);
+      if (!keys.length) k = qAdd(k, t.c);
+      else if (keys.length === 1 && keys[0][0] === "l" && t.m[keys[0]] === 1) lnPart[keys[0].slice(1)] = qAdd(lnPart[keys[0].slice(1)] || [0, 1], t.c);
+      else throw new Error("exp");
+    });
+    if (k[1] !== 1) throw new Error("exp of a fraction");
+    let r = atom("e", k[0]);
+    if (k[0] === 0) r = rat(1);
+    for (const [p, e] of Object.entries(lnPart)) r = mul(r, pow(rat(+p), e));
+    return r;
+  }
+  function factor(n) {
+    const out = {};
+    for (const p of PRIMES) while (n % p === 0) { out[p] = (out[p] || 0) + 1; n /= p; }
+    if (n !== 1) { if (n > 2000) throw new Error("big prime"); out[n] = (out[n] || 0) + 1; }
+    return out;
+  }
+  function ln(x) {
+    if (value(x) <= 0) throw new Error("ln of a negative");
+    const t = single(x);
+    if (!t) throw new Error("ln of a sum");
+    const terms = [];
+    for (const [p, e] of Object.entries(factor(t.c[0]))) terms.push({ c: [e, 1], m: { ["l" + p]: 1 } });
+    for (const [p, e] of Object.entries(factor(t.c[1]))) terms.push({ c: [-e, 1], m: { ["l" + p]: 1 } });
+    for (const [k, v] of Object.entries(t.m)) {
+      if (k === "s2") terms.push({ c: Q(v, 2), m: { l2: 1 } });
+      else if (k === "s3") terms.push({ c: Q(v, 2), m: { l3: 1 } });
+      else if (k === "e") terms.push({ c: [v, 1], m: {} });
+      else throw new Error("ln");
+    }
+    return norm(terms);
+  }
+  // inverse trig: look the value up in the table
+  function lookup(x, table) {
+    const v = value(x);
+    for (const [val, r] of table) if (Math.abs(val - v) < 1e-12) return norm([{ c: r, m: r[0] ? { pi: 1 } : {} }]).filter((t) => t.c[0] !== 0);
+    throw new Error("not a table value");
+  }
+  const S2 = Math.SQRT2 / 2, S3 = Math.sqrt(3) / 2;
+  const ASIN = [[0, [0, 1]], [0.5, [1, 6]], [-0.5, [-1, 6]], [S2, [1, 4]], [-S2, [-1, 4]], [S3, [1, 3]], [-S3, [-1, 3]], [1, [1, 2]], [-1, [-1, 2]]];
+  const ATAN = [[0, [0, 1]], [1, [1, 4]], [-1, [-1, 4]], [Math.sqrt(3), [1, 3]], [-Math.sqrt(3), [-1, 3]], [Math.sqrt(3) / 3, [1, 6]], [-Math.sqrt(3) / 3, [-1, 6]]];
+  const asin = (x) => lookup(x, ASIN);
+  const acos = (x) => sub(mul(rat(1, 2), atom("pi")), asin(x));
+  const atan = (x) => lookup(x, ATAN);
+  const asec = (x) => acos(inv(x));
+  const abs = (x) => (value(x) < 0 ? neg(x) : x);
+
+  // ----- evaluate an engine expression exactly -----
+  function evalNode(n, env) {
+    switch (n.k) {
+      case "n": return rat(n.p, n.q);
+      case "E": return atom("e");
+      case "PI": return atom("pi");
+      case "v": if (!(n.name in env)) throw new Error("unknown " + n.name); return env[n.name];
+      case "+": return n.a.reduce((s, t) => add(s, evalNode(t, env)), []);
+      case "*": return n.a.reduce((s, t) => mul(s, evalNode(t, env)), rat(1));
+      case "/": return mul(evalNode(n.n, env), inv(evalNode(n.d, env)));
+      case "^": {
+        if (n.e.k !== "n") throw new Error("variable exponent");
+        return pow(evalNode(n.b, env), [n.e.p, n.e.q]);
+      }
+      case "f": {
+        const u = evalNode(n.a, env);
+        switch (n.f) {
+          case "sin": return sin(u); case "cos": return cos(u); case "tan": return tan(u);
+          case "sec": return inv(cos(u)); case "csc": return inv(sin(u)); case "cot": return mul(cos(u), inv(sin(u)));
+          case "exp": return exp(u);
+          case "apow": return exp(mul(u, ln(rat(n.base))));
+          case "ln": return ln(u);
+          case "abs": return abs(u);
+          case "arcsin": return asin(u); case "arccos": return acos(u); case "arctan": return atan(u); case "arcsec": return asec(u);
+        }
+      }
+    }
+    throw new Error("can't do " + n.k + (n.f || ""));
+  }
+
+  // ----- writing an exact number -----
+  function atomTex(k, v) {
+    if (k === "pi") return v === 1 ? "\\pi" : `\\pi^{${v}}`;
+    if (k === "e") return v === 1 ? "e" : `e^{${v}}`;
+    if (k[0] === "l") return v === 1 ? `\\ln ${k.slice(1)}` : `(\\ln ${k.slice(1)})^{${v}}`;
+    throw new Error(k);
+  }
+  function termParts(t) {
+    const top = [], bot = [];
+    const m = t.m;
+    if (m.pi) (m.pi > 0 ? top : bot).push(atomTex("pi", Math.abs(m.pi)));
+    if (m.s2 && m.s3) top.push("\\sqrt{6}"); else if (m.s2) top.push("\\sqrt{2}"); else if (m.s3) top.push("\\sqrt{3}");
+    if (m.e) (m.e > 0 ? top : bot).push(atomTex("e", Math.abs(m.e)));
+    Object.keys(m).filter((k) => k[0] === "l").sort().forEach((k) => (m[k] > 0 ? top : bot).push(atomTex(k, Math.abs(m[k]))));
+    return { top, bot };
+  }
+  function termTex(t, absval = true) {
+    const { top, bot } = termParts(t);
+    const p = Math.abs(t.c[0]), q = t.c[1];
+    const topS = (p === 1 && top.length ? "" : String(p)) + top.join(" ");
+    const botS = (q === 1 ? "" : String(q)) + (q !== 1 && bot.length ? " " : "") + bot.join(" ");
+    const body = botS ? `\\frac{${topS || "1"}}{${botS}}` : topS || "1";
+    return (absval || t.c[0] > 0 ? "" : "-") + body;
+  }
+  const lcm = (a, b) => (a / gcd(a, b)) * b;
+  const cat = (t) => (t.m.e ? 0 : t.m.pi ? 1 : Object.keys(t.m).some((k) => k[0] === "l") ? 2 : t.m.s2 || t.m.s3 ? 3 : 4);
+  function joinTerms(list) {   // list of { neg, tex }
+    const first = list.findIndex((x) => !x.neg);
+    const order = first > 0 ? [list[first], ...list.filter((_, i) => i !== first)] : list;
+    return order.map((x, i) => (i === 0 ? (x.neg ? "-" : "") + x.tex : (x.neg ? " - " : " + ") + x.tex)).join("");
+  }
+  function tex(x) {
+    if (!x.length) return "0";
+    let terms = x.slice().sort((a, b) => cat(a) - cat(b));
+    // several plain ln terms: combine into one, like ln 5 − ln 2 = ln(5/2)
+    const lnOnly = terms.filter((t) => { const k = Object.keys(t.m); return k.length === 1 && k[0][0] === "l" && t.m[k[0]] === 1; });
+    let lnItem = null;
+    if (lnOnly.length >= 2) {
+      const num = lnOnly.map((t) => Math.abs(t.c[0])).reduce(gcd), den = lnOnly.map((t) => t.c[1]).reduce(lcm);
+      let c = Q(num, den), N0 = [1, 1];
+      lnOnly.forEach((t) => { const pw = (t.c[0] * den) / (t.c[1] * num), p = +Object.keys(t.m)[0].slice(1); N0 = qMul(N0, pw > 0 ? [p ** pw, 1] : [1, p ** -pw]); });
+      if (N0[0] < N0[1]) { N0 = [N0[1], N0[0]]; c = [-c[0], c[1]]; }
+      const arg = N0[1] === 1 ? String(N0[0]) : `\\frac{${N0[0]}}{${N0[1]}}`;
+      const lnT = N0[1] === 1 ? `\\ln ${arg}` : `\\ln ${arg}`;
+      const coefT = Math.abs(c[0]) === 1 && c[1] === 1 ? "" : c[1] === 1 ? String(Math.abs(c[0])) : `\\frac{${Math.abs(c[0])}}{${c[1]}}`;
+      lnItem = { neg: c[0] < 0, tex: coefT + (coefT ? " " : "") + lnT };
+      terms = terms.filter((t) => !lnOnly.includes(t));
+    }
+    // a shared denominator: (e² − 1)/2 rather than e²/2 − 1/2
+    const noBottomAtoms = terms.every((t) => Object.values(t.m).every((v) => v > 0));
+    const D = terms.map((t) => t.c[1]).reduce(lcm, 1);
+    if (!lnItem && terms.length >= 2 && noBottomAtoms && D > 1 && terms.every((t) => t.c[1] === D)) {
+      const scaled = terms.map((t) => ({ c: Q(t.c[0] * (D / t.c[1])), m: t.m }));
+      const allNeg = scaled.every((t) => t.c[0] < 0);
+      const inner = joinTerms(scaled.map((t) => ({ neg: allNeg ? false : t.c[0] < 0, tex: termTex(t) })));
+      return `${allNeg ? "-" : ""}\\frac{${inner}}{${D}}`;
+    }
+    const items = terms.map((t) => ({ neg: t.c[0] < 0, tex: termTex(t) }));
+    if (lnItem) items.push(lnItem);
+    return joinTerms(items);
+  }
+  // plain words for screen readers
+  const say = (s) => s.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)").replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "($1)/($2)").replace(/\\sqrt\{(\d+)\}/g, "√$1").replace(/\\pi/g, "π").replace(/\\ln/g, "ln").replace(/\^\{([^}]*)\}/g, "^$1").replace(/[{}\\]/g, "").replace(/-/g, "−");
+  const text = (x) => say(tex(x));
+  const nice = (x) => x.every((t) => Math.abs(t.c[0]) <= 5000 && t.c[1] <= 720);
+
+  // back to an engine expression (for answers like f(x) = x² + 3 − π)
+  function toNode(x, M) {
+    const { N, PI, E, fn, pow, mul, add } = M;
+    if (!x.length) return N(0);
+    return add(...x.map((t) => {
+      const fs = [N(t.c[0], t.c[1])];
+      for (const [k, v] of Object.entries(t.m)) {
+        if (k === "pi") fs.push(pow(PI, N(v)));
+        else if (k === "e") fs.push(v === 1 ? E : fn("exp", N(v)));
+        else if (k === "s2") fs.push(pow(N(2), N(1, 2)));
+        else if (k === "s3") fs.push(pow(N(3), N(1, 2)));
+        else if (k[0] === "l") fs.push(pow(fn("ln", N(+k.slice(1))), N(v)));
+      }
+      return mul(...fs);
+    }));
+  }
+
+  return { rat, atom, add, sub, neg, mul, inv, pow, value, isRational, evalNode, tex, text, nice, toNode, sin, cos, ln, exp, Q };
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const { N, V, E, PI, add, mul, div, pow, fn, neg, sub, evaluate, tex, text, parse, isN, key, derivative } = MathEngine;
+  const X_ = Exact;
+  const $ = (id) => document.getElementById(id);
+  const M = (t, big = true) => katex.renderToString((big ? "\\displaystyle " : "") + t, { throwOnError: false });
+  const TL = (v) => (v === "theta" ? "\\theta" : v);
+  const LETTER = (v) => (v === "theta" ? "θ" : v);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const nz = (a, b) => pick(Array.from({ length: b - a + 1 }, (_, i) => a + i).filter((x) => x !== 0));
+  function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const setting = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((b) => b.value);
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+  const Q = (p, q = 1) => { if (q < 0) { p = -p; q = -q; } const g = gcd(p, q); return [p / g, q / g]; };
+  const qMul = (a, b) => Q(a[0] * b[0], a[1] * b[1]);
+  const qDiv = (a, b) => Q(a[0] * b[1], a[1] * b[0]);
+  const NQ = (r) => N(r[0], r[1]);
+
+  const ln = (u) => fn("ln", u), lnAbs = (u) => fn("ln", fn("abs", u));
+  const sin = (u) => fn("sin", u), cos = (u) => fn("cos", u), tan = (u) => fn("tan", u), sec = (u) => fn("sec", u), csc = (u) => fn("csc", u), cot = (u) => fn("cot", u);
+  const ex = (u) => fn("exp", u);
+  const sq = (u) => pow(u, N(2));
+  const root = (u) => pow(u, N(1, 2));
+  const piOver = (k) => mul(N(1, k), PI);
+
+  // exact values
+  const EX = (node, env = {}) => X_.evalNode(node, env);
+  const at = (node, v, bound) => EX(node, { [v]: EX(bound) });
+  const tryAt = (node, v, bound) => { try { return at(node, v, bound); } catch (e) { return null; } };
+  const XT = (x) => X_.tex(x);
+  const approx = (x) => { const v = X_.value(x); return X_.isRational(x) && Number.isInteger(v) ? "" : ` \\approx ${v.toFixed(3)}`; };
+  // a bound or value written as plain text (for the graph labels)
+  const plain = (t) => t.replace(/\\frac\{([^{}]*)\}\{([^{}]*)\}/g, "$1/$2").replace(/\\sqrt\{(\d+)\}/g, "√$1").replace(/\\pi/g, "π").replace(/\\ln/g, "ln").replace(/\^\{2\}/g, "²").replace(/\^\{3\}/g, "³").replace(/\^\{([^}]*)\}/g, "^$1").replace(/\\displaystyle|\\,|[{}\\]/g, "").replace(/-/g, "−").replace(/\s+/g, " ").trim();
+
+  const NOTES = {
+    reversedBounds: "That's F(a) − F(b). The Fundamental Theorem goes top minus bottom: F(b) − F(a).",
+    forgotLower: "You only plugged in the top bound. Subtract F(a), the antiderivative at the bottom bound.",
+    addedLower: "Subtract F(a); don't add it: the answer is F(b) − F(a).",
+    usedIntegrand: "That plugs the bounds into the integrand f. Plug them into the antiderivative F instead.",
+    noDivide: "Power rule for integrals: add 1 to the exponent, then divide by the new exponent.",
+    derivNotInt: "That's the derivative. Integrating goes the other way: the exponent goes up, not down.",
+    timesN1: "Divide by the new exponent; don't multiply by it.",
+    negPowerDown: "Add 1 to the exponent, even when it's negative: x⁻³ becomes x⁻², not x⁻⁴.",
+    constZero: "The antiderivative of a constant k is kx, not 0.",
+    expPower: "The power rule doesn't work when the variable is in the exponent. ∫ eˣ dx = eˣ + C.",
+    aPowLn: "Divide by ln a; don't multiply: ∫ aˣ dx = aˣ/ln a + C.",
+    trigSignInt: "Check the sign. Differentiate your antiderivative: it should give back exactly the integrand.",
+    powerOnTrig: "sec²x and csc²x aren't powers of x, so the power rule doesn't apply.",
+    invForm: "Those got switched: 1/√(1 − x²) goes with arcsin, 1/(1 + x²) with arctan, and 1/(x√(x² − 1)) with arcsec.",
+    arcSign: "Watch the minus sign: ∫ −1/√(1 − x²) dx = arccos x + C (the same as −arcsin x + C).",
+    lnNoDu: "ln only works when the top is the derivative of the bottom. This is an inverse trig form.",
+    noK: "You didn't adjust for du. Solve du for what's in the problem; the number you divide by goes in front.",
+    timesK: "That number should divide, not multiply.",
+    keepX: "The outside factor was used up by du. After substituting, only u should be left.",
+    invScale: "Check the number in front: rewrite as 1 + u² (or √(1 − u²)) and track what du gives you.",
+    oldBounds: "After switching to u, the bounds must switch too: plug a and b into u = … to get the new bounds.",
+    mixedBounds: "Use one or the other: either the new u-bounds with the u-antiderivative, or the old x-bounds after putting x back.",
+    keptBounds: "Those are the old x-bounds. Plug each one into u = … to get the u-bounds.",
+    swappedBounds: "The new bounds stay in order: the bottom bound becomes u(a), the top becomes u(b), even if u(a) is bigger.",
+    duBounds: "Plug the bounds into u itself, not into du.",
+    // initial value problems
+    cIsY0: "C isn't the starting value. Plug the point into F(x) + C, then solve for C.",
+    forgotC: "You need + C, then use the point to find its value.",
+    cSign: "Solve carefully: F(x₀) + C = y₀ means C = y₀ − F(x₀).",
+    forgotStart: "That's only the change, ∫ f′. Add the starting value: f(b) = f(a) + ∫ₐᵇ f′(x) dx.",
+    subtractedStart: "Add the change to the starting value: f(b) = f(a) + ∫ₐᵇ f′(x) dx.",
+    plugDerivative: "That's f′ at the point (a slope), not the value of f.",
+    ivpForgotLower: "The integral of f′ from a to b is F(b) − F(a); don't skip F(a).",
+    // properties
+    splitAdd: "The pieces add up: ∫ₐᶜ + ∫ᶜᵇ = ∫ₐᵇ. So the missing piece is the whole minus the known part.",
+    splitSign: "Check the order: missing piece = whole − known piece.",
+    reverseSign: "Swapping the bounds flips the sign: ∫ᵇₐ f = −∫ₐᵇ f.",
+    constNoWidth: "∫ₐᵇ m dx = m(b − a): a constant integrates to the constant times the width.",
+    dropConst: "Don't drop the constant: ∫ₐᵇ m dx = m(b − a).",
+    scaleAll: "Only f gets multiplied by k. The constant integrates separately.",
+    sameBounds: "When the bounds are the same, there's no width: the integral is 0.",
+    combineSign: "Integrate term by term and keep the signs: ∫(kf − mg) = k∫f − m∫g.",
+    // graphs
+    totalArea: "That's total area. A definite integral is signed: area below the axis counts as negative.",
+    graphSign: "Check the direction. Going right to left (or below the axis) flips the sign.",
+    fullCircle: "That piece is a semicircle (half a circle), so its area is πr²/2.",
+    quarterCircle: "Check how much of the circle is in the interval: a full semicircle is πr²/2, half of one is πr²/4.",
+    gReversed: "g(x) = ∫ from the starting point to x. When x is to the left of the start, the integral runs backward, so the sign flips.",
+    gPrimeArea: "By the Fundamental Theorem, g′(x) = f(x): read the height of the graph at that x, not the area.",
+    gPrimeSlope: "g′(x) = f(x), the height of the graph, not the slope of f.",
+    filler: "",
+  };
+
+  // =========================================================
+  // Bounds. Each family gives a pair [a, b] (engine expressions).
+  // =========================================================
+  const FAM = {
+    int: () => { const a = ri(-3, 2); return [N(a), N(a + ri(1, 3))]; },
+    pos: () => pick([[1, 2], [1, 3], [1, 4], [2, 4], [2, 5], [1, 5], [3, 6]]).map((n) => N(n)),
+    sq: () => pick([[0, 1], [0, 4], [1, 4], [1, 9], [4, 9], [0, 9]]).map((n) => N(n)),
+    neg: () => pick([[-3, -1], [-4, -2], [-2, -1], [-4, -1]]).map((n) => N(n)),
+    e: () => pick([[N(1), E], [N(1), ex(N(2))], [E, ex(N(2))]]),
+    lnb: () => pick([[N(0), ln(N(2))], [N(0), ln(N(3))], [ln(N(2)), ln(N(4))]]),
+    pi: () => { const P = [N(0), piOver(6), piOver(4), piOver(3), piOver(2), mul(N(2, 3), PI), mul(N(3, 4), PI), PI]; const i = ri(0, P.length - 2); return [P[i], P[ri(i + 1, Math.min(P.length - 1, i + 4))]]; },
+    half: () => pick([[N(0), N(1, 2)], [N(-1, 2), N(1, 2)], [N(-1, 2), N(0)]]),
+    one: () => pick([[N(0), N(1)], [N(-1), N(1)], [N(0), root(N(3))], [N(1), root(N(3))]]),
+    sec: () => pick([[root(N(2)), N(2)], [N(-2), neg(root(N(2)))]]),
+    unit: () => pick([[N(0), N(1)], [N(0), N(2)], [N(1), N(2)], [N(-1), N(1)], [N(-1), N(0)]]),
+  };
+
+  // =========================================================
+  // Core terms (same as Indefinite Integrals), with the bound families they work with
+  // =========================================================
+  const COEFS = [1, 1, 2, 3, 4, 5, 6, -1, -2, -3];
+  function powerTerm(X, a, p, q = 1) {
+    if (p === 0) return { f: N(a), F: mul(N(a), X), rule: "power", wrongs: [{ node: N(0), why: "constZero" }] };
+    if (p === -q) return { f: div(N(a), X), F: mul(N(a), lnAbs(X)), rule: "ln", wrongs: [{ node: div(N(-a), sq(X)), why: "derivNotInt" }] };
+    const f = mul(N(a), pow(X, N(p, q)));
+    const F = mul(N(a * q, p + q), pow(X, N(p + q, q)));
+    const wrongs = [{ node: mul(N(a), pow(X, N(p + q, q))), why: "noDivide" }];
+    if (p !== q) wrongs.push({ node: mul(N(a * p, q), pow(X, N(p - q, q))), why: "derivNotInt" });
+    if (Math.abs(p + q) !== q) wrongs.push({ node: mul(N(a * (p + q), q * q), pow(X, N(p + q, q))), why: "timesN1" });
+    if (p < 0 && p !== -2 * q) wrongs.push({ node: mul(N(a * q, p - q), pow(X, N(p - q, q))), why: "negPowerDown" });
+    return { f, F, rule: "power", wrongs };
+  }
+  // which term types fit each bound family
+  const FAM_TYPES = {
+    int: ["pow+", "pow+", "const", "exp", "apow"],
+    unit: ["pow+", "pow+", "const", "exp", "apow"],
+    pos: ["pow+", "pow-", "const", "recip", "recip", "exp"],
+    sq: ["root", "root", "pow+", "const"],
+    neg: ["pow+", "pow-", "recip", "recip", "const"],
+    e: ["recip", "recip", "pow+", "const"],
+    lnb: ["exp", "exp", "const"],
+    pi: ["sin", "cos", "sec2", "csc2", "sectan", "csccot", "const", "pow1"],
+    half: ["pow+", "const"],
+    one: ["pow+", "const"],
+    sec: ["pow+", "const"],
+  };
+  const INV_FAMS = { asin: "half", acos: "half", atan: "one", asec: "sec" };
+  function coreTerm(X, type) {
+    const a = pick(COEFS);
+    switch (type) {
+      case "pow+": { const p = pick([1, 2, 3, 3, 4]); return powerTerm(X, Math.random() < 0.5 ? (p + 1) * pick([1, 2, -1]) : a, p); }
+      case "pow1": return powerTerm(X, pick([1, 2, 4, -2]), 1);
+      case "pow-": return powerTerm(X, a, pick([-2, -3]));
+      case "root": { const [p, q] = pick([[1, 2], [3, 2], [-1, 2]]); return powerTerm(X, q === 2 ? pick([1, 3, 2, -3]) : a, p, q); }
+      case "const": return powerTerm(X, nz(-6, 6), 0);
+      case "recip": return powerTerm(X, a, -1);
+      case "exp": return { f: mul(N(a), ex(X)), F: mul(N(a), ex(X)), rule: "exp", wrongs: [{ node: mul(N(a), div(ex(add(X, N(1))), add(X, N(1)))), why: "expPower" }] };
+      case "apow": { const b = pick([2, 3, 5]), f = fn("apow", X, b); return { f, F: div(f, ln(N(b))), rule: "exp", wrongs: [{ node: mul(f, ln(N(b))), why: "aPowLn" }] }; }
+      case "sin": return { f: mul(N(a), sin(X)), F: mul(N(-a), cos(X)), rule: "trig", wrongs: [{ node: mul(N(a), cos(X)), why: "trigSignInt" }] };
+      case "cos": return { f: mul(N(a), cos(X)), F: mul(N(a), sin(X)), rule: "trig", wrongs: [{ node: mul(N(-a), sin(X)), why: "trigSignInt" }] };
+      case "sec2": return { f: mul(N(a), sq(sec(X))), F: mul(N(a), tan(X)), rule: "trig", wrongs: [{ node: mul(N(a, 3), pow(sec(X), N(3))), why: "powerOnTrig" }, { node: mul(N(-a), tan(X)), why: "trigSignInt" }] };
+      case "csc2": return { f: mul(N(a), sq(csc(X))), F: mul(N(-a), cot(X)), rule: "trig", wrongs: [{ node: mul(N(a), cot(X)), why: "trigSignInt" }] };
+      case "sectan": return { f: mul(N(a), sec(X), tan(X)), F: mul(N(a), sec(X)), rule: "trig", wrongs: [{ node: mul(N(-a), sec(X)), why: "trigSignInt" }] };
+      case "csccot": return { f: mul(N(a), csc(X), cot(X)), F: mul(N(-a), csc(X)), rule: "trig", wrongs: [{ node: mul(N(a), csc(X)), why: "trigSignInt" }] };
+      case "asin": return { f: div(N(a), root(sub(N(1), sq(X)))), F: mul(N(a), fn("arcsin", X)), rule: "invtrig", wrongs: [{ node: mul(N(a), fn("arctan", X)), why: "invForm" }] };
+      case "acos": { const b = Math.abs(a); return { f: div(N(-b), root(sub(N(1), sq(X)))), F: mul(N(b), fn("arccos", X)), rule: "invtrig", wrongs: [{ node: mul(N(b), fn("arcsin", X)), why: "arcSign" }, { node: mul(N(-b), fn("arctan", X)), why: "invForm" }] }; }
+      case "atan": return { f: div(N(a), add(N(1), sq(X))), F: mul(N(a), fn("arctan", X)), rule: "invtrig", wrongs: [{ node: mul(N(a), fn("arcsin", X)), why: "invForm" }, { node: mul(N(a), ln(add(N(1), sq(X)))), why: "lnNoDu" }] };
+      case "asec": return { f: div(N(a), mul(X, root(sub(sq(X), N(1))))), F: mul(N(a), fn("arcsec", fn("abs", X))), rule: "invtrig", wrongs: [{ node: mul(N(a), fn("arctan", X)), why: "invForm" }] };
+    }
+    throw new Error("term " + type);
+  }
+  function coreAttempt(X, withInv) {
+    let fam, types = [];
+    if (withInv) {
+      const it = pick(["asin", "atan", "atan", "asin", "acos", "asec"]);
+      fam = INV_FAMS[it]; types.push(it);
+      const k = pick([0, 0, 1]);
+      for (let i = 0; i < k; i++) types.push(pick(FAM_TYPES[fam]));
+    } else {
+      fam = pick(Object.keys(FAM).filter((f) => !["half", "one", "sec"].includes(f) || Math.random() < 0.3));
+      const k = pick([1, 2, 2, 3]);
+      for (let g = 0; g < 40 && types.length < k; g++) { const t = pick(FAM_TYPES[fam]); if (types.filter((x) => x === t).length && t !== "pow+") continue; types.push(t); }
+    }
+    const terms = shuffle(types).map((t) => coreTerm(X, t));
+    if (new Set(terms.map((t) => key(t.F))).size < terms.length) return null;
+    const f = add(...terms.map((t) => t.f)), F = add(...terms.map((t) => t.F));
+    const mistakes = [];
+    terms.forEach((t, i) => t.wrongs.forEach((w) => mistakes.push({ node: add(...terms.map((s, j) => (j === i ? w.node : s.F))), why: w.why })));
+    return { f, F, terms, mistakes, bounds: FAM[fam](), fam, rules: new Set(terms.map((t) => t.rule)) };
+  }
+
+  // =========================================================
+  // u-substitution templates (same as Indefinite Integrals)
+  // =========================================================
+  const HK = {
+    pow: ([p, q]) => ({ rule: "power", h: (z) => pow(z, N(p, q)), H: (z) => mul(N(q, p + q), pow(z, N(p + q, q))), wrong: [(z) => ({ node: pow(z, N(p + q, q)), why: "noDivide" })] }),
+    recip: (pos) => ({ rule: "ln", h: (z) => div(N(1), z), H: (z) => (pos ? ln(z) : lnAbs(z)), wrong: [] }),
+    exp: () => ({ rule: "exp", h: ex, H: ex, wrong: [] }),
+    sin: () => ({ rule: "trig", h: sin, H: (z) => neg(cos(z)), wrong: [(z) => ({ node: cos(z), why: "trigSignInt" })] }),
+    cos: () => ({ rule: "trig", h: cos, H: sin, wrong: [(z) => ({ node: neg(sin(z)), why: "trigSignInt" })] }),
+    sec2: () => ({ rule: "trig", h: (z) => sq(sec(z)), H: tan, wrong: [] }),
+    atan: () => ({ rule: "invtrig", h: (z) => div(N(1), add(N(1), sq(z))), H: (z) => fn("arctan", z), wrong: [(z) => ({ node: fn("arcsin", z), why: "invForm" })] }),
+    asin: () => ({ rule: "invtrig", h: (z) => div(N(1), root(sub(N(1), sq(z)))), H: (z) => fn("arcsin", z), wrong: [(z) => ({ node: fn("arctan", z), why: "invForm" })] }),
+  };
+  const POWS = [[2, 1], [3, 1], [4, 1], [-2, 1], [-3, 1], [1, 2], [3, 2], [-1, 2]];
+  const lin = (X, k, b) => add(mul(N(k), X), N(b));
+  function linearTemplate(X, inv) {
+    const k = pick([2, 3, 4, 2, 3, -2, 5]), b = ri(-4, 4), c = pick([1, 1, 2, 3, 4, -1, 6]);
+    const choices = [
+      () => ({ u: lin(X, k, b), w: N(1), k: [k, 1], hk: HK.pow(pick(POWS)), c, fams: ["int", "pos", "unit", "neg"] }),
+      () => ({ u: lin(X, k, b), w: N(1), k: [k, 1], hk: HK.recip(false), c, fams: ["int", "pos", "unit", "neg"] }),
+      () => ({ u: lin(X, k, pick([0, 0, b])), w: N(1), k: [k, 1], hk: HK.exp(), c, fams: ["int", "unit"] }),
+      () => ({ u: mul(N(Math.abs(k)), X), w: N(1), k: [Math.abs(k), 1], hk: HK[pick(["sin", "cos", "sec2"])](), c, fams: ["piSmall"] }),
+    ];
+    if (inv) choices.push(
+      () => { const a = ri(2, 5); return { u: mul(N(1, a), X), w: N(1), k: [1, a], hk: HK.atan(), c, f: div(N(c), add(N(a * a), sq(X))), K: [c, a], fams: ["scaled1:" + a] }; },
+      () => { const a = ri(2, 5); return { u: mul(N(1, a), X), w: N(1), k: [1, a], hk: HK.asin(), c, f: div(N(c), root(sub(N(a * a), sq(X)))), K: [c, 1], fams: ["scaledHalf:" + a] }; },
+    );
+    return pick(choices)();
+  }
+  function nonlinearTemplate(X, inv) {
+    const c = pick([1, 1, 1, 2, 3, 4, 6, -1, -2]);
+    const b = nz(-5, 8), bp = ri(1, 8);
+    const choices = [
+      () => ({ u: add(sq(X), N(b)), w: X, k: [2, 1], hk: HK.pow(pick(POWS)), c, fams: ["int", "unit", "pos"] }),
+      () => ({ u: add(pow(X, N(3)), N(b)), w: sq(X), k: [3, 1], hk: HK.pow(pick([[2, 1], [3, 1], [-2, 1], [1, 2]])), c, fams: ["unit", "int"] }),
+      () => ({ u: add(sq(X), N(bp)), w: X, k: [2, 1], hk: HK.recip(true), c, fams: ["unit", "int", "pos"] }),
+      () => { const s = pick([1, -1]); return { u: mul(N(s), sq(X)), w: X, k: [2 * s, 1], hk: HK.exp(), c, fams: ["unit"] }; },
+      () => ({ u: sin(X), w: cos(X), k: [1, 1], hk: HK.pow([ri(1, 3), 1]), c, fams: ["pi"] }),
+      () => ({ u: cos(X), w: sin(X), k: [-1, 1], hk: HK.pow([ri(1, 3), 1]), c, fams: ["pi"] }),
+      () => ({ u: tan(X), w: sq(sec(X)), k: [1, 1], hk: HK.pow([ri(1, 3), 1]), c, fams: ["pi"] }),
+      () => ({ u: ln(X), w: div(N(1), X), k: [1, 1], hk: HK.pow([ri(1, 3), 1]), c, fams: ["e"] }),
+      () => ({ u: ln(X), w: div(N(1), X), k: [1, 1], hk: HK.recip(false), c, fams: ["e2"] }),
+      () => ({ u: add(ex(X), N(bp)), w: ex(X), k: [1, 1], hk: HK.recip(true), c, fams: ["lnb"] }),
+      () => ({ u: root(X), w: div(N(1), root(X)), k: [1, 2], hk: HK.exp(), c, fams: ["sq"] }),
+      () => ({ u: cos(X), w: sin(X), k: [-1, 1], hk: HK.recip(false), c, f: mul(N(c), tan(X)), fams: ["piSmall"], tip: true }),
+    ];
+    if (inv) choices.push(
+      () => ({ u: sq(X), w: X, k: [2, 1], hk: HK.atan(), c, fams: ["unit"] }),
+      () => ({ u: sq(X), w: X, k: [2, 1], hk: HK.asin(), c, fams: ["rootHalf"] }),
+    );
+    return pick(choices)();
+  }
+  const EXTRA_FAM = {
+    piSmall: () => pick([[N(0), piOver(12)], [N(0), piOver(6)], [N(0), piOver(4)], [N(0), piOver(3)], [piOver(6), piOver(4)], [N(0), piOver(8)]]),
+    e2: () => [E, ex(N(2))],
+    rootHalf: () => [N(0), root(N(1, 2))],
+  };
+  function famPair(name) {
+    if (FAM[name]) return FAM[name]();
+    if (EXTRA_FAM[name]) return EXTRA_FAM[name]();
+    const [kind, aS] = name.split(":"), a = +aS;
+    if (kind === "scaled1") return pick([[N(0), N(a)], [N(-a), N(a)], [N(0), mul(N(a), root(N(3)))]]);
+    if (kind === "scaledHalf") return pick([[N(0), N(a, 2)], [N(-a, 2), N(a, 2)], [N(0), mul(N(a, 2), root(N(3)))]]);
+    throw new Error("family " + name);
+  }
+  function usubAttempt(X, v, linear, inv) {
+    const t = linear ? linearTemplate(X, inv) : nonlinearTemplate(X, inv);
+    const Z = V("u");
+    const K = t.K || qDiv([t.c, 1], t.k);
+    const f = t.f || mul(N(t.c), t.w, t.hk.h(t.u));
+    const F = mul(NQ(K), t.hk.H(t.u));
+    const du = derivative(t.u, v).d;
+    const plainW = isN(t.w);
+    const kIs1 = t.k[0] === t.k[1], kIsPm1 = Math.abs(t.k[0]) === t.k[1];
+    const noK = qMul(K, t.k);
+    const mistakes = [
+      ...(kIs1 ? [] : [{ node: mul(NQ(noK), t.hk.H(t.u)), why: "noK" }]),
+      ...(kIsPm1 ? [] : [{ node: mul(NQ(qMul(noK, t.k)), t.hk.H(t.u)), why: "timesK" }]),
+      ...(plainW ? [] : [{ node: mul(NQ(K), t.w, t.hk.H(t.u)), why: "keepX" }]),
+      ...t.hk.wrong.map((g) => { const w = g(t.u); return { node: mul(NQ(K), w.node), why: w.why }; }),
+    ];
+    const uInt = mul(NQ(K), t.hk.h(Z)), uF = mul(NQ(K), t.hk.H(Z));
+    const uWrongs = [{ node: t.hk.h(t.u), why: "uWhole" }, { node: X, why: "uPlainX" }, { node: du, why: "uIsDu" }, { node: f, why: "uWhole" }];
+    if (!plainW) uWrongs.unshift({ node: t.w, why: "uIsDu" });
+    const duWrongs = [{ node: neg(du), why: "duSign" }, { node: t.u, why: "duIsU" }, { node: N(1), why: "duForgotK" }];
+    if (!plainW) duWrongs.push({ node: t.w, why: "duCoef" });
+    const uIntWrongs = [...(kIs1 ? [] : [{ node: mul(NQ(noK), t.hk.h(Z)), why: "noK" }]), ...(kIsPm1 ? [] : [{ node: mul(NQ(qMul(noK, t.k)), t.hk.h(Z)), why: "timesK" }]), { node: t.hk.h(Z), why: "noK" }].filter((w) => key(w.node) !== key(uInt));
+    const kNum = t.k[0] / t.k[1];
+    const solve = plainW
+      ? (kNum === 1 ? null : `d${TL(v)} = ${tex(NQ(Q(t.k[1], t.k[0])))}\\, du`)
+      : (kNum === 1 ? `${tex(t.w)}\\, d${TL(v)} = du` : `${tex(t.w)}\\, d${TL(v)} = ${tex(NQ(Q(t.k[1], t.k[0])))}\\, du`);
+    const tip = t.tip ? `First rewrite ${M(`\\tan ${TL(v)} = \\frac{\\sin ${TL(v)}}{\\cos ${TL(v)}}`, false)}. Then the bottom is the inside piece.` : "";
+    return { f, F, mistakes, bounds: famPair(pick(t.fams)), rules: new Set(["usub", t.hk.rule]), us: { ...t, K, du, Z, uInt, uF, uWrongs, duWrongs, uIntWrongs, solve, plainW, tip } };
+  }
+
+  // =========================================================
+  // Checking a candidate: the integrand must be continuous on [a, b],
+  // and the answer must come out as a nice exact number
+  // =========================================================
+  function continuous(f, v, a, b) {
+    let prev = null;
+    for (let i = 0; i <= 600; i++) {
+      const x = a + ((b - a) * i) / 600;
+      let y; try { y = evaluate(f, { [v]: x }); } catch (e) { return false; }
+      if (!Number.isFinite(y) || Math.abs(y) > 400) return false;
+      // a big jump between neighbors means an asymptote slipped between the samples
+      if (prev !== null && Math.abs(y - prev) > 20 + 0.5 * Math.max(Math.abs(y), Math.abs(prev))) return false;
+      prev = y;
+    }
+    return true;
+  }
+  const okNumber = (x) => X_.nice(x) && Math.abs(X_.value(x)) < 400;
+  // the value of an antiderivative between the bounds, or null
+  function between(F, v, a, b) { try { const r = X_.sub(at(F, v, b), at(F, v, a)); return okNumber(r) ? r : null; } catch (e) { return null; } }
+  const numKey = (x) => (Math.round(X_.value(x) * 1e8) / 1e8).toFixed(8);
+
+  function evalProblem(X, v, tier, inv) {
+    for (let tries = 0; tries < 400; tries++) {
+      let c;
+      try { c = tier === "core" || tier === "inv" ? coreAttempt(X, tier === "inv") : usubAttempt(X, v, tier === "ulin", inv && Math.random() < 0.4); } catch (e) { continue; }
+      if (!c) continue;
+      const [a, b] = c.bounds;
+      let av, bv; try { av = evaluate(a, {}); bv = evaluate(b, {}); } catch (e) { continue; }
+      if (!(av < bv)) continue;
+      if (!continuous(c.f, v, av, bv)) continue;
+      const ans = between(c.F, v, a, b);
+      if (!ans) continue;
+      // check by numbers too: the exact answer must match the antiderivative's values
+      const numeric = evaluate(c.F, { [v]: bv }) - evaluate(c.F, { [v]: av });
+      if (Math.abs(numeric - X_.value(ans)) > 1e-7 * Math.max(1, Math.abs(numeric))) continue;
+      const Fa = at(c.F, v, a), Fb = at(c.F, v, b);
+      const p = { kind: "eval", tier, f: c.f, F: c.F, a, b, av, bv, ans, Fa, Fb, rules: c.rules, terms: c.terms, us: c.us || null, antiWrongs: c.mistakes };
+      // new bounds for u-substitution
+      if (p.us) {
+        try { p.us.ua = at(p.us.u, v, a); p.us.ub = at(p.us.u, v, b); } catch (e) { continue; }
+        if (!okNumber(p.us.ua) || !okNumber(p.us.ub) || numKey(p.us.ua) === numKey(p.us.ub)) continue;
+        p.us.uaN = X_.toNode(p.us.ua, MathEngine); p.us.ubN = X_.toNode(p.us.ub, MathEngine);
+      }
+      p.wrongs = evalWrongs(p, c.mistakes, v);
+      return p;
+    }
+    return null;
+  }
+  function evalWrongs(p, mistakes, v) {
+    const W = [];
+    const push = (x, why) => { if (x && okNumber(x)) W.push({ x, why }); };
+    push(X_.neg(p.ans), "reversedBounds");
+    push(p.Fb, "forgotLower");
+    push(X_.add(p.Fb, p.Fa), "addedLower");
+    try { push(X_.sub(at(p.f, v, p.b), at(p.f, v, p.a)), "usedIntegrand"); } catch (e) { /* skip */ }
+    if (p.us) {
+      try { push(X_.sub(EX(p.us.uF, { u: EX(p.b) }), EX(p.us.uF, { u: EX(p.a) })), "oldBounds"); } catch (e) { /* skip */ }
+      try { push(X_.sub(at(p.F, v, p.us.ubN), at(p.F, v, p.us.uaN)), "mixedBounds"); } catch (e) { /* skip */ }
+    }
+    mistakes.forEach((m) => push(between(m.node, v, p.a, p.b), m.why));
+    return W;
+  }
+
+  // =========================================================
+  // Initial value problems
+  // =========================================================
+  function ivpProblem(X, v) {
+    for (let tries = 0; tries < 300; tries++) {
+      const c = coreAttempt(X, false);
+      if (!c) continue;
+      if (c.terms.length > 2) continue;
+      const [a, b] = c.bounds;
+      let av, bv; try { av = evaluate(a, {}); bv = evaluate(b, {}); } catch (e) { continue; }
+      if (!(av < bv) || !continuous(c.f, v, av, bv)) continue;
+      const y0 = ri(-5, 8);
+      if (Math.random() < 0.5) {
+        // find f(x): f′(x) and f(a) = y0
+        let Fa; try { Fa = at(c.F, v, a); } catch (e) { continue; }
+        const C = X_.sub(X_.rat(y0), Fa);
+        if (!okNumber(C)) continue;
+        const answer = add(c.F, X_.toNode(C, MathEngine));
+        const withC = (G) => { try { const Ga = at(G, v, a); const C2 = X_.sub(X_.rat(y0), Ga); return okNumber(C2) ? add(G, X_.toNode(C2, MathEngine)) : null; } catch (e) { return null; } };
+        const wrongs = [
+          { node: add(c.F, N(y0)), why: "cIsY0" },
+          { node: c.F, why: "forgotC" },
+          { node: add(c.F, X_.toNode(X_.add(X_.rat(y0), Fa), MathEngine)), why: "cSign" },
+          ...c.mistakes.map((m) => ({ node: withC(m.node), why: m.why })).filter((w) => w.node),
+        ];
+        return { kind: "ivpF", f: c.f, F: c.F, a, av, y0, C, Fa, answer, wrongs, terms: c.terms, bv, antiWrongs: c.mistakes };
+      }
+      const I = between(c.F, v, a, b);
+      if (!I) continue;
+      const ans = X_.add(X_.rat(y0), I);
+      if (!okNumber(ans)) continue;
+      const Fa = at(c.F, v, a), Fb = at(c.F, v, b);
+      const W = [];
+      const push = (x, why) => { if (x && okNumber(x)) W.push({ x, why }); };
+      push(I, "forgotStart");
+      push(X_.sub(X_.rat(y0), I), "subtractedStart");
+      push(X_.add(X_.rat(y0), Fb), "ivpForgotLower");
+      try { push(at(c.f, v, b), "plugDerivative"); } catch (e) { /* skip */ }
+      c.mistakes.forEach((m) => { const w = between(m.node, v, a, b); if (w) push(X_.add(X_.rat(y0), w), m.why); });
+      return { kind: "ivpV", f: c.f, F: c.F, a, b, av, bv, y0, I, ans, Fa, Fb, wrongs: W, terms: c.terms };
+    }
+    return null;
+  }
+
+  // =========================================================
+  // Properties of integrals (no formula for f)
+  // =========================================================
+  function propsProblem() {
+    let a = ri(-2, 3), c = a + ri(1, 3), b = c + ri(1, 4);
+    const P = nz(-12, 15), Qv = nz(-10, 10), R = nz(-9, 9), S = nz(-9, 9);
+    const k = pick([2, 3, 4, -2, 5]), m = nz(-4, 5), m2 = pick([2, 3, -1, 4]);
+    const I = (lo, hi, body = "f(x)") => `\\int_{${lo}}^{${hi}} ${body}\\, dx`;
+    const kinds = [
+      () => ({ givens: [`${I(a, b)} = ${P}`, `${I(a, c)} = ${Qv}`], ask: I(c, b), ans: P - Qv, wrongs: [[P + Qv, "splitAdd"], [Qv - P, "splitSign"], [P, "splitSign"]], diagram: { a, c, b, top: [a, b, P], low: [a, c, Qv], ask: [c, b] }, worked: [`The pieces add: ${M(`${I(a, c)} + ${I(c, b)} = ${I(a, b)}`, false)}.`, `So ${M(`${I(c, b)} = ${P} - ${Qv < 0 ? `(${Qv})` : Qv} = ${P - Qv}`, false)}.`] }),
+      () => ({ givens: [`${I(a, c)} = ${Qv}`, `${I(c, b)} = ${S}`], ask: I(b, a), ans: -(Qv + S), wrongs: [[Qv + S, "reverseSign"], [Qv - S, "splitSign"], [S - Qv, "splitSign"]], diagram: { a, c, b, low: [a, c, Qv], low2: [c, b, S], ask: [b, a] }, worked: [`Add the pieces: ${M(`${I(a, b)} = ${Qv} + ${S < 0 ? `(${S})` : S} = ${Qv + S}`, false)}.`, `Swapping the bounds flips the sign: ${M(`${I(b, a)} = ${-(Qv + S)}`, false)}.`] }),
+      () => ({ givens: [`${I(a, b)} = ${P}`], ask: I(a, b, `\\left(${k} f(x) ${m < 0 ? "-" : "+"} ${Math.abs(m)}\\right)`), ans: k * P + m * (b - a), wrongs: [[k * P + m, "constNoWidth"], [k * P, "dropConst"], [k * (P + m), "scaleAll"], [k * P - m * (b - a), "constNoWidth"]], diagram: { a, b, top: [a, b, P], ask: [a, b] }, worked: [`Split it: ${M(`${k} ${I(a, b)} ${m < 0 ? "-" : "+"} ${I(a, b, String(Math.abs(m)))}`, false)}.`, `${M(`${k}(${P}) ${m < 0 ? "-" : "+"} ${Math.abs(m)}(${b} - ${a < 0 ? `(${a})` : a}) = ${k * P + m * (b - a)}`, false)}.`] }),
+      () => ({ givens: [`${I(a, b)} = ${P}`, `${I(a, b, "g(x)")} = ${R}`], ask: I(a, b, `\\left(${k} f(x) - ${m2} g(x)\\right)`), ans: k * P - m2 * R, wrongs: [[k * P + m2 * R, "combineSign"], [P - R, "combineSign"], [k * (P - R), "combineSign"]], diagram: { a, b, top: [a, b, P], ask: [a, b] }, worked: [`Integrate term by term: ${M(`${k} ${I(a, b)} - ${m2} ${I(a, b, "g(x)")}`, false)}.`, `${M(`${k}(${P}) - ${m2}(${R}) = ${k * P - m2 * R}`, false)}.`] }),
+      () => ({ givens: [`${I(a, b)} = ${P}`], ask: I(b, a), ans: -P, wrongs: [[P, "reverseSign"], [0, "reverseSign"]], diagram: { a, b, top: [a, b, P], ask: [b, a] }, worked: [`Swapping the bounds flips the sign: ${M(`${I(b, a)} = -${I(a, b)} = ${-P}`, false)}.`] }),
+      () => ({ givens: [`${I(a, b)} = ${P}`, `${I(a, c)} = ${Qv}`], ask: I(c, c), ans: 0, wrongs: [[P, "sameBounds"], [Qv, "sameBounds"], [P - Qv, "sameBounds"]], diagram: { a, c, b, top: [a, b, P], low: [a, c, Qv], ask: [c, c] }, worked: [`The bounds are the same, so there's no width: ${M(`${I(c, c)} = 0`, false)}.`] }),
+    ];
+    const t = pick(kinds)();
+    const W = t.wrongs.filter(([x]) => x !== t.ans).map(([x, why]) => ({ x: X_.rat(x), why }));
+    return { kind: "props", givens: t.givens, askTex: t.ask, ans: X_.rat(t.ans), wrongs: W, diagram: t.diagram, workedLines: t.worked };
+  }
+
+  // =========================================================
+  // Area from a graph: lines and semicircles
+  // =========================================================
+  function graphProblem() {
+    for (let tries = 0; tries < 200; tries++) {
+      const S = pick([-4, -3, -2, 0]), END = S + 9;
+      const pieces = [];
+      let x = S, y = ri(-3, 3), semis = 0;
+      while (x < END) {
+        if (y === 0 && semis < 2 && x + 2 <= END && Math.random() < 0.45) {
+          const r = x + 4 <= END && Math.random() < 0.4 ? 2 : 1, dir = pick([1, -1]);
+          pieces.push({ type: "semi", x0: x, x1: x + 2 * r, c: x + r, r, dir }); x += 2 * r; semis++; continue;
+        }
+        const len = Math.min(ri(1, 3), END - x);
+        const y1 = Math.random() < 0.3 ? 0 : ri(-3, 3);
+        pieces.push({ type: "line", x0: x, x1: x + len, y0: y, y1 }); x += len; y = y1;
+      }
+      const f = (t) => { for (const p of pieces) if (t >= p.x0 - 1e-12 && t <= p.x1 + 1e-12) return p.type === "line" ? p.y0 + ((p.y1 - p.y0) * (t - p.x0)) / (p.x1 - p.x0) : p.dir * Math.sqrt(Math.max(0, p.r * p.r - (t - p.c) ** 2)); return NaN; };
+      const vals = []; for (let t = S; t <= END; t += 0.05) vals.push(f(t));
+      if (!vals.some((y) => y > 0.5) || !vals.some((y) => y < -0.5) || !semis) continue;
+      // exact signed area from lo to hi (lo < hi, both at piece ends or semicircle centers)
+      const area = (lo, hi, mode = "") => {
+        let r = X_.rat(0);
+        for (const p of pieces) {
+          const l = Math.max(lo, p.x0), h = Math.min(hi, p.x1);
+          if (h <= l) continue;
+          if (p.type === "line") {
+            const ya = Math.round(f(l)), yb = Math.round(f(h)), w = h - l;
+            if (mode !== "abs") r = X_.add(r, X_.rat((ya + yb) * w, 2));
+            else if (ya * yb >= 0) r = X_.add(r, X_.rat(Math.abs(ya + yb) * w, 2));
+            else r = X_.add(r, X_.rat((ya * ya + yb * yb) * w, 2 * Math.abs(ya - yb)));
+          } else {
+            const whole = h - l === 2 * p.r, s2 = mode === "abs" ? 1 : p.dir;
+            const coef = mode === "full" ? X_.rat(s2 * p.r * p.r, whole ? 1 : 2) : X_.rat(s2 * p.r * p.r, whole ? 2 : 4);
+            r = X_.add(r, X_.mul(coef, X_.atom("pi")));
+          }
+        }
+        return r;
+      };
+      const pts = [...new Set(pieces.flatMap((p) => (p.type === "semi" ? [p.x0, p.c, p.x1] : [p.x0, p.x1])))].sort((m, n) => m - n);
+      const kind = pick(["int", "int", "int", "rev", "g", "g", "g", "gp"]);
+      let lo, hi;
+      let guard = 0;
+      do { lo = pick(pts); hi = pick(pts); } while ((hi - lo < 2 || hi - lo > 7) && ++guard < 500);
+      if (guard >= 500) continue;
+      const ans = area(lo, hi);
+      const W = [];
+      const push = (x, why) => { if (x && Math.abs(X_.value(x) - X_.value(ans)) > 1e-9) W.push({ x, why }); };
+      const linesOnly = (l, h) => { let r = X_.rat(0); for (const p of pieces) { const a1 = Math.max(l, p.x0), b1 = Math.min(h, p.x1); if (b1 > a1 && p.type === "line") r = X_.add(r, X_.rat(Math.round((f(a1) + f(b1)) * (b1 - a1)), 2)); } return r; };
+      const base = { kind: "graph", pieces, f, S, END, pts };
+      if (kind === "int" || kind === "rev") {
+        const rev = kind === "rev";
+        const val = rev ? X_.neg(ans) : ans;
+        push(rev ? ans : X_.neg(ans), "graphSign");
+        push(area(lo, hi, "abs"), "totalArea");
+        push(rev ? X_.neg(area(lo, hi, "full")) : area(lo, hi, "full"), "fullCircle");
+        push(rev ? X_.neg(linesOnly(lo, hi)) : linesOnly(lo, hi), "quarterCircle");
+        return { ...base, gk: kind, lo, hi, ans: val, wrongs: W.filter((w) => Math.abs(X_.value(w.x) - X_.value(val)) > 1e-9), askTex: rev ? `\\int_{${hi}}^{${lo}} f(x)\\, dx` : `\\int_{${lo}}^{${hi}} f(x)\\, dx` };
+      }
+      // g(x) = ∫ from x0 to x of f(t) dt
+      let x0, cc;
+      guard = 0;
+      do { x0 = pick(pts); cc = pick(pts); } while ((Math.abs(cc - x0) < 2 || Math.abs(cc - x0) > 7) && ++guard < 500);
+      if (guard >= 500) continue;
+      const l2 = Math.min(x0, cc), h2 = Math.max(x0, cc);
+      const signed = cc > x0 ? area(l2, h2) : X_.neg(area(l2, h2));
+      if (kind === "gp") {
+        const fc = Math.round(f(cc));
+        const Wg = [];
+        const fcX = X_.rat(fc);
+        [[signed, "gPrimeArea"], [X_.rat(-fc), "gPrimeSlope"], [X_.rat(0), "gPrimeSlope"]].forEach(([x, why]) => { if (Math.abs(X_.value(x) - fc) > 1e-9) Wg.push({ x, why }); });
+        return { ...base, gk: "gp", x0, c: cc, ans: fcX, wrongs: Wg, askTex: `g'(${cc})` };
+      }
+      const Wg = [];
+      const pushG = (x, why) => { if (Math.abs(X_.value(x) - X_.value(signed)) > 1e-9) Wg.push({ x, why }); };
+      pushG(X_.neg(signed), "gReversed");
+      pushG(area(l2, h2, "abs"), "totalArea");
+      pushG(cc > x0 ? area(l2, h2, "full") : X_.neg(area(l2, h2, "full")), "fullCircle");
+      return { ...base, gk: "g", x0, c: cc, lo: l2, hi: h2, ans: signed, wrongs: Wg, askTex: `g(${cc})` };
+    }
+    return null;
+  }
+
+  // =========================================================
+  // Making a problem
+  // =========================================================
+  let lastKey = "";
+  function samplePoints(node, v) {
+    const pts = [];
+    for (let t = 0; t < 500 && pts.length < 8; t++) {
+      const xv = (Math.random() < 0.5 ? 1 : -1) * (0.1 + Math.random() * 2.4);
+      try { const y = evaluate(node, { [v]: xv }); if (Number.isFinite(y) && Math.abs(y) < 1e4) pts.push({ [v]: xv }); } catch (e) { /* skip */ }
+    }
+    return pts;
+  }
+  function makeProblem() {
+    const tiers = checked("tier");
+    const letters = setting("letters") === "x" ? ["x"] : ["x", "x", "t", "theta"];
+    for (let tries = 0; tries < 60; tries++) {
+      const tier = pick(tiers);
+      const v = tier === "graph" || tier === "props" ? "x" : pick(letters);
+      const X = V(v);
+      let p = null;
+      try {
+        if (["core", "inv", "ulin", "unon"].includes(tier)) p = evalProblem(X, v, tier, tiers.includes("inv"));
+        else if (tier === "ivp") p = ivpProblem(X, v);
+        else if (tier === "props") p = propsProblem();
+        else p = graphProblem();
+      } catch (e) { p = null; }
+      if (!p) continue;
+      p.v = v; p.X = X; p.tier = tier;
+      p.key = p.kind === "eval" || p.kind === "ivpF" || p.kind === "ivpV" ? text(p.f) + text(p.a) : String(p.askTex) + Math.random();
+      if (p.key === lastKey) continue;
+      if (p.kind === "ivpF") { p.points = samplePoints(p.answer, v); if (p.points.length < 6) continue; }
+      if (p.kind === "eval" && p.us) p.points = samplePoints(p.f, v);
+      lastKey = p.key;
+      return p;
+    }
+    throw new Error("no problem found");
+  }
+
+  // =========================================================
+  // The graph
+  // =========================================================
+  function niceStep(span) { const raw = span / 6, p = 10 ** Math.floor(Math.log10(raw)); return [1, 2, 5, 10].map((m) => m * p).find((s) => s >= raw) || 10 * p; }
+  const PI_LABEL = (k, d) => { const g = gcd(k, d), n = k / g, m = d / g; if (n === 0) return "0"; return `${n === 1 ? "" : n === -1 ? "−" : minusNum(n)}π${m === 1 ? "" : "/" + m}`; };
+  const minusNum = (n) => String(n).replace("-", "−");
+  function plotSVG(o) {
+    const W = 480, L = 40, R = 18, T = 26, B = 30;
+    const xs = [], ys = [];
+    for (let i = 0; i <= 600; i++) { const x = o.xmin + ((o.xmax - o.xmin) * i) / 600; let y; try { y = o.f(x); } catch (e) { y = NaN; } xs.push(x); ys.push(Number.isFinite(y) ? y : NaN); }
+    const inside = ys.filter((y, i) => !Number.isNaN(y) && (o.a === undefined || (xs[i] >= o.a - 1e-9 && xs[i] <= o.b + 1e-9)));
+    const all = inside.length ? inside : ys.filter((y) => !Number.isNaN(y));
+    let ylo = Math.min(0, ...all), yhi = Math.max(0, ...all);
+    if (o.ylo !== undefined) { ylo = o.ylo; yhi = o.yhi; }
+    const padY = (yhi - ylo) * 0.12 || 1; if (o.ylo === undefined) { ylo -= padY; yhi += padY; }
+    const plotW = W - L - R;
+    const H = o.equal ? Math.round(((yhi - ylo) / (o.xmax - o.xmin)) * plotW) + T + B : 300;
+    const X = (x) => L + ((x - o.xmin) / (o.xmax - o.xmin)) * plotW;
+    const Y = (y) => T + ((yhi - y) / (yhi - ylo)) * (H - T - B);
+    let s = `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.aria || "Graph"}">`;
+    // grid and ticks
+    const xt = [];
+    if (o.piTicks) { const d = o.piTicks; for (let k = Math.ceil((o.xmin / Math.PI) * d); k <= Math.floor((o.xmax / Math.PI) * d); k++) xt.push([(k * Math.PI) / d, PI_LABEL(k, d)]); }
+    else { const st = o.equal ? 1 : niceStep(o.xmax - o.xmin); for (let x = Math.ceil(o.xmin / st) * st; x <= o.xmax + 1e-9; x += st) xt.push([x, minusNum(+x.toFixed(4))]); }
+    const yst = o.equal ? 1 : niceStep(yhi - ylo), yt = [];
+    for (let y = Math.ceil(ylo / yst) * yst; y <= yhi + 1e-9; y += yst) yt.push(+y.toFixed(6));
+    xt.forEach(([x]) => { s += `<line class="p-grid" x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${H - B}"/>`; });
+    yt.forEach((y) => { s += `<line class="p-grid" x1="${L}" y1="${Y(y)}" x2="${W - R}" y2="${Y(y)}"/>`; });
+    // shading: signed area between a and b
+    if (o.shade) {
+      const pos = [], negs = [];
+      for (let i = 0; i <= 300; i++) { const x = o.a + ((o.b - o.a) * i) / 300; let y = o.f(x); if (!Number.isFinite(y)) y = 0; y = Math.max(ylo, Math.min(yhi, y)); pos.push(`${X(x)},${Y(Math.max(0, y))}`); negs.push(`${X(x)},${Y(Math.min(0, y))}`); }
+      s += `<polygon class="p-pos" points="${X(o.a)},${Y(0)} ${pos.join(" ")} ${X(o.b)},${Y(0)}"/>`;
+      s += `<polygon class="p-neg" points="${X(o.a)},${Y(0)} ${negs.join(" ")} ${X(o.b)},${Y(0)}"/>`;
+    }
+    // axes
+    if (ylo <= 0 && yhi >= 0) s += `<line class="p-axis" x1="${L}" y1="${Y(0)}" x2="${W - R}" y2="${Y(0)}"/>`;
+    if (o.xmin <= 0 && o.xmax >= 0) s += `<line class="p-axis" x1="${X(0)}" y1="${T}" x2="${X(0)}" y2="${H - B}"/>`;
+    const y0 = ylo <= 0 && yhi >= 0 ? Y(0) : H - B;
+    xt.forEach(([x, lab]) => { if (Math.abs(x) > 1e-9 || !(o.xmin <= 0 && o.xmax >= 0)) s += `<text class="p-num" x="${X(x)}" y="${Math.min(H - 6, y0 + 16)}" text-anchor="middle">${lab}</text>`; });
+    yt.forEach((y) => { if (Math.abs(y) > 1e-9) s += `<text class="p-num" x="${o.xmin <= 0 && o.xmax >= 0 ? X(0) - 6 : L - 6}" y="${Y(y) + 4}" text-anchor="end">${minusNum(y)}</text>`; });
+    // the curve
+    let d = "", on = false;
+    const span = yhi - ylo;
+    xs.forEach((x, i) => {
+      const y = ys[i];
+      if (Number.isNaN(y) || y > yhi + span || y < ylo - span) { on = false; return; }
+      d += `${on ? "L" : "M"}${X(x).toFixed(1)},${Y(Math.max(ylo - span, Math.min(yhi + span, y))).toFixed(1)}`; on = true;
+    });
+    s += `<defs><clipPath id="clipPlot"><rect x="${L}" y="${T}" width="${plotW}" height="${H - T - B}"/></clipPath></defs>`;
+    s += `<path class="p-curve" clip-path="url(#clipPlot)" d="${d}"/>`;
+    // bounds
+    if (o.marks) o.marks.forEach(([x, lab]) => { s += `<line class="p-bound" x1="${X(x)}" y1="${T}" x2="${X(x)}" y2="${H - B}"/><text class="p-blabel" x="${X(x)}" y="${T - 8}" text-anchor="middle">${lab}</text>`; });
+    if (o.dot) s += `<circle class="p-dot" cx="${X(o.dot[0])}" cy="${Y(o.dot[1])}" r="5"/>`;
+    if (o.name) s += `<text class="p-name" x="${L + 8}" y="${H - B - 10}" text-anchor="start">${o.name}</text>`;
+    return s + "</svg>";
+  }
+  const LEGEND = `<p class="legend"><span class="lp">Above the axis: counts +</span><span class="ln">Below the axis: counts −</span></p>`;
+  function curvePlot(f, v, a, b, at0, bt, name) {
+    const span = b - a, pad = span * 0.18;
+    const fx = (x) => evaluate(f, { [v]: x });
+    // stay where the function is defined
+    let xmin = a - pad, xmax = b + pad;
+    const ok = (x) => { try { const y = fx(x); return Number.isFinite(y) && Math.abs(y) < 400; } catch (e) { return false; } };
+    while (!ok(xmin) && xmin < a) xmin += pad / 6;
+    while (!ok(xmax) && xmax > b) xmax -= pad / 6;
+    const piT = /\\pi/.test(at0 + bt) ? (span < 1.2 ? 12 : 6) : 0;
+    return plotSVG({ f: fx, xmin, xmax, a, b, shade: true, marks: [[a, plain(at0)], [b, plain(bt)]], name, piTicks: piT, aria: `Graph of ${name || "the integrand"} with the area from ${plain(at0)} to ${plain(bt)} shaded` });
+  }
+  function graphOfPieces(p, shadeFrom, shadeTo, marks, dot) {
+    return plotSVG({ f: p.f, xmin: p.S, xmax: p.END, a: shadeFrom, b: shadeTo, shade: shadeFrom !== undefined, equal: true, ylo: -3.5, yhi: 3.5, marks, dot, name: p.gk === "g" || p.gk === "gp" ? "y = f(t)" : "y = f(x)", aria: "Graph of f made of line segments and semicircles" });
+  }
+  function diagramSVG(dg) {
+    const xs = [dg.a, dg.c, dg.b].filter((x) => x !== undefined);
+    const lo = Math.min(...xs) - 1, hi = Math.max(...xs) + 1, W = 480, L = 30, R = 30;
+    const X = (x) => L + ((x - lo) / (hi - lo)) * (W - L - R);
+    let s = `<svg class="plot" viewBox="0 0 ${W} 150" role="img" aria-label="Number line with the given intervals">`;
+    s += `<line class="p-axis" x1="${L - 10}" y1="80" x2="${W - R + 10}" y2="80"/>`;
+    xs.forEach((x) => { s += `<line class="p-axis" x1="${X(x)}" y1="72" x2="${X(x)}" y2="88"/><text class="p-blabel" x="${X(x)}" y="106" text-anchor="middle">${minusNum(x)}</text>`; });
+    const br = (l, h, y, lab, cls) => { s += `<path class="p-bound" style="stroke-dasharray:none;stroke:${cls}" fill="none" d="M${X(l)},${y + 8} L${X(l)},${y} L${X(h)},${y} L${X(h)},${y + 8}"/><text class="p-num" x="${(X(l) + X(h)) / 2}" y="${y - 6}" text-anchor="middle" style="font-weight:700;fill:var(--ink)">${lab}</text>`; };
+    if (dg.top) br(dg.top[0], dg.top[1], 30, `∫ = ${minusNum(dg.top[2])}`, "var(--sage)");
+    if (dg.low) br(dg.low[0], dg.low[1], 56, `∫ = ${minusNum(dg.low[2])}`, "var(--accent)");
+    if (dg.low2) br(dg.low2[0], dg.low2[1], 56, `∫ = ${minusNum(dg.low2[2])}`, "var(--accent)");
+    if (dg.ask && dg.ask[0] !== dg.ask[1]) { const l = Math.min(...dg.ask), h = Math.max(...dg.ask); s += `<path fill="none" style="stroke:var(--ink);stroke-width:2.5" d="M${X(l)},${118} L${X(l)},${126} L${X(h)},${126} L${X(h)},${118}"/><text class="p-num" x="${(X(l) + X(h)) / 2}" y="${144}" text-anchor="middle" style="font-weight:700;fill:var(--ink)">? (asked)</text>`; }
+    return s + "</svg>";
+  }
+
+  // =========================================================
+  // Writing problems, hints, worked steps
+  // =========================================================
+  const dvT = (p) => `\\, d${TL(p.v)}`;
+  const intAB = (f, p, a = p.a, b = p.b) => `\\int_{${tex(a)}}^{${tex(b)}} ${f.k === "+" ? `\\left(${tex(f)}\\right)` : tex(f)}${dvT(p)}`;
+  const intUAB = (f, p) => `\\int_{${XT(p.us.ua)}}^{${XT(p.us.ub)}} ${f.k === "+" ? `\\left(${tex(f)}\\right)` : tex(f)}\\, du`;
+  const evalBar = (F, p) => `\\Big[${tex(F)}\\Big]_{${tex(p.a)}}^{${tex(p.b)}}`;
+  const fp = (p) => `f'(${TL(p.v)})`;
+
+  function questionTex(p) {
+    if (p.kind === "eval") return `${intAB(p.f, p)}`;
+    if (p.kind === "ivpF") return `${fp(p)} = ${tex(p.f)}, \\quad f(${tex(p.a)}) = ${p.y0}`;
+    if (p.kind === "ivpV") return `${fp(p)} = ${tex(p.f)}, \\quad f(${tex(p.a)}) = ${p.y0}`;
+    return "";
+  }
+  function askText(p) {
+    if (p.kind === "eval") return "Evaluate the integral.";
+    if (p.kind === "ivpF") return `Find f(${LETTER(p.v)}).`;
+    if (p.kind === "ivpV") return `Find f(${plain(tex(p.b))}).`;
+    if (p.kind === "props") return "Use the properties of integrals.";
+    if (p.gk === "g" || p.gk === "gp") return "Use the graph of f.";
+    return "Use the graph of f. Areas come from geometry.";
+  }
+  const leadTex = (p) => (p.kind === "ivpF" ? `f(${TL(p.v)}) =` : p.kind === "ivpV" ? `f(${tex(p.b)}) =` : p.kind === "eval" ? `${intAB(p.f, p)} =` : `${p.askTex} =`);
+
+  function hint(p) {
+    if (p.kind === "eval") {
+      if (p.us) return p.us.tip || `Let ${M(`u = ${tex(p.us.u)}`, false)}. Then change the bounds: plug ${M(tex(p.a), false)} and ${M(tex(p.b), false)} into u.`;
+      return "Find an antiderivative F (no + C needed), then compute F(top) − F(bottom).";
+    }
+    if (p.kind === "ivpF") return `Antidifferentiate to get F(${LETTER(p.v)}) + C, then plug in ${LETTER(p.v)} = ${plain(tex(p.a))} and set it equal to ${p.y0} to find C.`;
+    if (p.kind === "ivpV") return `Start where you know f, and add the change: ${M(`f(${tex(p.b)}) = f(${tex(p.a)}) + \\int_{${tex(p.a)}}^{${tex(p.b)}} f'(${TL(p.v)})${dvT(p)}`, false)}.`;
+    if (p.kind === "props") return "Integrals over touching intervals add. Swapping bounds flips the sign. Constants and sums split apart: ∫(kf + m) = k∫f + m(b − a).";
+    if (p.gk === "gp") return "By the Fundamental Theorem, g′(x) = f(x). Read the height of the graph.";
+    if (p.gk === "g") return `g(${p.c}) is the signed area from ${p.x0} to ${p.c}. If ${p.c} is left of ${p.x0}, the sign flips.`;
+    return "Break the region into triangles, rectangles, trapezoids, and semicircles (πr²/2). Area below the axis counts as negative.";
+  }
+
+  function worked(p) {
+    const L = [];
+    if (p.kind === "eval") {
+      if (p.us) {
+        const u = p.us;
+        if (u.tip) L.push(u.tip);
+        L.push(`Let ${M(`u = ${tex(u.u)}`)}. Then ${M(`du = ${tex(u.du)}${dvT(p)}`)}.${u.solve ? ` So ${M(u.solve)}.` : ""}`);
+        L.push(`Change the bounds: ${M(`${TL(p.v)} = ${tex(p.a)} \\Rightarrow u = ${XT(u.ua)}`)} and ${M(`${TL(p.v)} = ${tex(p.b)} \\Rightarrow u = ${XT(u.ub)}`)}.`);
+        L.push(`Substitute: ${M(`${intAB(p.f, p)} = ${intUAB(u.uInt, p)}`)}`);
+        L.push(`Integrate and plug in the u-bounds: ${M(`\\Big[${tex(u.uF)}\\Big]_{${XT(u.ua)}}^{${XT(u.ub)}} = ${XT(p.ans)}`)}`);
+      } else {
+        L.push(`Antiderivative: ${M(`F(${TL(p.v)}) = ${tex(p.F)}`)} (no + C needed: it cancels).`);
+        L.push(`${M(`F(${tex(p.b)}) = ${XT(p.Fb)}`)} and ${M(`F(${tex(p.a)}) = ${XT(p.Fa)}`)}.`);
+        L.push(`${M(`F(${tex(p.b)}) - F(${tex(p.a)}) = ${XT(p.ans)}${approx(p.ans)}`)}`);
+      }
+      return L;
+    }
+    if (p.kind === "ivpF") {
+      L.push(`Antidifferentiate: ${M(`f(${TL(p.v)}) = ${tex(p.F)} + C`)}.`);
+      L.push(`Use the point: ${M(`f(${tex(p.a)}) = ${XT(p.Fa)} + C = ${p.y0}`)}, so ${M(`C = ${XT(p.C)}`)}.`);
+      L.push(`${M(`f(${TL(p.v)}) = ${tex(p.answer)}`)}`);
+      return L;
+    }
+    if (p.kind === "ivpV") {
+      L.push(`${M(`f(${tex(p.b)}) = f(${tex(p.a)}) + \\int_{${tex(p.a)}}^{${tex(p.b)}} ${fp(p)}${dvT(p)}`)}`);
+      L.push(`Antiderivative of f′: ${M(tex(p.F))}. So ${M(`\\int_{${tex(p.a)}}^{${tex(p.b)}} ${fp(p)}${dvT(p)} = ${XT(p.Fb)} - ${p.Fa.length ? `\\left(${XT(p.Fa)}\\right)` : "0"} = ${XT(p.I)}`)}.`);
+      L.push(`${M(`f(${tex(p.b)}) = ${p.y0} + ${p.I.length && X_.value(p.I) < 0 ? `\\left(${XT(p.I)}\\right)` : XT(p.I)} = ${XT(p.ans)}${approx(p.ans)}`)}`);
+      return L;
+    }
+    if (p.kind === "props") return p.workedLines;
+    if (p.gk === "gp") return [`By the Fundamental Theorem of Calculus, ${M("g'(x) = f(x)")}.`, `So ${M(`g'(${p.c}) = f(${p.c}) = ${XT(p.ans)}`)}: the height of the graph at ${p.c}.`];
+    const lo = p.gk === "g" ? p.lo : p.lo, hi = p.gk === "g" ? p.hi : p.hi;
+    const pieceLines = p.pieces.filter((q) => Math.min(hi, q.x1) > Math.max(lo, q.x0)).map((q) => {
+      const l = Math.max(lo, q.x0), h = Math.min(hi, q.x1);
+      if (q.type === "line") { const ya = p.f(l), yb = p.f(h); const a2 = X_.rat(Math.round((ya + yb) * (h - l)), 2); return `From ${minusNum(l)} to ${minusNum(h)}: ${ya * yb < 0 ? "crosses the axis; " : ""}average height ${M(`\\frac{${Math.round(ya)} + ${Math.round(yb) < 0 ? `(${Math.round(yb)})` : Math.round(yb)}}{2}`, false)} × width ${h - l} = ${M(XT(a2), false)}`; }
+      const half = h - l === 2 * q.r;
+      return `From ${minusNum(l)} to ${minusNum(h)}: ${half ? "a semicircle" : "a quarter circle"} of radius ${q.r} ${q.dir > 0 ? "above" : "below"} the axis: ${M(`${q.dir < 0 ? "-" : ""}\\frac{\\pi (${q.r})^{2}}{${half ? 2 : 4}}`, false)}`;
+    });
+    L.push(`Signed areas, piece by piece:<ul>${pieceLines.map((x) => `<li>${x}</li>`).join("")}</ul>`);
+    if (p.gk === "rev") L.push(`Add them, then flip the sign because the bounds run backward (${p.hi} down to ${p.lo}): ${M(XT(p.ans), false)}.`);
+    else if (p.gk === "g") L.push(p.c > p.x0 ? `Add them: ${M(`g(${p.c}) = ${XT(p.ans)}${approx(p.ans)}`, false)}.` : `${p.c} is left of ${p.x0}, so the integral runs backward: flip the sign. ${M(`g(${p.c}) = ${XT(p.ans)}${approx(p.ans)}`, false)}.`);
+    else L.push(`Add them: ${M(`${XT(p.ans)}${approx(p.ans)}`, false)}.`);
+    return L;
+  }
+  function workedHTML(p) { return `<details class="worked" open><summary>Worked steps</summary><ol>${worked(p).map((l) => `<li>${l}</li>`).join("")}</ol></details>`; }
+
+  // =========================================================
+  // Choices
+  // =========================================================
+  function numOptions(right, wrongs, n) {
+    const out = [{ x: right, right: true, why: "" }], seen = new Set([numKey(right)]), texts = new Set([XT(right)]);
+    const fill = [X_.mul(right, X_.rat(2)), X_.mul(right, X_.rat(1, 2)), X_.add(right, X_.rat(1)), X_.sub(right, X_.rat(1)), X_.neg(right), X_.add(right, X_.rat(2)), X_.sub(right, X_.rat(2)), X_.mul(right, X_.rat(3)), X_.add(right, X_.rat(3)), X_.sub(right, X_.rat(3))].map((x) => ({ x, why: "filler" }));
+    for (const w of [...shuffle(wrongs.filter((w) => w.why !== "filler")), ...fill]) {
+      if (out.length >= n) break;
+      if (!w.x || !okNumber(w.x)) continue;
+      const k2 = numKey(w.x), t2 = XT(w.x);
+      if (seen.has(k2) || texts.has(t2)) continue;
+      seen.add(k2); texts.add(t2); out.push({ ...w, right: false });
+    }
+    return out;
+  }
+  function prints(n, pts) { return pts.map((env) => { try { const x = evaluate(n, env); return Number.isFinite(x) ? x : NaN; } catch (e) { return NaN; } }); }
+  const fpKey = (n, pts, upToC) => { const a = prints(n, pts); const s = upToC ? a.find((x) => !Number.isNaN(x)) || 0 : 0; return a.map((x) => (Number.isNaN(x) ? "n" : (Math.round((x - s) * 1e6) / 1e6).toFixed(6))).join(","); };
+  function nodeOptions(right, wrongs, n, pts, upToC = false) {
+    const out = [{ node: right, right: true, why: "" }], seen = new Set([fpKey(right, pts, upToC)]);
+    const fill = [neg(right), mul(N(2), right), mul(N(1, 2), right), add(right, N(1)), add(right, N(-2))].map((node) => ({ node, why: "filler" }));
+    for (const w of [...shuffle(wrongs), ...fill]) {
+      if (out.length >= n) break;
+      if (!w.node) continue;
+      const k2 = fpKey(w.node, pts, upToC);
+      if (seen.has(k2) || k2.split(",").filter((x) => x !== "n").length < 3) continue;
+      seen.add(k2); out.push({ ...w, right: false });
+    }
+    return out;
+  }
+
+  // =========================================================
+  // State and drawing
+  // =========================================================
+  let current = null, answered = false, problemCount = 0, stepState = null, stage = "answer";
+  const stats = { correct: 0, attempted: 0, streak: 0 };
+
+  function newProblem() {
+    current = makeProblem();
+    answered = false; stepState = null;
+    problemCount++;
+    $("probNum").textContent = problemCount;
+    hideFeedback();
+    $("hintBox").hidden = true;
+    $("hintBtn").hidden = false;
+    $("plan").innerHTML = "";
+    const mode = setting("mode");
+    stage = current.kind === "eval" && current.us && $("chooseU").checked && mode !== "steps" ? "u" : "answer";
+    drawLeft();
+    draw();
+  }
+  function addPlan(h) { $("plan").insertAdjacentHTML("beforeend", `<li><span>${h}</span></li>`); }
+
+  function drawLeft() {
+    const p = current;
+    let g = "", given = "";
+    if (p.kind === "eval") {
+      given = `<div class="expr">${M(questionTex(p))}</div>`;
+      g = curvePlot(p.f, p.v, p.av, p.bv, tex(p.a), tex(p.b), "") + LEGEND;
+    } else if (p.kind === "ivpF" || p.kind === "ivpV") {
+      given = `<div class="expr small">${M(questionTex(p))}</div>`;
+      if (p.kind === "ivpV") g = curvePlot(p.f, p.v, p.av, p.bv, tex(p.a), tex(p.b), `y = f′(${LETTER(p.v)})`) + LEGEND + `<p class="legend">The shaded area is the change in f from ${plain(tex(p.a))} to ${plain(tex(p.b))}.</p>`;
+      else { const span = Math.max(2, p.bv - p.av); g = plotSVG({ f: (x) => evaluate(p.f, { [p.v]: x }), xmin: p.av - span * 0.6, xmax: p.av + span * 1.2, name: `y = f′(${LETTER(p.v)})`, marks: [[p.av, plain(tex(p.a))]], piTicks: /\\pi/.test(tex(p.a)) ? 6 : 0, aria: "Graph of f prime" }) + `<p class="legend">This is the graph of f′, the slope of f.</p>`; }
+    } else if (p.kind === "props") {
+      given = `<div class="givens">${p.givens.map((t) => `<div class="expr small">${M(t)}</div>`).join("")}</div>`;
+      g = diagramSVG(p.diagram);
+    } else {
+      if (p.gk === "g" || p.gk === "gp") given = `<div class="expr small">${M(`g(x) = \\int_{${p.x0}}^{x} f(t)\\, dt`)}</div>`;
+      const gsvg = p.gk === "gp" ? graphOfPieces(p, undefined, undefined, [[p.x0, `t = ${minusNum(p.x0)}`], [p.c, minusNum(p.c)]], [p.c, p.f(p.c)])
+        : p.gk === "g" ? graphOfPieces(p, p.lo, p.hi, [[p.x0, `start ${minusNum(p.x0)}`], [p.c, `x = ${minusNum(p.c)}`]])
+          : graphOfPieces(p, p.lo, p.hi, [[p.lo, minusNum(p.lo)], [p.hi, minusNum(p.hi)]]);
+      g = gsvg + (p.gk === "gp" ? "" : LEGEND);
+    }
+    $("given").innerHTML = `${given}<p class="ask">${askText(p)}</p>`;
+    $("graphBox").innerHTML = g;
+  }
+
+  function draw() {
+    const p = current, mode = setting("mode");
+    $("checkBtn").hidden = !(mode === "type" && stage === "answer");
+    $("nextBtn").textContent = "Skip and show answer";
+    $("answerArea").innerHTML = "";
+    if (stage === "u") return drawChooseU();
+    if (stage === "du") return drawChooseDu();
+    if (stage === "bounds") return drawChooseBounds();
+    if (mode === "steps") return drawSteps();
+    if (mode === "type") return drawType();
+    drawPick(mode === "pick4" ? 4 : 6);
+  }
+  const ask = (p) => (p.kind === "eval" || p.kind === "ivpV" || p.kind === "props" || p.kind === "graph" ? `${leadTex(p)} \\ ?` : `f(${TL(p.v)}) = \\ ?`);
+
+  // ----- u, du, and the new bounds first (not scored) -----
+  function stepChoices(opts, onRight) {
+    const box = document.createElement("div");
+    box.className = "choices";
+    shuffle(opts).forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice"; b.dataset.right = String(o.right);
+      b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span>${o.label}`;
+      b.setAttribute("aria-label", o.aria || "");
+      b.addEventListener("click", () => {
+        if (o.right) { hideFeedback(); onRight(); return; }
+        b.disabled = true; b.classList.add("is-wrong");
+        showFeedback(false, `Not that one. ${NOTES[o.why] || ""}`, true);
+      });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+    fitChoices(box);
+  }
+  const U_NOTES = {
+    uWhole: "Pick the inside piece, not the whole function.",
+    uPlainX: "If u is just the variable, nothing changes. Let u be the inside expression.",
+    uIsDu: "That piece is (a multiple of) the inside's derivative. It becomes part of du.",
+    duSign: "Check the sign of the derivative.",
+    duIsU: "du is the derivative of u (times dx), not u itself.",
+    duForgotK: "du is u′ times dx. Take the whole derivative of u.",
+    duCoef: "Take the whole derivative of u, including the number in front.",
+  };
+  Object.assign(NOTES, U_NOTES);
+  function uOptions(p) {
+    const u = p.us, pts = p.points.length >= 4 ? p.points : samplePoints(u.u, p.v);
+    return nodeOptions(u.u, u.uWrongs, 4, pts);
+  }
+  function drawChooseU() {
+    const p = current, u = p.us;
+    $("prompt").textContent = "Step 1: Choose u.";
+    $("instructions").innerHTML = u.tip || "Pick the inside piece whose derivative (up to a number) is also in the problem.";
+    stepChoices(uOptions(p).map((o) => ({ ...o, label: M(`u = ${tex(o.node)}`), aria: "u = " + text(o.node) })),
+      () => { addPlan(M(`u = ${tex(u.u)}`, false)); stage = "du"; draw(); });
+  }
+  function duOpts(p) { const u = p.us; return nodeOptions(u.du, u.duWrongs, 4, samplePoints(u.u, p.v)); }
+  const duLabel = (n, p) => M(`du = ${n.k === "+" ? `\\left(${tex(n)}\\right)` : tex(n)}${dvT(p)}`);
+  function drawChooseDu() {
+    const p = current, u = p.us;
+    $("prompt").textContent = "Step 2: Find du.";
+    $("instructions").textContent = `With u = ${plain(tex(u.u))}, what's du?`;
+    stepChoices(duOpts(p).map((o) => ({ ...o, label: duLabel(o.node, p), aria: "du = " + text(o.node) })),
+      () => { addPlan(`${M(`du = ${tex(u.du)}${dvT(p)}`, false)}${u.solve ? `, so ${M(u.solve, false)}` : ""}`); stage = "bounds"; draw(); });
+  }
+  function boundOpts(p) {
+    const u = p.us;
+    const list = [{ pair: [u.ua, u.ub], right: true, why: "" }];
+    const cand = [[[EX(p.a), EX(p.b)], "keptBounds"], [[u.ub, u.ua], "swappedBounds"]];
+    try { cand.push([[at(u.du, p.v, p.a), at(u.du, p.v, p.b)], "duBounds"]); } catch (e) { /* skip */ }
+    cand.push([[X_.neg(u.ua), X_.neg(u.ub)], "keptBounds"]);
+    const seen = new Set([numKey(u.ua) + "|" + numKey(u.ub)]);
+    cand.forEach(([pair, why]) => { const k2 = numKey(pair[0]) + "|" + numKey(pair[1]); if (!seen.has(k2) && list.length < 4) { seen.add(k2); list.push({ pair, right: false, why }); } });
+    return list;
+  }
+  const pairLabel = (pr) => M(`u = ${XT(pr[0])} \\ \\text{to} \\ u = ${XT(pr[1])}`);
+  function drawChooseBounds() {
+    const p = current, u = p.us;
+    $("prompt").textContent = "Step 3: Change the bounds.";
+    $("instructions").textContent = `Plug ${LETTER(p.v)} = ${plain(tex(p.a))} and ${LETTER(p.v)} = ${plain(tex(p.b))} into u. What are the new bounds?`;
+    stepChoices(boundOpts(p).map((o) => ({ ...o, label: pairLabel(o.pair), aria: `u from ${X_.text(o.pair[0])} to ${X_.text(o.pair[1])}` })),
+      () => { addPlan(`New bounds: ${M(`u = ${XT(u.ua)}`, false)} to ${M(`u = ${XT(u.ub)}`, false)}, so it's ${M(intUAB(u.uInt, p), false)}`); stage = "answer"; draw(); });
+  }
+
+  // ----- Pick -----
+  function finalOptions(p, n) {
+    if (p.kind === "ivpF") return nodeOptions(p.answer, p.wrongs, n, p.points).map((o) => ({ ...o, label: M(`f(${TL(p.v)}) = ${tex(o.node)}`), aria: `f(${LETTER(p.v)}) = ${text(o.node)}` }));
+    return numOptions(p.ans, p.wrongs, n).map((o) => ({ ...o, label: M(XT(o.x)), aria: X_.text(o.x) }));
+  }
+  function drawPick(n) {
+    const p = current;
+    $("prompt").textContent = p.us && $("chooseU").checked ? "Step 4: Evaluate." : p.kind === "ivpF" ? `Which is f(${LETTER(p.v)})?` : "Which is the value?";
+    $("instructions").innerHTML = `${M(ask(p), false)} &nbsp;Pick one. Any wrong pick comes with a note on the mistake it shows.`;
+    const opts = finalOptions(p, n);
+    const box = document.createElement("div");
+    box.className = "choices";
+    shuffle(opts).forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice"; b.dataset.right = String(o.right);
+      b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span>${o.label}`;
+      b.setAttribute("aria-label", o.aria);
+      b.addEventListener("click", () => { if (answered) return; markChoices(box, b); finish(o.right, false, o.right ? "" : NOTES[o.why]); });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+    fitChoices(box);
+  }
+  function fitChoices(box) {
+    const over = (el) => el.scrollWidth > el.clientWidth + 1;
+    const btns = [...box.querySelectorAll(".choice")];
+    if (btns.some(over)) box.classList.add("wide");
+    btns.forEach((b) => { for (let size = 0.92; over(b) && size >= 0.56; size -= 0.06) b.style.fontSize = size + "em"; });
+  }
+  function markChoices(box, chosen) {
+    box.querySelectorAll(".choice").forEach((x) => {
+      x.disabled = true;
+      if (x.dataset.right === "true") x.classList.add("is-right");
+      else if (x === chosen) x.classList.add("is-wrong");
+      else x.classList.add("is-dim");
+    });
+  }
+
+  // ----- Type -----
+  function drawType() {
+    const p = current;
+    const fnMode = p.kind === "ivpF";
+    $("prompt").textContent = p.us && $("chooseU").checked ? "Step 4: Type the value." : fnMode ? `Type f(${LETTER(p.v)}).` : "Type the value.";
+    $("instructions").textContent = fnMode ? "Any equal form counts. No + C here: use the point to find it." : "Type the exact value (like ln(3), pi/4, or e^2 - 1) or a decimal rounded to 3 places.";
+    $("answerArea").innerHTML = `<div class="type-lead">${M(leadTex(p))}</div>
+      <label class="sr-only" for="typeInput">Your answer</label>
+      <input id="typeInput" class="type-input" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="${fnMode ? "Example: x^3/3 + 2x - 5" : "Example: e^2 - 1, pi/4, ln(3), or 6.389"}">
+      <p class="preview" id="preview" aria-live="polite"></p>
+      <p class="type-help">Use <code>^</code> for powers, <code>/</code> to divide, <code>pi</code> for π, <code>e</code> for e, <code>ln(3)</code>, <code>sqrt(2)</code>.${fnMode ? ` Type <code>theta</code> for θ.` : ""} Press Enter to check.</p>`;
+    const input = $("typeInput");
+    input.addEventListener("input", () => {
+      try { const n = parse(input.value, fnMode ? [p.v] : []); $("preview").innerHTML = input.value.trim() ? "= " + M(tex(n)) + (fnMode ? "" : ` ${M(`\\approx ${evaluate(n, {}).toFixed(3)}`, false)}`) : ""; }
+      catch (e) { $("preview").innerHTML = ""; }
+    });
+    input.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); answered ? newProblem() : checkTyped(); } });
+    if (window.matchMedia("(hover: hover)").matches) setTimeout(() => input.focus(), 0);
+  }
+  function checkTyped() {
+    if (answered) return;
+    const p = current, raw = $("typeInput").value.trim();
+    if (!raw) { showFeedback(false, "Type an answer first."); return; }
+    if (/\+\s*c\s*$/i.test(raw)) { showFeedback(false, p.kind === "ivpF" ? "No + C here: use the point to find the value of C, and put that number in." : "A definite integral is a number, so there's no + C."); return; }
+    let n;
+    try { n = parse(raw, p.kind === "ivpF" ? [p.v] : []); }
+    catch (e) { showFeedback(false, p.kind === "ivpF" ? `I can't read that yet. Use only ${LETTER(p.v)}, numbers, e, and pi.` : "I can't read that yet. Type a number (no letters except e and pi)."); return; }
+    if (p.kind === "ivpF") {
+      const a = prints(n, p.points), r = prints(p.answer, p.points);
+      const ok = a.every((x, i) => Number.isNaN(x) === Number.isNaN(r[i]) && (Number.isNaN(x) || Math.abs(x - r[i]) < 1e-6 * Math.max(1, Math.abs(r[i]))));
+      if (ok) { finish(true); return; }
+      const hit = p.wrongs.find((w) => { const b = prints(w.node, p.points); return a.every((x, i) => Number.isNaN(x) === Number.isNaN(b[i]) && (Number.isNaN(x) || Math.abs(x - b[i]) < 1e-6 * Math.max(1, Math.abs(b[i])))); });
+      finish(false, false, hit ? NOTES[hit.why] : "");
+      return;
+    }
+    let val; try { val = evaluate(n, {}); } catch (e) { val = NaN; }
+    if (!Number.isFinite(val)) { showFeedback(false, "I can't read that as a number."); return; }
+    const isDecimal = /^\s*-?\d*\.\d+\s*$/.test(raw.replace(/[−–]/g, "-"));
+    const right = X_.value(p.ans);
+    const close = (x, y) => (isDecimal ? Math.abs(x - y) <= 0.0005 + 1e-9 : Math.abs(x - y) < 1e-7 * Math.max(1, Math.abs(y)));
+    if (close(val, right)) { finish(true); return; }
+    let note = "";
+    if (isDecimal && Math.abs(val - right) < 0.01) note = `Close! Round to three decimal places: ${right.toFixed(3)}.`;
+    else { const hit = p.wrongs.find((w) => close(val, X_.value(w.x))); if (hit) note = NOTES[hit.why]; }
+    finish(false, false, note);
+  }
+
+  // ----- Step by step (scored) -----
+  function planSteps(p) {
+    const S = [];
+    const numStep = (q, right, wrongs) => ({ q, opts: () => numOptions(right, wrongs, 4).map((o) => ({ ...o, label: M(XT(o.x)) })) });
+    if (p.kind === "eval" && p.us) {
+      const u = p.us;
+      S.push({ q: "Choose u.", opts: () => uOptions(p).map((o) => ({ ...o, label: M(`u = ${tex(o.node)}`) })) });
+      S.push({ q: `With u = ${M(tex(u.u), false)}, what's du?`, opts: () => duOpts(p).map((o) => ({ ...o, label: duLabel(o.node, p) })) });
+      S.push({ q: "Change the bounds. What are they in terms of u?", opts: () => boundOpts(p).map((o) => ({ ...o, label: pairLabel(o.pair) })) });
+      S.push({ q: "Which integral in u is it?", opts: () => {
+        const pts = samplePoints(u.uInt, "u").map((e) => ({ u: e.u }));
+        const right = { node: u.uInt, right: true, why: "", label: M(intUAB(u.uInt, p)) };
+        const wr = u.uIntWrongs.map((w) => ({ ...w, right: false, label: M(intUAB(w.node, p)) }));
+        const old = { node: u.uInt, right: false, why: "oldBounds", label: M(`\\int_{${tex(p.a)}}^{${tex(p.b)}} ${tex(u.uInt)}\\, du`) };
+        const seen = new Set([right.label]); const out = [right];
+        [...wr, old].forEach((o) => { if (!seen.has(o.label) && out.length < 4) { seen.add(o.label); out.push(o); } });
+        return out;
+      } });
+      S.push(numStep("Integrate and plug in the u-bounds. What's the value?", p.ans, p.wrongs));
+      return S;
+    }
+    if (p.kind === "eval") {
+      const pts = samplePoints(p.F, p.v);
+      S.push({ q: `Find an antiderivative F(${LETTER(p.v)}).`, opts: () => nodeOptions(p.F, p.antiWrongs || [], 4, pts, true).map((o) => ({ ...o, label: M(`F(${TL(p.v)}) = ${tex(o.node)}`) })) });
+      S.push(numStep(`What's F(${plain(tex(p.b))})?`, p.Fb, [{ x: p.Fa, why: "reversedBounds" }, ...tryF(p, "f", p.b, "usedIntegrand"), { x: X_.neg(p.Fb), why: "trigSignInt" }]));
+      S.push(numStep(`What's F(${plain(tex(p.a))})?`, p.Fa, [{ x: p.Fb, why: "reversedBounds" }, ...tryF(p, "f", p.a, "usedIntegrand"), { x: X_.neg(p.Fa), why: "trigSignInt" }]));
+      S.push(numStep("So the integral, F(b) − F(a), is:", p.ans, p.wrongs));
+      return S;
+    }
+    if (p.kind === "ivpF") {
+      const pts = p.points;
+      S.push({ q: `Antidifferentiate f′. Which is f(${LETTER(p.v)})?`, opts: () => nodeOptions(p.F, (p.antiWrongs || []), 4, pts, true).map((o) => ({ ...o, label: M(`${tex(o.node)} + C`) })) });
+      S.push(numStep(`Use f(${plain(tex(p.a))}) = ${p.y0}. What's C?`, p.C, [{ x: X_.rat(p.y0), why: "cIsY0" }, { x: X_.add(X_.rat(p.y0), p.Fa), why: "cSign" }, { x: X_.neg(p.C), why: "cSign" }]));
+      S.push({ q: `So f(${LETTER(p.v)}) is:`, opts: () => finalOptions(p, 4) });
+      return S;
+    }
+    if (p.kind === "ivpV") {
+      S.push(numStep(`First, the change: ∫ f′ from ${plain(tex(p.a))} to ${plain(tex(p.b))} = ?`, p.I, [{ x: X_.neg(p.I), why: "reversedBounds" }, { x: p.Fb, why: "forgotLower" }]));
+      S.push(numStep(`Add it to f(${plain(tex(p.a))}) = ${p.y0}. So f(${plain(tex(p.b))}) is:`, p.ans, p.wrongs));
+      return S;
+    }
+    if (p.kind === "graph" && p.gk !== "gp") {
+      const lo = p.lo, hi = p.hi;
+      const ps = p.pieces.filter((q) => Math.min(hi, q.x1) > Math.max(lo, q.x0));
+      if (ps.length <= 4) ps.forEach((q) => {
+        const l = Math.max(lo, q.x0), h = Math.min(hi, q.x1);
+        let right, wr = [];
+        if (q.type === "line") { const ya = Math.round(p.f(l)), yb = Math.round(p.f(h)); right = X_.rat(Math.round((ya + yb) * (h - l)), 2); wr = [{ x: X_.rat(Math.abs(ya + yb) * (h - l), 2), why: "totalArea" }, { x: X_.rat((ya + yb) * (h - l)), why: "filler" }, { x: X_.rat(Math.max(Math.abs(ya), Math.abs(yb)) * (h - l)), why: "filler" }]; }
+        else { const half = h - l === 2 * q.r; right = X_.mul(X_.rat(q.dir * q.r * q.r, half ? 2 : 4), X_.atom("pi")); wr = [{ x: X_.mul(X_.rat(q.r * q.r, half ? 2 : 4), X_.atom("pi")), why: "totalArea" }, { x: X_.mul(X_.rat(q.dir * q.r * q.r), X_.atom("pi")), why: "fullCircle" }, { x: X_.mul(X_.rat(q.dir * q.r * q.r, half ? 4 : 2), X_.atom("pi")), why: "quarterCircle" }]; }
+        S.push(numStep(`Signed area from ${minusNum(l)} to ${minusNum(h)}?`, right, wr));
+      });
+    }
+    S.push({ q: p.kind === "props" ? `${M(p.askTex + " = \\ ?", false)}` : p.kind === "graph" ? `${M(p.askTex + " = \\ ?", false)}` : "Final answer:", opts: () => finalOptions(p, 4) });
+    return S;
+  }
+  const tryF = (p, which, bound, why) => { try { return [{ x: at(p.f, p.v, bound), why }]; } catch (e) { return []; } };
+  function drawSteps() {
+    $("prompt").textContent = "Step by step.";
+    $("instructions").textContent = "Answer each step. If one goes wrong, you'll see the right piece and keep going.";
+    stepState = { steps: planSteps(current), at: 0, allRight: true, done: [] };
+    drawStep();
+  }
+  function drawStep() {
+    const st = stepState, step = st.steps[st.at];
+    const area = $("answerArea");
+    const doneList = () => (st.done.length ? `<ol class="done-steps">${st.done.map((x) => `<li class="${x.ok ? "" : "missed"}"><span class="q">${x.q}</span>${x.a}</li>`).join("")}</ol>` : "");
+    area.innerHTML = doneList() + `<p class="step-label">Step ${st.at + 1} of ${st.steps.length}</p><p class="step-q">${step.q}</p>`;
+    const box = document.createElement("div");
+    box.className = "choices";
+    const opts = step.opts();
+    shuffle(opts).forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice"; b.dataset.right = String(o.right);
+      b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span>${o.label}`;
+      b.addEventListener("click", () => {
+        if (answered) return;
+        markChoices(box, b);
+        if (!o.right) st.allRight = false;
+        const rightLabel = opts.find((x) => x.right).label;
+        st.done.push({ q: step.q, a: o.right ? rightLabel : `${rightLabel} <em>(you picked another one${o.why && NOTES[o.why] ? ": " + NOTES[o.why] : ""})</em>`, ok: o.right });
+        st.at++;
+        if (st.at >= st.steps.length) { finish(st.allRight, false, st.allRight ? "" : "Some steps went wrong. Look over the worked steps below."); area.innerHTML = doneList(); }
+        else setTimeout(drawStep, o.right ? 450 : 1400);
+      });
+      box.appendChild(b);
+    });
+    area.appendChild(box);
+    fitChoices(box);
+  }
+
+  // ----- After an answer -----
+  function answerTex(p) {
+    if (p.kind === "ivpF") return `f(${TL(p.v)}) = ${tex(p.answer)}`;
+    return `${leadTex(p)} ${XT(p.ans)}${approx(p.ans)}`;
+  }
+  function finish(ok, skipped = false, note = "") {
+    answered = true;
+    stats.attempted++;
+    if (ok) { stats.correct++; stats.streak++; } else stats.streak = 0;
+    updateScore();
+    const p = current;
+    const opener = ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite.";
+    let h = `${opener} <span class="answer-line">${M(answerTex(p))}</span>`;
+    if (note) h += `<span class="mistake-note">${note}</span>`;
+    h += workedHTML(p);
+    showFeedback(ok, h, true);
+    if (ok) $("feedback").querySelector(".worked").open = false;
+    $("checkBtn").hidden = true;
+    $("hintBtn").hidden = true;
+    $("nextBtn").textContent = "Next problem";
+    $("nextBtn").focus({ preventScroll: true });
+  }
+  function skip() {
+    const box = $("answerArea").querySelector(".choices");
+    if (box && stage === "answer" && setting("mode") !== "steps") markChoices(box, null);
+    if (stage !== "answer") $("answerArea").innerHTML = "";
+    finish(false, true);
+  }
+  function showFeedback(good, h, isHTML) {
+    const box = $("feedback");
+    box.hidden = false;
+    box.className = "feedback " + (good ? "good" : "bad");
+    if (isHTML) box.innerHTML = h; else box.textContent = h;
+  }
+  function hideFeedback() { $("feedback").hidden = true; $("feedback").textContent = ""; }
+  function updateScore() {
+    $("sCorrect").textContent = stats.correct;
+    $("sAttempted").textContent = stats.attempted;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.attempted ? Math.round((100 * stats.correct) / stats.attempted) + "%" : "–";
+  }
+
+  // ----- Rules reference card -----
+  (function drawReference() {
+    const row = (t) => `<li>${M(t)}</li>`;
+    $("refGrid").innerHTML = `
+      <div><h3>Fundamental Theorem</h3><ul>
+        ${row("\\int_{a}^{b} f(x)\\,dx = F(b) - F(a)")}<li>F is any antiderivative of f. No + C: it cancels.</li>
+        ${row("\\frac{d}{dx}\\int_{a}^{x} f(t)\\,dt = f(x)")}</ul></div>
+      <div><h3>Properties</h3><ul>
+        ${row("\\int_{a}^{a} f\\,dx = 0")}${row("\\int_{b}^{a} f\\,dx = -\\int_{a}^{b} f\\,dx")}${row("\\int_{a}^{c} f\\,dx + \\int_{c}^{b} f\\,dx = \\int_{a}^{b} f\\,dx")}
+        ${row("\\int_{a}^{b} (kf + m)\\,dx = k\\int_{a}^{b} f\\,dx + m(b - a)")}</ul></div>
+      <div><h3>u-substitution</h3><ul>
+        <li>Change the bounds: plug a and b into u. Then integrate in u and use the new bounds; no need to put x back.</li>
+        <li>(Or put x back and use the old bounds. Never mix the two.)</li></ul></div>
+      <div><h3>Initial value problems</h3><ul>
+        <li>Find f(x): antidifferentiate, plug in the point, solve for C.</li>
+        ${row("f(b) = f(a) + \\int_{a}^{b} f'(x)\\,dx")}</ul></div>
+      <div><h3>Area from a graph</h3><ul>
+        <li>A definite integral is signed area: above the axis counts +, below counts −.</li>
+        <li>Triangle ${M("\\tfrac{1}{2}bh", false)}, trapezoid ${M("\\tfrac{1}{2}(h_1 + h_2)w", false)}, semicircle ${M("\\tfrac{1}{2}\\pi r^{2}", false)}, quarter circle ${M("\\tfrac{1}{4}\\pi r^{2}", false)}.</li></ul></div>
+      <div><h3>Antiderivatives</h3><ul>
+        <li>The same rules as Indefinite Integrals: power, ${M("\\tfrac{1}{x} \\to \\ln|x|", false)}, ${M("e^{x}", false)}, trig, inverse trig.</li>
+        <li>Answers: exact (like ${M("\\ln 3", false)} or ${M("\\tfrac{\\pi}{4}", false)}), or a decimal to three places.</li></ul></div>`;
+  })();
+
+  // ----- Settings -----
+  function describeSettings() {
+    const names = { core: "1", inv: "2", ulin: "3", unon: "4", ivp: "IVP", props: "properties", graph: "graphs" };
+    const mode = document.querySelector('input[name="mode"]:checked').parentElement.textContent.trim();
+    $("settingsNow").textContent = `· ${checked("tier").map((t) => names[t]).join(", ")} · ${mode}`;
+  }
+  function changed() { describeSettings(); newProblem(); }
+  document.querySelectorAll('input[name="tier"]').forEach((box) => box.addEventListener("change", () => {
+    if (!checked("tier").length) { box.checked = true; showFeedback(false, "Keep at least one problem type checked."); return; }
+    changed();
+  }));
+  document.querySelectorAll('input[name="mode"], input[name="letters"]').forEach((el) => el.addEventListener("change", changed));
+  $("chooseU").addEventListener("change", changed);
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { correct: 0, attempted: 0, streak: 0 }); updateScore(); });
+
+  // ----- Buttons and keys -----
+  $("checkBtn").addEventListener("click", () => checkTyped());
+  $("hintBtn").addEventListener("click", () => { $("hintBox").innerHTML = `<strong>Hint:</strong> ${hint(current)}`; $("hintBox").hidden = false; $("hintBtn").hidden = true; });
+  $("nextBtn").addEventListener("click", () => (answered ? newProblem() : skip()));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea") || e.ctrlKey || e.metaKey || e.altKey || answered) return;
+    if (!/^[1-6]$/.test(e.key)) return;
+    const b = document.querySelectorAll("#answerArea .choices .choice:not(:disabled)")[e.key - 1];
+    if (b) b.click();
+  });
+
+  describeSettings();
+  updateScore();
+  newProblem();
+})();
+</script>
+</body>
+</html>

@@ -107,6 +107,8 @@ const SITE = {
       { section: "Precalculus", id: "limits-graphs", title: "Limits from Graphs", about: "One-sided and two-sided limits from graphs and tables, including holes, jumps, and asymptotes." },
       { section: "Calculus", id: "limits-equations", title: "Limits from Equations", about: "Plug in, factor, conjugates, piecewise, limits at infinity, trig limits, and L'Hôpital's Rule, with worked steps." },
       { section: "Calculus", id: "derivatives", title: "Derivative Rules Practice", about: "Product, quotient, chain, inverse trig, and implicit differentiation, with hints and worked steps." },
+      { section: "Calculus", id: "indefinite-integrals", title: "Indefinite Integrals", about: "Antiderivative rules, inverse trig, and u-substitution (linear and non-linear), with + C required." },
+      { section: "Calculus", id: "definite-integrals", title: "Definite Integrals", about: "The Fundamental Theorem, changing bounds in u-substitution, initial value problems, properties, and signed area from a graph." },
       { section: "Statistics", id: "density-curves", title: "Density Curve Explorer", about: "Shape a normal or skewed curve, shade a region, and see probability as area." },
     ] },
 };
