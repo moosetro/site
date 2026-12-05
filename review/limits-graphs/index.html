@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limits from Graphs | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Limits from Graphs: only what this page needs.
+   Everything else comes from ../tools.css. */
+
+/* Graphs */
+.graph { width: 100%; height: auto; display: block; touch-action: none; }
+.g-grid { stroke: var(--border); stroke-width: 1; }
+.g-axis { stroke: var(--muted); stroke-width: 2; }
+.g-num { font-family: var(--font-body); font-size: 13px; fill: var(--muted); }
+.g-curve { fill: none; stroke: var(--accent); stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.g-dot { fill: var(--accent); stroke: var(--accent); stroke-width: 2.5; }
+.g-open { fill: var(--surface); stroke: var(--accent); stroke-width: 2.5; }
+.g-asym { stroke: var(--sage); stroke-width: 2; stroke-dasharray: 7 6; }
+.g-name { font-family: var(--font-heading); font-weight: 700; font-size: 18px; fill: var(--ink); }
+.g-focus { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 3 5; opacity: 0.55; }
+.g-probe { fill: var(--ink); }
+.g-probe-line { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 4 4; opacity: 0.6; }
+.graph-wrap { flex: 1; display: grid; place-items: center; }
+.graph-wrap .graph { max-width: 470px; }
+.two-graphs { display: grid; grid-template-columns: 1fr; gap: 0.75rem; width: 100%; max-width: 380px; margin: 0 auto; }
+
+/* The approach slider */
+.approach { margin-top: 0.75rem; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--highlight); }
+.approach[hidden] { display: none; }
+.approach label { font-weight: 700; display: block; margin-bottom: 0.2rem; }
+.approach input[type="range"] { width: 100%; accent-color: var(--accent); min-height: 36px; }
+.approach .ends { display: flex; justify-content: space-between; font-size: 0.85rem; color: var(--muted); }
+.approach table { width: 100%; border-collapse: collapse; margin-top: 0.5rem; font-size: 0.95rem; }
+.approach th, .approach td { text-align: center; padding: 0.2rem 0.4rem; border-bottom: 1px solid var(--border); }
+.approach th { font-family: var(--font-heading); font-size: 0.8rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+
+/* Tables of values */
+.values { width: 100%; border-collapse: collapse; font-size: 1.05rem; margin: 0.5rem 0; }
+.values th, .values td { border: 1px solid var(--border); padding: 0.45rem 0.4rem; text-align: center; }
+.values th { background: var(--highlight); font-family: var(--font-heading); font-weight: 600; }
+.values td.mid, .values th.mid { background: var(--highlight); font-weight: 700; }
+.values td.side { font-size: 0.85rem; color: var(--muted); border: 0; background: none; padding: 0.3rem; }
+.table-wrap { width: 100%; max-width: 360px; margin: 0 auto; }
+
+/* The question */
+.prompt { font-size: clamp(1.4rem, 2.8vw, 1.8rem); }
+.ask { font-size: 1.25rem; margin: 0 0 1rem; overflow-x: auto; overflow-y: hidden; padding: 0.2em 0; max-width: none; }
+.ask .katex { font-size: 1.2em; }
+
+/* Four-part card */
+.card4 { display: grid; gap: 0.6rem; }
+.part { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.55rem 0.8rem; border-radius: var(--radius); border: 2px solid var(--border); background: var(--bg); }
+.part .katex { font-size: 1.15em; }
+.part select { min-width: 7.5rem; min-height: 44px; border-radius: 8px; border: 2px solid var(--border-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 1.05rem; padding: 0.2rem 0.4rem; }
+.part select:focus { outline: none; border-color: var(--accent); }
+.part.is-right { border-color: var(--good-line); background: var(--good-bg); }
+.part.is-wrong { border-color: var(--bad-line); background: var(--bad-bg); }
+.part .fix { font-size: 0.9rem; font-weight: 700; color: var(--good-ink); white-space: nowrap; }
+
+/* Typed answers */
+.type-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.type-input { flex: 1 1 8rem; min-height: 52px; padding: 0.6rem 0.9rem; border-radius: var(--radius); border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.2rem; }
+.type-input:focus { outline: none; border-color: var(--accent); }
+.quick-keys { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.5rem; }
+.quick-keys button { font: inherit; font-size: 1rem; min-height: 40px; min-width: 3rem; padding: 0.2rem 0.75rem; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); cursor: pointer; }
+.quick-keys button:hover { border-color: var(--accent); }
+.type-help { color: var(--muted); font-size: 0.92rem; margin: 0.5rem 0 0; max-width: none; }
+
+.choice { font-size: 1.2rem; }
+.hint-box { margin: 0.75rem 0 0; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--highlight); border-left: 5px solid var(--accent); max-width: none; }
+.hint-box[hidden] { display: none; }
+.explain { margin: 0.5rem 0 0; padding-left: 1.3rem; }
+.explain li { margin: 0.2rem 0; line-height: 1.6; }
+.mistake-note { display: block; margin-top: 0.4rem; font-weight: 700; }
+
+/* Rules card */
+.ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 2rem; }
+.ref-grid h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0.75rem 0 0.3rem; }
+.ref-grid ul { margin: 0; padding-left: 1.1rem; }
+.ref-grid li { margin: 0.3rem 0; line-height: 1.6; }
+.ref { margin-bottom: 1rem; }
+
+@media (max-width: 900px) {
+  .problem-card { order: 0; }   /* the graph is the question, so it comes first */
+}
+@media (max-width: 560px) {
+  .ref-grid { grid-template-columns: 1fr; }
+  .part { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Limits from Graphs</h1>
+      <p>Read one-sided and two-sided limits from graphs and tables.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> correct</li>
+      <li><strong id="sAttempted">0</strong> tried</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> accuracy</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body">
+      <fieldset>
+        <legend>Problems from</legend>
+        <label><input type="checkbox" name="kind" value="graph" checked> A graph</label>
+        <label><input type="checkbox" name="kind" value="table" checked> A table of values</label>
+        <label><input type="checkbox" name="kind" value="combo"> Two graphs, combined (f + g, f(g(x)), …)</label>
+      </fieldset>
+      <fieldset>
+        <legend>Level</legend>
+        <label><input type="radio" name="level" value="1" checked> 1: holes, moved points, jumps</label>
+        <label><input type="radio" name="level" value="2"> 2: add vertical asymptotes</label>
+        <label><input type="radio" name="level" value="3"> 3: add limits at ±∞ and trickier graphs</label>
+      </fieldset>
+      <fieldset>
+        <legend>Ask about</legend>
+        <label><input type="radio" name="parts" value="all" checked> Everything: left, right, two-sided, and f(c)</label>
+        <label><input type="radio" name="parts" value="one"> One-sided limits only</label>
+        <label><input type="radio" name="parts" value="two"> Two-sided limits and f(c)</label>
+      </fieldset>
+      <fieldset>
+        <legend>How to answer</legend>
+        <label><input type="radio" name="mode" value="card" checked> Four-part card</label>
+        <label><input type="radio" name="mode" value="pick"> Pick from choices</label>
+        <label><input type="radio" name="mode" value="type"> Type the answer</label>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <details class="settings ref" id="ref">
+    <summary>Limits reference card<span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body" style="display:block"><div class="ref-grid" id="refGrid"></div></div>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="card picture-card" aria-label="Graph">
+      <p class="eyebrow" id="leftLabel">Graph</p>
+      <div class="graph-wrap" id="picture"></div>
+      <div class="approach" id="approach" hidden>
+        <label for="approachSlider">Slide toward <span id="approachC"></span></label>
+        <input type="range" id="approachSlider" min="0" max="100" value="0">
+        <div class="ends"><span>Far away</span><span>Very close</span></div>
+        <table aria-live="polite"><thead><tr><th>From the left</th><th>From the right</th></tr></thead><tbody id="approachRows"></tbody></table>
+      </div>
+      <p class="hint-box" id="hintBox" hidden></p>
+    </section>
+
+    <section class="card problem-card" aria-label="Your answer">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <h2 class="prompt" id="prompt"></h2>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn" hidden>Check</button>
+        <button type="button" class="btn btn-outline" id="hintBtn">Hint</button>
+        <button type="button" class="btn btn-outline" id="approachBtn">Show the approach</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Skip and show answer</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const K = (t) => katex.renderToString("\\displaystyle " + t, { throwOnError: false });
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const setting = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((b) => b.value);
+  const three = (x) => (Math.abs(x) < 5e-4 ? "0.000" : x.toFixed(3)).replace("-", "−");
+
+  // =========================================================
+  // Answers. A limit is a number, Infinity, -Infinity, or "DNE".
+  // A function value f(c) is a number or null (undefined).
+  // =========================================================
+  const isInf = (v) => v === Infinity || v === -Infinity;
+  // equal answers (∞ equals ∞; note that ∞ − ∞ isn't a number, so check that first)
+  const same = (a, b) => a === b || (typeof a === "number" && typeof b === "number" && Math.abs(a - b) < 1e-9);
+  function twoSided(L, R) { return same(L, R) ? L : "DNE"; }
+  function ansTex(v) {
+    if (v === null) return "\\text{undefined}";
+    if (v === "DNE") return "\\text{DNE}";
+    if (v === Infinity) return "\\infty";
+    if (v === -Infinity) return "-\\infty";
+    return String(v);
+  }
+  const ansText = (v) => (v === null ? "undefined" : v === "DNE" ? "DNE" : v === Infinity ? "∞" : v === -Infinity ? "−∞" : String(v).replace("-", "−"));
+  // A typed answer: a number, inf / ∞, -inf, DNE, or undefined
+  function readAnswer(raw) {
+    const s = String(raw).toLowerCase().replace(/\s+/g, "").replace(/[−–]/g, "-");
+    if (!s) return { empty: true };
+    if (["inf", "+inf", "∞", "+∞", "infinity", "+infinity", "oo"].includes(s)) return { v: Infinity };
+    if (["-inf", "-∞", "-infinity", "-oo"].includes(s)) return { v: -Infinity };
+    if (["dne", "doesnotexist", "doesn'texist", "noneexists", "none"].includes(s)) return { v: "DNE" };
+    if (["undefined", "undef", "und", "notdefined"].includes(s)) return { v: null };
+    if (/^-?\d+(\.\d+)?$/.test(s)) return { v: parseFloat(s) };
+    if (/^-?\d+\/\d+$/.test(s)) { const [a, b] = s.split("/"); return { v: +a / +b }; }
+    return { bad: true };
+  }
+  // Is this answer right? An infinite two-sided limit can also be called DNE.
+  function isRight(given, part, right) {
+    if (same(given, right)) return true;
+    if (part !== "value" && isInf(right) && given === "DNE") return true;
+    return false;
+  }
+
+  // =========================================================
+  // Building a graph
+  // A graph has "events" at whole-number x-values (c), each with a
+  // left limit L, a right limit R, and a value fc. Between events the
+  // curve is a smooth piece that heads to those limits.
+  // =========================================================
+  const WIN = 6;    // the window: -6 to 6 both ways
+  const TYPES = {
+    1: ["smooth", "hole", "moved", "jump", "jump", "hole", "moved"],
+    2: ["hole", "moved", "jump", "jump", "asym", "asym", "smooth"],
+    3: ["hole", "moved", "jump", "asym", "asym", "asymDot", "halfAsym", "jump"],
+  };
+  const val = () => ri(-4, 4);
+  function makeEvent(c, type) {
+    const v = val();
+    let other; do { other = val(); } while (other === v);
+    switch (type) {
+      case "smooth": return { c, type, L: v, R: v, fc: v };
+      case "hole": return { c, type, L: v, R: v, fc: null };
+      case "moved": return { c, type, L: v, R: v, fc: other };
+      case "jump": {
+        let w; do { w = val(); } while (w === v);
+        return { c, type, L: v, R: w, fc: pick([v, w, null, other === w ? null : other]) };
+      }
+      case "asym": { const sL = pick([1, -1]); return { c, type, L: sL * Infinity, R: (Math.random() < 0.5 ? sL : -sL) * Infinity, fc: null }; }
+      case "asymDot": { const s = pick([1, -1]); return { c, type, L: s * Infinity, R: s * Infinity, fc: val() }; }
+      case "halfAsym": { const left = Math.random() < 0.5; const s = pick([1, -1]); return { c, type, L: left ? s * Infinity : v, R: left ? v : s * Infinity, fc: Math.random() < 0.5 ? v : null }; }
+    }
+  }
+
+  // One smooth piece from a to b. ends: number, ±Infinity (asymptote), or
+  // { h: H } for a horizontal asymptote off the edge of the window.
+  function makePiece(a, b, endA, endB) {
+    const finA = typeof endA === "number" && isFinite(endA), finB = typeof endB === "number" && isFinite(endB);
+    const w = 0.7;
+    if (endA && endA.h !== undefined) {   // outer left piece: levels off at y = H as x → −∞
+      const H = endA.h;
+      if (finB) return { a, b, f: (x) => H + (endB - H) * Math.exp(0.9 * (x - b)), hLeft: H };
+      const s = Math.sign(endB);
+      return { a, b, f: (x) => H + (s * w * Math.exp(0.6 - 0.6 * (b - x))) / (b - x), hLeft: H };   // settles onto y = H quickly
+    }
+    if (endB && endB.h !== undefined) {
+      const H = endB.h;
+      if (finA) return { a, b, f: (x) => H + (endA - H) * Math.exp(-0.9 * (x - a)), hRight: H };
+      const s = Math.sign(endA);
+      return { a, b, f: (x) => H + (s * w * Math.exp(0.6 - 0.6 * (x - a))) / (x - a), hRight: H };
+    }
+    const pA = finA ? endA : ri(-2, 2), pB = finB ? endB : ri(-2, 2);
+    const bump = finA && finB ? pick([-1.5, -1, -0.5, 0, 0.5, 1, 1.5]) : 0;
+    const span = b - a;
+    const f = (x) => {
+      const t = (x - a) / span;
+      let y = pA + (pB - pA) * t + bump * 4 * t * (1 - t);
+      if (!finA) y += Math.sign(endA) * w * (1 / (x - a) - 1 / span);
+      if (!finB) y += Math.sign(endB) * w * (1 / (b - x) - 1 / span);
+      return y;
+    };
+    return { a, b, f };
+  }
+
+  function makeGraph(level, opts = {}) {
+    for (let tries = 0; tries < 200; tries++) {
+      const n = opts.at !== undefined ? ri(1, 2) : level === 1 ? 2 : ri(2, 3);
+      // event x-values: whole numbers from −4 to 4, at least 2 apart
+      let cs;
+      for (let k = 0; k < 50; k++) {
+        cs = shuffle([-4, -3, -2, -1, 0, 1, 2, 3, 4]).slice(0, n).sort((p, q) => p - q);
+        if (opts.at !== undefined && !cs.includes(opts.at)) { cs[0] = opts.at; cs.sort((p, q) => p - q); }
+        if (cs.every((c, i) => i === 0 || c - cs[i - 1] >= 2)) break;
+        cs = null;
+      }
+      if (!cs) continue;
+      const types = opts.types || TYPES[level];
+      const events = cs.map((c) => makeEvent(c, c === opts.at && opts.atType ? opts.atType : pick(types)));
+      // pieces: outer left, between each pair, outer right
+      const hL = level >= 3 && !opts.noH && Math.random() < 0.5 ? { h: ri(-3, 3) } : null;
+      const hR = level >= 3 && !opts.noH && Math.random() < 0.5 ? { h: ri(-3, 3) } : null;
+      const pieces = [];
+      pieces.push(makePiece(-40, events[0].c, hL || (isFinite(events[0].L) ? ri(-3, 3) : ri(-2, 2)), events[0].L));
+      for (let i = 0; i < events.length - 1; i++) pieces.push(makePiece(events[i].c, events[i + 1].c, events[i].R, events[i + 1].L));
+      pieces.push(makePiece(events[events.length - 1].c, 40, events[events.length - 1].R, hR || ri(-3, 3)));
+      // outer pieces without a horizontal asymptote: keep them gentle (a line to a value at the window edge)
+      if (!hL) { const e = events[0]; if (isFinite(e.L)) pieces[0] = gentle(-40, e.c, e.L, "left"); }
+      if (!hR) { const e = events[events.length - 1]; if (isFinite(e.R)) pieces[pieces.length - 1] = gentle(e.c, 40, e.R, "right"); }
+      const g = { events, pieces, hLeft: hL ? hL.h : null, hRight: hR ? hR.h : null };
+      if (fitsWindow(g) && dotsApart(g)) return g;
+    }
+    throw new Error("no graph");
+  }
+  // an outer piece without an asymptote: a gentle line or curve from the event to the edge
+  function gentle(a, b, v, side) {
+    const slope = pick([-1, -0.5, 0.5, 1, 0.75, -0.75]);
+    const c = side === "left" ? b : a;
+    const curve = pick([0, 0, 0.15, -0.15]);
+    return { a, b, f: (x) => v + slope * (x - c) + curve * (x - c) * (x - c) };
+  }
+  // the curve must stay inside the window (except right next to a vertical asymptote)
+  function fitsWindow(g) {
+    for (const p of g.pieces) {
+      const lo = Math.max(p.a, -WIN), hi = Math.min(p.b, WIN);
+      for (let x = lo + 0.02; x < hi; x += 0.05) {
+        const nearAsym = g.events.some((e) => Math.abs(x - e.c) < 0.45 && (Math.abs(e.L) === Infinity || Math.abs(e.R) === Infinity));
+        const y = p.f(x);
+        if (!nearAsym && (Math.abs(y) > 5.6 || !Number.isFinite(y))) {
+          // outer pieces may leave through the side of the window, just not the top or bottom near an event
+          const outer = p.a < -WIN || p.b > WIN;
+          const distToEvent = Math.min(...g.events.map((e) => Math.abs(x - e.c)));
+          if (!(outer && distToEvent > 1.5)) return false;
+        }
+      }
+    }
+    return true;
+  }
+  // a filled dot shouldn't sit right on top of an open circle at another height by less than a full unit
+  function dotsApart(g) { return g.events.every((e) => e.fc === null || [e.L, e.R].every((v) => !isFinite(v) || v === e.fc || Math.abs(v - e.fc) >= 1)); }
+
+  // f(x) for any x: the piece it's on, or the event's value
+  function fAt(g, x) {
+    const e = g.events.find((ev) => Math.abs(x - ev.c) < 1e-12);
+    if (e) return e.fc;
+    const p = g.pieces.find((q) => x > q.a && x < q.b);
+    return p ? p.f(x) : null;
+  }
+
+  // =========================================================
+  // Drawing a graph
+  // =========================================================
+  function drawGraph(g, { name = "f", focus = null, probe = null, small = false } = {}) {
+    const S = 480, k = S / (2 * WIN + 1), mid = S / 2;
+    const X = (x) => mid + x * k, Y = (y) => mid - y * k;
+    let s = `<svg class="graph" viewBox="0 0 ${S} ${S}" role="img" aria-label="Graph of ${name}${focus !== null ? ", with x = " + focus + " marked" : ""}">`;
+    for (let i = -WIN; i <= WIN; i++) {
+      if (i) s += `<line class="g-grid" x1="${X(i)}" y1="${Y(WIN + 0.5)}" x2="${X(i)}" y2="${Y(-WIN - 0.5)}"/><line class="g-grid" x1="${X(-WIN - 0.5)}" y1="${Y(i)}" x2="${X(WIN + 0.5)}" y2="${Y(i)}"/>`;
+    }
+    s += `<line class="g-axis" x1="${X(-WIN - 0.5)}" y1="${mid}" x2="${X(WIN + 0.5)}" y2="${mid}"/><line class="g-axis" x1="${mid}" y1="${Y(WIN + 0.5)}" x2="${mid}" y2="${Y(-WIN - 0.5)}"/>`;
+    for (let i = -WIN + 1; i <= WIN - 1; i++) {
+      if (!i || (small && i % 2)) continue;
+      const fs = small ? ' style="font-size:24px"' : "";
+      s += `<text class="g-num"${fs} x="${X(i)}" y="${mid + (small ? 26 : 17)}" text-anchor="middle">${String(i).replace("-", "−")}</text>`;
+      s += `<text class="g-num"${fs} x="${mid - 7}" y="${Y(i) + (small ? 8 : 4)}" text-anchor="end">${String(i).replace("-", "−")}</text>`;
+    }
+    if (focus !== null) s += `<line class="g-focus" x1="${X(focus)}" y1="${Y(WIN + 0.5)}" x2="${X(focus)}" y2="${Y(-WIN - 0.5)}"/>`;
+    if (g.hLeft !== null) s += `<line class="g-asym" x1="${X(-WIN - 0.5)}" y1="${Y(g.hLeft)}" x2="${X(-1)}" y2="${Y(g.hLeft)}"/>`;
+    if (g.hRight !== null) s += `<line class="g-asym" x1="${X(1)}" y1="${Y(g.hRight)}" x2="${X(WIN + 0.5)}" y2="${Y(g.hRight)}"/>`;
+    g.events.forEach((e) => { if (isInf(e.L) || isInf(e.R)) s += `<line class="g-asym" x1="${X(e.c)}" y1="${Y(WIN + 0.5)}" x2="${X(e.c)}" y2="${Y(-WIN - 0.5)}"/>`; });
+    // the curve, piece by piece, cut where it leaves the window
+    g.pieces.forEach((p) => {
+      const lo = Math.max(p.a, -WIN - 0.5) + 1e-4, hi = Math.min(p.b, WIN + 0.5) - 1e-4;
+      let d = "", on = false;
+      const steps = 700;
+      for (let i = 0; i <= steps; i++) {
+        const x = lo + ((hi - lo) * i) / steps, y = p.f(x);
+        if (!Number.isFinite(y) || Math.abs(y) > WIN + 0.5) { on = false; continue; }
+        d += `${on ? "L" : "M"}${X(x).toFixed(1)} ${Y(y).toFixed(1)}`;
+        on = true;
+      }
+      s += `<path class="g-curve" d="${d}"${small ? ' style="stroke-width:5"' : ""}/>`;
+    });
+    // dots: filled for f(c); open where the curve heads but f(c) is something else
+    g.events.forEach((e) => {
+      const opens = new Set();
+      [e.L, e.R].forEach((v) => { if (isFinite(v) && !same(v, e.fc)) opens.add(v); });
+      const r = small ? 9 : 6.5;
+      opens.forEach((v) => (s += `<circle class="g-open" cx="${X(e.c)}" cy="${Y(v)}" r="${r}"${small ? ' style="stroke-width:3.5"' : ""}/>`));
+      if (e.fc !== null) s += `<circle class="g-dot" cx="${X(e.c)}" cy="${Y(e.fc)}" r="${r - 0.5}"/>`;
+    });
+    if (probe) s += probe(X, Y);
+    s += `<text class="g-name"${small ? ' style="font-size:30px"' : ""} x="${X(-WIN + 0.1)}" y="${Y(WIN - 0.4)}">${name}</text>`;
+    return s + "</svg>";
+  }
+
+  // =========================================================
+  // Problems
+  // =========================================================
+  const LIMTEX = { left: (c) => `\\lim_{x \\to ${c}^{-}}`, right: (c) => `\\lim_{x \\to ${c}^{+}}`, two: (c) => `\\lim_{x \\to ${c}}` };
+  function partTex(part, c, fname = "f(x)") {
+    if (part === "value") return fname.replace("(x)", `(${c})`);
+    if (part === "posInf") return `\\lim_{x \\to \\infty} ${fname}`;
+    if (part === "negInf") return `\\lim_{x \\to -\\infty} ${fname}`;
+    return `${LIMTEX[part](c)} ${fname}`;
+  }
+  const PARTS = { all: ["left", "right", "two", "value"], one: ["left", "right"], two: ["two", "value"] };
+
+  // The right answer for one part, at event e of graph g
+  function answerFor(g, e, part) {
+    if (part === "left") return e.L;
+    if (part === "right") return e.R;
+    if (part === "two") return twoSided(e.L, e.R);
+    if (part === "value") return e.fc;
+    if (part === "posInf") return g.hRight;
+    if (part === "negInf") return g.hLeft;
+  }
+
+  let lastKey = "";
+  function makeProblem() {
+    const level = +setting("level"), kinds = checked("kind"), mode = setting("mode");
+    for (let t = 0; t < 60; t++) {
+      const kind = pick(kinds);
+      let p;
+      if (kind === "combo") p = makeCombo(level);
+      else {
+        const g = makeGraph(level);
+        // ask about an interesting spot (not a plain smooth one, unless that's all there is)
+        const pool = g.events.filter((e) => e.type !== "smooth");
+        const e = pick(pool.length ? pool : g.events);
+        let parts = PARTS[setting("parts")].slice();
+        // level 3 graphs sometimes ask about the ends instead
+        if (kind === "graph" && level >= 3 && (g.hLeft !== null || g.hRight !== null) && Math.random() < 0.35) {
+          parts = [g.hRight !== null ? "posInf" : "negInf"];
+        }
+        p = { kind, g, e, c: e.c, parts };
+        if (kind === "table") p.table = tableFor(g, e);
+      }
+      if (mode !== "card" || p.kind === "combo" || p.parts.length === 1) p.parts = [pick(p.parts)];
+      p.answers = p.parts.map((part) => p.kind === "combo" ? p.answer : answerFor(p.g, p.e, part));
+      p.key = JSON.stringify([p.kind, p.c, p.parts, p.answers, p.kind === "combo" ? p.op : p.g.events.map((e) => [e.c, e.type, e.L, e.R, e.fc])]);
+      if (p.key === lastKey) continue;
+      lastKey = p.key;
+      return p;
+    }
+  }
+
+  // A table of values close to c, from both sides (3 decimal places)
+  function tableFor(g, e) {
+    const hs = [0.1, 0.01, 0.001];
+    const left = hs.map((h) => ({ x: e.c - h, y: fAt(g, e.c - h) }));
+    const right = hs.slice().reverse().map((h) => ({ x: e.c + h, y: fAt(g, e.c + h) }));
+    return { left, right, fc: e.fc };
+  }
+
+  // Two graphs combined: f + g, f − g, f·g, or f(g(x))
+  const OPS = {
+    add: { tex: "f(x) + g(x)", f: (a, b) => a + b, word: "add" },
+    sub: { tex: "f(x) - g(x)", f: (a, b) => a - b, word: "subtract" },
+    mul: { tex: "f(x) \\cdot g(x)", f: (a, b) => a * b, word: "multiply" },
+  };
+  function makeCombo(level) {
+    for (let t = 0; t < 100; t++) {
+      const op = level >= 2 && Math.random() < 0.3 ? "comp" : pick(["add", "sub", "mul", "add"]);
+      const c = pick([-2, -1, 1, 2]);
+      let f, g, answer, left, right;
+      const finite = ["hole", "moved", "jump", "jump"];
+      if (op === "comp") {
+        // g is a plain line or flat near c; f has something happening where g lands
+        g = makeGraph(1, { at: c, atType: pick(["smooth", "hole", "moved"]), types: ["smooth"], noH: true });
+        const ge = g.events.find((e) => e.c === c);
+        const Lg = ge.L;
+        if (Lg < -3 || Lg > 3) continue;
+        // g must clearly rise or fall through x = c, so you can see which side of Lg it comes from
+        const gl = fAt(g, c - 0.05), gr = fAt(g, c + 0.05);
+        if (Math.abs(gl - Lg) < 0.03 || Math.abs(gr - Lg) < 0.03) continue;
+        f = makeGraph(Math.min(level, 2), { at: Lg, atType: pick(["jump", "moved", "hole"]), types: finite, noH: true });
+        left = limitOf((x) => fAt(f, fAt(g, x)), c, -1);
+        right = limitOf((x) => fAt(f, fAt(g, x)), c, 1);
+      } else {
+        f = makeGraph(Math.min(level, 2), { at: c, atType: pick(finite), types: finite, noH: true });
+        const fe = f.events.find((e) => e.c === c);
+        // sometimes g's jump cancels f's, so f + g has a limit even though neither does
+        if (op !== "mul" && fe.type === "jump" && Math.random() < 0.45) {
+          const k = ri(-2, 2);
+          const gL = op === "add" ? k - fe.L : fe.L - k, gR = op === "add" ? k - fe.R : fe.R - k;
+          if (Math.abs(gL) > 4 || Math.abs(gR) > 4) continue;
+          g = makeGraph(Math.min(level, 2), { at: c, atType: "jump", types: finite, noH: true });
+          const ge = g.events.find((e) => e.c === c);
+          ge.L = gL; ge.R = gR; ge.fc = pick([gL, gR, null]);
+          g = rebuild(g, Math.min(level, 2));
+          if (!g) continue;
+        } else g = makeGraph(Math.min(level, 2), { at: c, atType: pick(finite), types: finite, noH: true });
+        const fe2 = f.events.find((e) => e.c === c), ge2 = g.events.find((e) => e.c === c);
+        left = OPS[op].f(fe2.L, ge2.L); right = OPS[op].f(fe2.R, ge2.R);
+      }
+      if (left === null || right === null || !isFinite(left) || !isFinite(right)) continue;
+      answer = twoSided(left, right);
+      const tex = op === "comp" ? "f(g(x))" : OPS[op].tex;
+      return { kind: "combo", f, g, c, op, tex, left, right, answer, parts: ["two"] };
+    }
+    throw new Error("no combo");
+  }
+  // rebuild a graph's pieces after changing an event's values
+  function rebuild(g, level) {
+    const ev = g.events;
+    const pieces = [gentle(-40, ev[0].c, ev[0].L, "left")];
+    for (let i = 0; i < ev.length - 1; i++) pieces.push(makePiece(ev[i].c, ev[i + 1].c, ev[i].R, ev[i + 1].L));
+    pieces.push(gentle(ev[ev.length - 1].c, 40, ev[ev.length - 1].R, "right"));
+    const out = { events: ev, pieces, hLeft: null, hRight: null };
+    return fitsWindow(out) && dotsApart(out) ? out : null;
+  }
+  // a limit worked out from values very close to c (used for f(g(x)))
+  function limitOf(h, c, side) {
+    const ys = [1e-4, 1e-5, 1e-6].map((d) => h(c + side * d));
+    if (ys.some((y) => y === null || !Number.isFinite(y))) return null;
+    const r = Math.round(ys[2]);
+    return ys.every((y) => Math.abs(y - r) < 2e-3) ? r : null;
+  }
+
+  // =========================================================
+  // Wrong choices from real mistakes, and a note for each
+  // =========================================================
+  function wrongChoices(p, part, right) {
+    const out = [];
+    const add = (v, why) => { if (v === undefined || out.some((o) => same(o.v, v)) || same(v, right)) return; if (isInf(right) && v === "DNE") return; out.push({ v, why }); };
+    if (p.kind === "combo") {
+      add(p.left, "comboSide"); add(p.right, "comboSide");
+      const fe = p.f.events.find((e) => e.c === p.c), ge = p.g.events.find((e) => e.c === p.c);
+      if (p.op !== "comp" && fe && ge && fe.fc !== null && ge.fc !== null) add(OPS[p.op].f(fe.fc, ge.fc), "comboValues");
+      add(p.answer === "DNE" ? (typeof p.left === "number" ? p.left + p.right : 0) : "DNE", p.answer === "DNE" ? "comboSide" : "comboDNE");
+    } else {
+      const e = p.e;
+      if (part === "value") {
+        if (e.fc === null) { add(isFinite(e.L) ? e.L : e.R, "limitNotValue"); add("DNE", "dneForValue"); }
+        else { add(null, "dotIsValue"); if (isFinite(e.L) && e.L !== e.fc) add(e.L, "limitNotValue"); if (isFinite(e.R) && e.R !== e.fc) add(e.R, "limitNotValue"); }
+      } else if (part === "posInf" || part === "negInf") {
+        add("DNE", "endDNE"); add(Infinity, "endInf"); add(0, "endZero");
+      } else {
+        if (e.fc !== null) add(e.fc, "usedValue");
+        if (part === "left") add(e.R, "otherSide");
+        if (part === "right") add(e.L, "otherSide");
+        if (part === "two" && right === "DNE") { add(e.L, "oneSide"); add(e.R, "oneSide"); }
+        if (part === "two" && right !== "DNE" && !isInf(right)) add("DNE", e.fc === null ? "holeDNE" : "movedDNE");
+        if (isInf(right)) add(-right, "infSign");
+        if (typeof right === "number" && isFinite(right)) { add(right + 1, "misread"); add(right - 1, "misread"); }
+        if (part !== "two" && right !== "DNE") add("DNE", "sideDNE");
+      }
+    }
+    const fill = part === "value" ? [0, 1, -1, 2, -2, 3, -3, 4, -4] : [0, 1, -1, 2, -2, 3, -3, "DNE", Infinity, -Infinity];
+    for (const v of shuffle(fill)) add(v, "filler");
+    return out;
+  }
+  const NOTES = {
+    usedValue: "That's the filled-in dot, f(c). A limit is about where the curve is heading as x gets close to c, not the value at c.",
+    otherSide: "That's the limit from the other side. A minus sign (c⁻) means x comes in from the left, with values a little less than c; a plus (c⁺) means from the right.",
+    oneSide: "That's only one side. When the left and right sides head to different heights, the two-sided limit doesn't exist.",
+    holeDNE: "The curve heads to the same height from both sides, so the limit exists, even though there's a hole at x = c.",
+    movedDNE: "The curve heads to the same height from both sides, so the limit exists. The dot sitting somewhere else doesn't change that.",
+    sideDNE: "A one-sided limit only looks at one side. Follow the curve on that side toward x = c.",
+    infSign: "Look at which way the curve goes right next to the asymptote: shooting up is ∞, diving down is −∞.",
+    misread: "Close! Check the grid and count the height again.",
+    limitNotValue: "That's where the curve is heading (the limit), not the value. f(c) is the height of the filled-in dot at x = c.",
+    dneForValue: "DNE is for limits. A function value is a number, or undefined if there's no filled-in dot at x = c.",
+    dotIsValue: "There is a filled-in dot at x = c, so f(c) is defined: it's that dot's height.",
+    endDNE: "The curve levels off as x heads out to the edge, so this limit exists: it's the height it levels off at.",
+    endInf: "The curve doesn't keep climbing; it levels off at the dashed line.",
+    endZero: "Look at the dashed line the curve levels off at; that height is the limit.",
+    comboSide: "Find each one-sided limit of f and g first, then combine: left with left, right with right. Then compare the two sides.",
+    comboValues: "That uses the dots f(c) and g(c). Limits use where each curve is heading, not the dots.",
+    comboDNE: "Even when f or g has a jump, the combination can still have a limit. Combine the left sides, then the right sides, and compare.",
+    filler: "",
+  };
+
+  // =========================================================
+  // Explanations after an answer
+  // =========================================================
+  function sideWords(v, side, c) {
+    if (v === Infinity) return `From the ${side}, the curve shoots up along the dashed line x = ${c}, so the limit is ${K("\\infty")}.`;
+    if (v === -Infinity) return `From the ${side}, the curve dives down along the dashed line x = ${c}, so the limit is ${K("-\\infty")}.`;
+    return `From the ${side}, the curve heads to height ${ansText(v)}.`;
+  }
+  function explain(p) {
+    const lines = [];
+    if (p.kind === "combo") {
+      const fe = p.f.events.find((e) => e.c === p.c);
+      const ge = p.g.events.find((e) => e.c === p.c);
+      if (p.op === "comp") {
+        const gl = ge ? ge.L : null;
+        lines.push(`First the inside: as x → ${ansText(p.c)}, g(x) → ${ansText(gl)}.`);
+        lines.push(`Check which way g arrives at ${ansText(gl)}, then follow f near x = ${ansText(gl)}: from the left side of ${ansText(p.c)} you get ${ansText(p.left)}, from the right side ${ansText(p.right)}.`);
+      } else {
+        lines.push(`f: left ${ansText(fe.L)}, right ${ansText(fe.R)}. g: left ${ansText(ge.L)}, right ${ansText(ge.R)}.`);
+        lines.push(`Combine left with left: ${ansText(p.left)}. Right with right: ${ansText(p.right)}.`);
+      }
+      lines.push(same(p.left, p.right) ? `Both sides agree, so the limit is ${ansText(p.left)}.` : "The sides disagree, so the limit doesn't exist (DNE).");
+      return lines;
+    }
+    const e = p.e;
+    if (p.parts.includes("posInf") || p.parts.includes("negInf")) {
+      const H = p.parts.includes("posInf") ? p.g.hRight : p.g.hLeft;
+      return [`As x heads ${p.parts.includes("posInf") ? "right" : "left"} forever, the curve levels off at the dashed line y = ${H}, so the limit is ${H}.`];
+    }
+    if (p.kind === "table") lines.push("Read the table from the outside in: the values closest to x = " + ansText(e.c) + " show where f is heading.");
+    lines.push(sideWords(e.L, "left", e.c));
+    lines.push(sideWords(e.R, "right", e.c));
+    const two = twoSided(e.L, e.R);
+    if (two === "DNE") lines.push("The two sides don't agree, so the two-sided limit doesn't exist (DNE).");
+    else if (isInf(two)) lines.push(`Both sides go to ${K(ansTex(two))}, so the two-sided limit is ${K(ansTex(two))}. (Strictly speaking it doesn't exist, because it grows without bound; writing ${K(ansTex(two))} says how.)`);
+    else lines.push(`Both sides agree, so the two-sided limit is ${ansText(two)}.`);
+    if (e.fc === null) lines.push(`There's no filled-in dot at x = ${ansText(e.c)}, so f(${ansText(e.c)}) is undefined.`);
+    else lines.push(`The filled-in dot is at height ${ansText(e.fc)}, so f(${ansText(e.c)}) = ${ansText(e.fc)}.`);
+    if (e.fc !== null && two !== "DNE" && !isInf(two) && e.fc !== two) lines.push("Notice f(c) and the limit are different. That's fine: the limit only cares about values near c, not at c.");
+    if (e.fc === null && two !== "DNE" && !isInf(two)) lines.push("Notice the limit exists even though f(c) doesn't.");
+    return lines;
+  }
+  function hint(p, part) {
+    if (p.kind === "combo") return p.op === "comp"
+      ? `Work inside out. Where is g heading as x → ${ansText(p.c)}? Then look at f near that height, and think about which side g arrives from.`
+      : "Read each graph's left-hand and right-hand limits at x = " + ansText(p.c) + ". Combine the left sides, combine the right sides, then compare.";
+    if (part === "posInf" || part === "negInf") return "Look at the far edge of the graph. Does the curve level off at a dashed line?";
+    if (part === "value") return `For f(${ansText(p.c)}), look only at x = ${ansText(p.c)} exactly. Is there a filled-in dot? Open circles don't count.`;
+    if (p.kind === "table") return "Look at the values as x gets closer to " + ansText(p.c) + ". What number are they closing in on? Ignore the middle column for limits.";
+    if (part === "left") return `Put your finger on the curve a little left of x = ${ansText(p.c)} and slide toward x = ${ansText(p.c)}. What height are you heading to? Ignore any dot exactly at x = ${ansText(p.c)}.`;
+    if (part === "right") return `Put your finger on the curve a little right of x = ${ansText(p.c)} and slide toward x = ${ansText(p.c)}. What height are you heading to?`;
+    return "Find the limit from the left and from the right first. If they agree, that's the limit. If not, it doesn't exist.";
+  }
+
+  // =========================================================
+  // State and drawing
+  // =========================================================
+  let current = null, answered = false, problemCount = 0;
+  const stats = { correct: 0, attempted: 0, streak: 0 };
+
+  function newProblem() {
+    current = makeProblem();
+    answered = false;
+    problemCount++;
+    $("probNum").textContent = problemCount;
+    hideFeedback();
+    $("hintBox").hidden = true;
+    $("approach").hidden = true;
+    $("hintBtn").hidden = false;
+    $("approachBtn").hidden = current.kind !== "graph" || current.parts.some((x) => x === "posInf" || x === "negInf");
+    draw();
+  }
+
+  function drawPicture(probeD = null) {
+    const p = current;
+    if (p.kind === "combo") {
+      $("leftLabel").textContent = "Graphs of f and g";
+      $("picture").innerHTML = `<div class="two-graphs">${drawGraph(p.f, { name: "f", focus: p.op === "comp" ? null : p.c, small: true })}${drawGraph(p.g, { name: "g", focus: p.c, small: true })}</div>`;
+      return;
+    }
+    if (p.kind === "table") {
+      $("leftLabel").textContent = "Table of values";
+      const t = p.table, fmt = (y) => (y === null ? "undefined" : Number.isFinite(y) ? three(y) : "—");
+      const row = (r) => `<tr><td>${three(r.x)}</td><td>${fmt(r.y)}</td></tr>`;
+      $("picture").innerHTML = `<div class="table-wrap"><table class="values">
+        <thead><tr><th>x</th><th>f(x)</th></tr></thead>
+        <tbody><tr><td colspan="2" class="side">↓ closing in from the left</td></tr>
+        ${t.left.map(row).join("")}
+        <tr><td class="mid">${ansText(p.c)}</td><td class="mid">${fmt(t.fc)}</td></tr>
+        ${t.right.map(row).join("")}
+        <tr><td colspan="2" class="side">↑ closing in from the right</td></tr></tbody></table></div>`;
+      return;
+    }
+    $("leftLabel").textContent = "Graph of f";
+    const probe = probeD === null ? null : (X, Y) => {
+      let s = "";
+      [-1, 1].forEach((side) => {
+        const x = p.c + side * probeD, y = fAt(p.g, x);
+        if (y === null || !Number.isFinite(y)) return;
+        const yy = Math.max(-WIN - 0.4, Math.min(WIN + 0.4, y));
+        s += `<line class="g-probe-line" x1="${X(x)}" y1="${Y(yy)}" x2="${X(0)}" y2="${Y(yy)}"/><circle class="g-probe" cx="${X(x)}" cy="${Y(yy)}" r="5"/>`;
+      });
+      return s;
+    };
+    $("picture").innerHTML = drawGraph(p.g, { name: "f", focus: p.c, probe });
+  }
+
+  function draw() {
+    const p = current, mode = setting("mode");
+    drawPicture();
+    $("approachC").textContent = `x = ${ansText(p.c)}`;
+    $("answerArea").innerHTML = "";
+    $("checkBtn").hidden = !(mode === "card" && p.parts.length > 1) && mode !== "type";
+    $("nextBtn").textContent = "Skip and show answer";
+    const fname = p.kind === "combo" ? p.tex : "f(x)";
+    if (p.parts.length > 1) {
+      $("prompt").textContent = `At x = ${ansText(p.c)}, fill in each part.`;
+      drawCard(p);
+    } else {
+      const part = p.parts[0];
+      $("prompt").textContent = p.kind === "combo" ? "Use the graphs of f and g." : p.kind === "table" ? "Use the table." : "Use the graph of f.";
+      $("answerArea").innerHTML = `<p class="ask">${K(partTex(part, p.c, fname) + " = \\ ?")}</p>`;
+      if (mode === "type") drawType(p, part); else drawPick(p, part);
+    }
+  }
+
+  // ----- The four-part card -----
+  function optionsFor(part) {
+    const nums = [];
+    for (let v = -6; v <= 6; v++) nums.push(v);
+    const base = nums.map((v) => ({ v, label: String(v).replace("-", "−") }));
+    if (part === "value") return [{ v: "", label: "Choose…" }, ...base, { v: "undefined", label: "undefined" }];
+    return [{ v: "", label: "Choose…" }, ...base, { v: "inf", label: "∞" }, { v: "-inf", label: "−∞" }, { v: "DNE", label: "DNE" }];
+  }
+  const fromOption = (s) => (s === "inf" ? Infinity : s === "-inf" ? -Infinity : s === "DNE" ? "DNE" : s === "undefined" ? null : +s);
+  function drawCard(p) {
+    const box = document.createElement("div");
+    box.className = "card4";
+    p.parts.forEach((part, i) => {
+      const id = "part" + i;
+      box.insertAdjacentHTML("beforeend", `<div class="part" data-i="${i}"><label for="${id}">${K(partTex(part, p.c))}</label>
+        <select id="${id}">${optionsFor(part).map((o) => `<option value="${o.v}">${o.label}</option>`).join("")}</select></div>`);
+    });
+    $("answerArea").appendChild(box);
+  }
+  function checkCard() {
+    if (answered) return;
+    const p = current;
+    const picks = p.parts.map((_, i) => $("part" + i).value);
+    if (picks.some((x) => x === "")) { showFeedback(false, "Choose an answer for every part first."); return; }
+    let rightCount = 0, firstNote = "";
+    p.parts.forEach((part, i) => {
+      const given = fromOption(picks[i]), right = p.answers[i];
+      const ok = isRight(given, part, right);
+      const row = document.querySelector(`.part[data-i="${i}"]`);
+      row.classList.add(ok ? "is-right" : "is-wrong");
+      row.querySelector("select").disabled = true;
+      if (ok) rightCount++;
+      else {
+        row.insertAdjacentHTML("beforeend", `<span class="fix">${K(ansTex(right))}</span>`);
+        if (!firstNote) firstNote = noteFor(p, part, given, right);
+      }
+    });
+    const ok = rightCount === p.parts.length;
+    finish(ok, false, ok ? "" : `${rightCount} of ${p.parts.length} parts right.${firstNote ? `<span class="mistake-note">${firstNote}</span>` : ""}`);
+  }
+
+  // which note fits this wrong answer?
+  function noteFor(p, part, given, right) {
+    const w = wrongChoices(p, part, right).find((o) => same(o.v, given));
+    return w ? NOTES[w.why] : "";
+  }
+
+  // ----- Pick -----
+  function drawPick(p, part) {
+    const right = p.answers[0];
+    const opts = shuffle([{ v: right, right: true, why: "" }, ...wrongChoices(p, part, right).slice(0, 3)]);
+    const box = document.createElement("div");
+    box.className = "choices";
+    opts.forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice"; b.dataset.right = String(!!o.right);
+      b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span>${K(ansTex(o.v))}`;
+      b.setAttribute("aria-label", ansText(o.v));
+      b.addEventListener("click", () => {
+        if (answered) return;
+        box.querySelectorAll(".choice").forEach((x) => { x.disabled = true; x.classList.add(x === b ? (o.right ? "is-right" : "is-wrong") : x.dataset.right === "true" ? "is-right" : "is-dim"); });
+        finish(!!o.right, false, o.right ? "" : `<span class="mistake-note">${NOTES[o.why] || ""}</span>`);
+      });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+
+  // ----- Type -----
+  function drawType(p, part) {
+    $("answerArea").insertAdjacentHTML("beforeend", `<div class="type-row"><label class="sr-only" for="typeInput">Your answer</label>
+      <input id="typeInput" class="type-input" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="A number, ∞, −∞, DNE${part === "value" ? ", or undefined" : ""}"></div>
+      <div class="quick-keys">${(part === "value" ? ["undefined"] : ["∞", "−∞", "DNE"]).map((k) => `<button type="button" data-k="${k}">${k}</button>`).join("")}</div>
+      <p class="type-help">Type a number (like 3 or −2), or tap a button. You can also type <strong>inf</strong> for ∞. Press Enter to check.</p>`);
+    const input = $("typeInput");
+    document.querySelectorAll(".quick-keys button").forEach((b) => b.addEventListener("click", () => { input.value = b.dataset.k; input.focus(); }));
+    input.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); answered ? newProblem() : checkTyped(); } });
+    if (window.matchMedia("(hover: hover)").matches) setTimeout(() => input.focus(), 0);
+  }
+  function checkTyped() {
+    if (answered) return;
+    const p = current, part = p.parts[0], r = readAnswer($("typeInput").value);
+    if (r.empty) { showFeedback(false, "Type an answer first."); return; }
+    if (r.bad) { showFeedback(false, "I can't read that. Type a number, inf, -inf, DNE, or undefined."); return; }
+    const right = p.answers[0];
+    const ok = isRight(r.v, part, right);
+    finish(ok, false, ok ? "" : `<span class="mistake-note">${noteFor(p, part, r.v, right)}</span>`);
+  }
+
+  // ----- After an answer -----
+  function finish(ok, skipped = false, extra = "") {
+    answered = true;
+    stats.attempted++;
+    if (ok) { stats.correct++; stats.streak++; } else stats.streak = 0;
+    updateScore();
+    const p = current;
+    const fname = p.kind === "combo" ? p.tex : "f(x)";
+    const ans = p.parts.map((part, i) => K(`${partTex(part, p.c, fname)} = ${ansTex(p.answers[i])}`)).join("<br>");
+    const opener = ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite.";
+    const infNote = !ok ? "" : p.parts.some((part, i) => part !== "value" && isInf(p.answers[i])) ? '<span class="mistake-note" style="font-weight:400">An infinite limit technically doesn\'t exist; ∞ or −∞ tells you how it fails. "DNE" is also accepted.</span>' : "";
+    showFeedback(ok, `${opener}${extra ? " " + extra : ""}<div style="margin-top:0.4rem">${ans}</div>${infNote}<ul class="explain">${explain(p).map((l) => `<li>${l}</li>`).join("")}</ul>`, true);
+    $("checkBtn").hidden = true;
+    $("hintBtn").hidden = true;
+    $("nextBtn").textContent = "Next problem";
+    $("nextBtn").focus({ preventScroll: true });
+  }
+  function skip() {
+    if (current.parts.length > 1) {
+      current.parts.forEach((part, i) => {
+        const row = document.querySelector(`.part[data-i="${i}"]`);
+        row.querySelector("select").disabled = true;
+        row.insertAdjacentHTML("beforeend", `<span class="fix">${K(ansTex(current.answers[i]))}</span>`);
+      });
+    }
+    document.querySelectorAll("#answerArea .choice").forEach((x) => { x.disabled = true; x.classList.add(x.dataset.right === "true" ? "is-right" : "is-dim"); });
+    finish(false, true);
+  }
+
+  // ----- Show the approach -----
+  function showApproach() {
+    $("approach").hidden = false;
+    $("approachBtn").hidden = true;
+    updateApproach();
+    $("approachSlider").focus();
+  }
+  function updateApproach() {
+    const p = current;
+    if (!p || p.kind !== "graph") return;
+    const t = +$("approachSlider").value / 100;
+    const d = 2 * Math.pow(10, -3 * t);   // from 2 away down to 0.002 away
+    drawPicture(d);
+    const row = (x) => { const y = fAt(p.g, x); return `x = ${three(x)} → f(x) = ${y === null ? "undefined" : Math.abs(y) > 999 ? (y > 0 ? "huge" : "huge negative") : three(y)}`; };
+    $("approachRows").innerHTML = `<tr><td>${row(p.c - d)}</td><td>${row(p.c + d)}</td></tr>`;
+  }
+  $("approachSlider").addEventListener("input", updateApproach);
+
+  function showFeedback(good, h, isHTML) {
+    const box = $("feedback");
+    box.hidden = false;
+    box.className = "feedback " + (good ? "good" : "bad");
+    if (isHTML) box.innerHTML = h; else box.textContent = h;
+  }
+  function hideFeedback() { $("feedback").hidden = true; $("feedback").textContent = ""; }
+  function updateScore() {
+    $("sCorrect").textContent = stats.correct;
+    $("sAttempted").textContent = stats.attempted;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.attempted ? Math.round((100 * stats.correct) / stats.attempted) + "%" : "–";
+  }
+
+  // ----- Reference card -----
+  $("refGrid").innerHTML = `
+    <div><h3>Reading the notation</h3><ul>
+      <li>${K("\\lim_{x \\to c^{-}} f(x)")}: from the left (x a little less than c)</li>
+      <li>${K("\\lim_{x \\to c^{+}} f(x)")}: from the right (x a little more than c)</li>
+      <li>${K("\\lim_{x \\to c} f(x)")}: from both sides</li>
+      <li>${K("f(c)")}: the value at c exactly (the filled-in dot)</li></ul></div>
+    <div><h3>When does the limit exist?</h3><ul>
+      <li>The two-sided limit exists only when the left and right limits are the same number.</li>
+      <li>A hole or a dot somewhere else at x = c doesn't matter. The limit only looks near c.</li>
+      <li>If the sides go to different heights, the limit does not exist (DNE).</li></ul></div>
+    <div><h3>Infinite limits</h3><ul>
+      <li>Next to a vertical asymptote, the curve shoots up (${K("\\infty")}) or down (${K("-\\infty")}).</li>
+      <li>If both sides go the same way, write ${K("\\infty")} or ${K("-\\infty")}. If they go opposite ways, the limit is DNE.</li></ul></div>
+    <div><h3>Limits at infinity</h3><ul>
+      <li>${K("\\lim_{x \\to \\infty} f(x)")} asks where the curve levels off far to the right; ${K("\\lim_{x \\to -\\infty} f(x)")} far to the left.</li>
+      <li>A horizontal asymptote y = L means the limit is L.</li></ul></div>
+    <div style="grid-column:1/-1"><h3>Open and filled dots</h3><ul>
+      <li>Open circle: the curve heads there, but that point isn't part of the graph. Filled dot: that's f(c).</li></ul></div>`;
+
+  // ----- Settings -----
+  function describeSettings() {
+    const label = (name) => document.querySelector(`input[name="${name}"]:checked`).parentElement.textContent.trim().split(":")[0];
+    const kinds = checked("kind").map((k) => ({ graph: "graphs", table: "tables", combo: "two graphs" }[k]));
+    $("settingsNow").textContent = `· Level ${setting("level")} · ${kinds.join(", ")} · ${label("mode")}`;
+  }
+  function changed() { describeSettings(); newProblem(); }
+  document.querySelectorAll('input[name="kind"]').forEach((box) => box.addEventListener("change", () => {
+    if (!checked("kind").length) { box.checked = true; showFeedback(false, "Keep at least one kind of problem checked."); return; }
+    changed();
+  }));
+  document.querySelectorAll('input[name="level"], input[name="parts"], input[name="mode"]').forEach((el) => el.addEventListener("change", changed));
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { correct: 0, attempted: 0, streak: 0 }); updateScore(); });
+
+  // ----- Buttons and keys -----
+  $("checkBtn").addEventListener("click", () => (setting("mode") === "type" && current.parts.length === 1 ? checkTyped() : checkCard()));
+  $("hintBtn").addEventListener("click", () => {
+    const part = current.parts.length > 1 ? "left" : current.parts[0];
+    $("hintBox").innerHTML = `<strong>Hint:</strong> ${hint(current, part)}`;
+    $("hintBox").hidden = false; $("hintBtn").hidden = true;
+  });
+  $("approachBtn").addEventListener("click", showApproach);
+  $("nextBtn").addEventListener("click", () => (answered ? newProblem() : skip()));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey || answered) return;
+    if (!/^[1-6]$/.test(e.key)) return;
+    const b = document.querySelectorAll("#answerArea .choice:not(:disabled)")[e.key - 1];
+    if (b) b.click();
+  });
+
+  describeSettings();
+  updateScore();
+  newProblem();
+})();
+</script>
+</body>
+</html>

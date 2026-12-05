@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Limits from Equations | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Limits from Equations: only what this page needs.
+   Everything else comes from ../tools.css. */
+
+/* Left card: the limit, the plan so far, hints */
+.limit-big { display: grid; place-items: center; padding: 1.5rem 0; overflow-x: auto; overflow-y: hidden; min-height: 11rem; }
+.limit-big .katex { font-size: 1.55em; }
+.limit-big .find { font-size: 1rem; color: var(--muted); margin: 0.75rem 0 0; text-align: center; }
+.plan { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.plan li { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.45rem 0.75rem; margin-top: 0.4rem; border-radius: var(--radius); background: var(--good-bg); color: var(--good-ink); line-height: 1.5; }
+.plan li::before { content: "✓"; font-weight: 700; }
+.plan li .katex { font-size: 1.05em; }
+
+/* The question */
+.prompt { font-size: clamp(1.4rem, 2.8vw, 1.8rem); }
+.ask { font-size: 1.1rem; margin: 0 0 1rem; max-width: none; overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
+.step-tag { display: inline-block; font-family: var(--font-heading); font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 0.2rem; }
+.choice { font-size: 1.2rem; }
+.choice.words { font-size: 1.05rem; text-align: center; line-height: 1.3; }
+
+/* Four-part card (piecewise) */
+.card4 { display: grid; gap: 0.6rem; }
+.part { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.55rem 0.8rem; border-radius: var(--radius); border: 2px solid var(--border); background: var(--bg); }
+.part .katex { font-size: 1.15em; }
+.part select { min-width: 7.5rem; min-height: 44px; border-radius: 8px; border: 2px solid var(--border-strong); background: var(--surface); color: var(--ink); font: inherit; font-size: 1.05rem; padding: 0.2rem 0.4rem; }
+.part select:focus { outline: none; border-color: var(--accent); }
+.part.is-right { border-color: var(--good-line); background: var(--good-bg); }
+.part.is-wrong { border-color: var(--bad-line); background: var(--bad-bg); }
+.part .fix { font-size: 0.9rem; font-weight: 700; color: var(--good-ink); white-space: nowrap; }
+
+/* Typed answers */
+.type-row { display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+.type-input { flex: 1 1 8rem; min-height: 52px; padding: 0.6rem 0.9rem; border-radius: var(--radius); border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.2rem; }
+.type-input:focus { outline: none; border-color: var(--accent); }
+.quick-keys { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-top: 0.5rem; }
+.quick-keys button { font: inherit; font-size: 1rem; min-height: 40px; min-width: 3rem; padding: 0.2rem 0.75rem; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); cursor: pointer; }
+.quick-keys button:hover { border-color: var(--accent); }
+.type-help { color: var(--muted); font-size: 0.92rem; margin: 0.5rem 0 0; max-width: none; }
+
+.hint-box { margin: 0.75rem 0 0; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--highlight); border-left: 5px solid var(--accent); max-width: none; line-height: 1.6; }
+.hint-box[hidden] { display: none; }
+.mistake-note { display: block; margin-top: 0.4rem; font-weight: 700; }
+.answer-line { margin-top: 0.4rem; overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
+
+/* Worked solution, one step at a time */
+.solution { margin-top: 0.9rem; padding-top: 0.6rem; border-top: 1px solid currentColor; border-top-color: color-mix(in srgb, currentColor 30%, transparent); }
+.solution h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; margin: 0 0 0.3rem; }
+.steps { margin: 0; padding-left: 1.4rem; }
+.steps li { margin: 0.5rem 0; line-height: 1.55; }
+.steps li[hidden] { display: none; }
+/* keep each piece of inline math on one line */
+.steps p .katex-html, .mistake-note .katex-html, .hint-box .katex-html, .plan .katex-html { white-space: nowrap; }
+.steps p { margin: 0; max-width: none; }
+.steps .math { overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
+.steps .math .katex-display { margin: 0; text-align: left; }
+.steps .math .katex-display > .katex { text-align: left; }
+.step-btns { display: flex; gap: 0.5rem; flex-wrap: wrap; margin-top: 0.4rem; }
+.step-btns button { font: inherit; font-size: 0.95rem; font-weight: 600; min-height: 40px; padding: 0.2rem 0.9rem; border-radius: 999px; border: 2px solid currentColor; background: transparent; color: inherit; cursor: pointer; }
+.step-btns button[hidden] { display: none; }
+.lhop { margin-top: 0.8rem; }
+.lhop summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
+
+/* Settings: sub-options sit under their tier */
+.sub-opts { margin: 0 0 0.3rem 1.6rem; }
+.sub-opts label { font-size: 0.95rem; padding: 0.2rem 0; }
+.sub-opts[hidden] { display: none; }
+
+/* Rules card */
+.ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 2rem; }
+.ref-grid h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0.75rem 0 0.3rem; }
+.ref-grid ul { margin: 0; padding-left: 1.1rem; }
+.ref-grid li { margin: 0.3rem 0; line-height: 1.7; }
+.ref { margin-bottom: 1rem; }
+
+@media (max-width: 1100px) { .settings-body { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .problem-card { order: 0; } }   /* the limit comes first */
+@media (max-width: 560px) {
+  .settings-body, .ref-grid { grid-template-columns: 1fr; }
+  .part { flex-wrap: wrap; }
+}
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Limits from Equations</h1>
+      <p>Find limits with algebra: plug in, simplify, check each side, and (later in the year) L'Hôpital's Rule.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> correct</li>
+      <li><strong id="sAttempted">0</strong> tried</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> accuracy</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body">
+      <fieldset>
+        <legend>Core algebra</legend>
+        <label><input type="checkbox" name="tier" value="core" checked> Core algebra (all of these)</label>
+        <div class="sub-opts" id="coreSubs">
+          <label><input type="checkbox" name="core" value="plug" checked> Plug in directly</label>
+          <label><input type="checkbox" name="core" value="factor" checked> Factor and cancel</label>
+          <label><input type="checkbox" name="core" value="conj" checked> Square roots (conjugates)</label>
+          <label><input type="checkbox" name="core" value="combine" checked> Fractions inside fractions</label>
+          <label><input type="checkbox" name="core" value="signs" checked> Nonzero ÷ 0 (infinite limits)</label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>More problem types</legend>
+        <label><input type="checkbox" name="tier" value="piecewise"> Piecewise functions</label>
+        <div class="sub-opts" id="pieceSubs" hidden>
+          <label><input type="checkbox" id="fourParts" checked> Ask all four parts at once</label>
+        </div>
+        <label><input type="checkbox" name="tier" value="infinity"> Limits at infinity</label>
+        <label><input type="checkbox" name="tier" value="trig"> Trig limits and L'Hôpital's Rule</label>
+      </fieldset>
+      <fieldset>
+        <legend>Support</legend>
+        <label><input type="checkbox" id="scaffold" checked> Choose the method first</label>
+        <label><input type="checkbox" id="showLhop"> Show L'Hôpital's Rule in solutions (Unit 4 and later)</label>
+      </fieldset>
+      <fieldset>
+        <legend>How to answer</legend>
+        <label><input type="radio" name="mode" value="pick" checked> Pick from choices</label>
+        <label><input type="radio" name="mode" value="type"> Type the answer</label>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <details class="settings ref" id="ref">
+    <summary>Limits reference card<span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body" style="display:block"><div class="ref-grid" id="refGrid"></div></div>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="card picture-card" aria-label="The limit">
+      <p class="eyebrow" id="leftLabel">The limit</p>
+      <div class="limit-big" id="picture"></div>
+      <ol class="plan" id="plan" aria-label="Your plan so far"></ol>
+      <p class="hint-box" id="hintBox" hidden></p>
+    </section>
+
+    <section class="card problem-card" aria-label="Your answer">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <h2 class="prompt" id="prompt"></h2>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn" hidden>Check</button>
+        <button type="button" class="btn btn-outline" id="hintBtn">Hint</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Skip and show answer</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const K = (t) => katex.renderToString("\\displaystyle " + t, { throwOnError: false });
+  const KD = (t) => katex.renderToString(t, { throwOnError: false, displayMode: true });
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const setting = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((b) => b.value);
+  const nz = (a, b) => pick(range(a, b).filter((x) => x !== 0));
+  const sgn = (x) => (x > 0 ? 1 : -1);
+  const minus = (s) => String(s).replace(/-/g, "−");
+
+  // =========================================================
+  // Exact answers. A number is a fraction { n, d }. A limit can also be
+  // Infinity, -Infinity, or "DNE". A value f(c) can be null (undefined).
+  // =========================================================
+  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+  function F(n, d = 1) { if (d < 0) { n = -n; d = -d; } const g = gcd(Math.abs(n), d) || 1; return { n: n / g, d: d / g }; }
+  const isNum = (v) => v !== null && typeof v === "object";
+  const toNum = (v) => (isNum(v) ? v.n / v.d : v);
+  const same = (a, b) => (isNum(a) && isNum(b) ? a.n * b.d === b.n * a.d : a === b);
+  const isInf = (v) => v === Infinity || v === -Infinity;
+  const fTex = (f) => (f.d === 1 ? String(f.n) : `${f.n < 0 ? "-" : ""}\\frac{${Math.abs(f.n)}}{${f.d}}`);
+  function ansTex(v) {
+    if (v === null) return "\\text{undefined}";
+    if (v === "DNE") return "\\text{DNE}";
+    if (v === Infinity) return "\\infty";
+    if (v === -Infinity) return "-\\infty";
+    return fTex(v);
+  }
+  function ansText(v) {
+    if (v === null) return "undefined";
+    if (v === "DNE") return "DNE";
+    if (v === Infinity) return "∞";
+    if (v === -Infinity) return "−∞";
+    return minus(v.d === 1 ? v.n : `${v.n}/${v.d}`);
+  }
+  const approx = (v) => (isNum(v) && v.d !== 1 ? ` \\approx ${(v.n / v.d).toFixed(3)}` : "");
+
+  // A typed answer: a whole number, a fraction like 3/4, a decimal, ∞ / inf, -inf, DNE, undefined
+  function readAnswer(raw) {
+    const s = String(raw).toLowerCase().replace(/\s+/g, "").replace(/[−–]/g, "-");
+    if (!s) return { empty: true };
+    if (["inf", "+inf", "∞", "+∞", "infinity", "+infinity", "oo"].includes(s)) return { v: Infinity };
+    if (["-inf", "-∞", "-infinity", "-oo"].includes(s)) return { v: -Infinity };
+    if (["dne", "doesnotexist", "doesn'texist", "none"].includes(s)) return { v: "DNE" };
+    if (["undefined", "undef", "und", "notdefined"].includes(s)) return { v: null };
+    if (/^-?\d+$/.test(s)) return { v: F(parseInt(s, 10)) };
+    if (/^-?\d+\/-?\d+$/.test(s)) { const [a, b] = s.split("/").map(Number); if (b === 0) return { bad: true }; return { v: F(a, b) }; }
+    if (/^-?\d*\.\d+$/.test(s)) return { v: { dec: parseFloat(s) } };
+    return { bad: true };
+  }
+  // Is this answer right? Decimals count when they round to the right three places.
+  // An infinite limit (∞ or −∞) can also be called DNE.
+  function isRight(given, right, part = "") {
+    if (given && given.dec !== undefined) return isNum(right) && Math.abs(given.dec - toNum(right)) <= 0.0005 + 1e-9;
+    if (same(given, right)) return true;
+    if (part !== "value" && isInf(right) && given === "DNE") return true;
+    return false;
+  }
+  const matches = (given, v) => (given && given.dec !== undefined ? isNum(v) && Math.abs(given.dec - toNum(v)) <= 0.0005 + 1e-9 : same(given, v));
+
+  // =========================================================
+  // Writing math
+  // =========================================================
+  // terms: [[coefficient, power], ...] in the order they're written
+  function termsTex(terms, v) {
+    const list = terms.filter((t) => t[0] !== 0);
+    if (!list.length) return "0";
+    return list.map(([a, k], i) => {
+      const A = Math.abs(a);
+      const body = k === 0 ? String(A) : (A === 1 ? "" : A) + v + (k > 1 ? `^{${k}}` : "");
+      return i === 0 ? (a < 0 ? "-" : "") + body : (a < 0 ? " - " : " + ") + body;
+    }).join("");
+  }
+  const toTerms = (co) => co.map((a, i) => [a, co.length - 1 - i]);
+  const polyTex = (co, v) => termsTex(toTerms(co), v);
+  const evalPoly = (co, x) => co.reduce((s, a) => s * x + a, 0);
+  const D = (co) => (co.length <= 1 ? [0] : co.slice(0, -1).map((a, i) => a * (co.length - 1 - i)));
+  const deg = (co) => co.length - 1;
+  // a polynomial with a number plugged in: 2(−3)^{2} − 4(−3) + 1
+  function subTex(co, val) {
+    const list = toTerms(co).filter((t) => t[0] !== 0);
+    if (!list.length) return "0";
+    const P = val < 0 ? `(${val})` : `${val}`;
+    return list.map(([a, k], i) => {
+      const A = Math.abs(a);
+      const body = k === 0 ? String(A) : k === 1 ? (A === 1 ? P : `${A}(${val})`) : A === 1 ? `${P}^{${k}}` : `${A}(${val})^{${k}}`;
+      return i === 0 ? (a < 0 ? "-" : "") + body : (a < 0 ? " - " : " + ") + body;
+    }).join("");
+  }
+  const lin = (c, v) => polyTex([1, -c], v);                 // x − c
+  const fac = (c, v) => (c === 0 ? v : `(${lin(c, v)})`);    // (x − c), or just x
+  const coef = (a) => (a === 1 ? "" : a === -1 ? "-" : String(a));
+  const cTex = (c) => (c === Infinity ? "\\infty" : c === -Infinity ? "-\\infty" : String(c));
+  const cText = (c) => (c === Infinity ? "∞" : c === -Infinity ? "−∞" : minus(c));
+  const LIM = (p) => `\\lim_{${p.v} \\to ${cTex(p.c)}${p.side ? `^{${p.side}}` : ""}}`;
+  const VX = { v: "x", vt: "x" }, VT = { v: "t", vt: "t" }, VTH = { v: "\\theta", vt: "θ" };
+  const pickVar = () => (Math.random() < 0.75 ? VX : VT);
+
+  // =========================================================
+  // Problems. Each one knows its limit, its answer, what plugging in
+  // gives (the "form"), the method that works, wrong answers with the
+  // mistake behind each, a worked solution, and (when it fits) a
+  // L'Hôpital's Rule solution.
+  // =========================================================
+  const FORMS = {
+    num: { label: "A number", right: "Plug in carefully: the bottom isn't 0 here, so you get a plain number." },
+    "00": { tex: "\\frac{0}{0}", right: "Plug in carefully: the top and the bottom both come out to 0." },
+    k0: { tex: "\\frac{\\text{nonzero}}{0}", right: "Plug in carefully: the bottom is 0, but the top isn't." },
+    infinf: { tex: "\\frac{\\infty}{\\infty}", right: "Far out, the top and the bottom both grow without bound." },
+  };
+  const METHODS = {
+    plug: "Plug in directly",
+    factor: "Factor and cancel",
+    conj: "Multiply by the conjugate",
+    combine: "Combine the fractions",
+    signs: "Check the sign on each side",
+    divide: "Divide by the highest power",
+    trig: "Use a special trig limit",
+    lhop: "L'Hôpital's Rule",
+  };
+  const METHOD_WHY = {
+    factor: "Top and bottom are polynomials that both equal 0 here, so they share a factor. Factor and cancel.",
+    conj: "There's a square root and a number with a minus between them. Multiplying by the conjugate clears the root.",
+    combine: "There are small fractions inside the big one. Combine them into one fraction first.",
+    signs: "A nonzero number over 0 doesn't simplify. It's a vertical asymptote, so check the sign on each side.",
+    divide: "This is a limit at infinity. Divide every term by the highest power on the bottom.",
+    trig: "This looks like sin(u)/u or (1 − cos u)/u. Use a special trig limit.",
+    lhop: "It mixes e or ln with powers of x, so no algebra trick fits. Use L'Hôpital's Rule.",
+  };
+  const LHOP_INTRO = (form) => `Plugging in gives ${K(form === "infinf" ? "\\frac{\\infty}{\\infty}" : "\\frac{0}{0}")}, so L'Hôpital's Rule applies: take the derivative of the top and of the bottom separately (not the quotient rule).`;
+
+  const NOTES = {
+    signErr: "Check your signs when you plug in. A negative number needs parentheses.",
+    notTricky: "Nothing goes wrong when you plug in, so the limit is just the value. Not every limit is tricky!",
+    zeroGuess: "Plug in carefully and work out the top and bottom separately.",
+    zeroZeroDNE: "0/0 doesn't mean the limit doesn't exist. It means: do more work. Simplify, then plug in again.",
+    zeroZeroZero: "0/0 isn't 0. It's a signal to simplify first, then plug in again.",
+    zeroZeroOne: "0/0 isn't 1. It's a signal to simplify first, then plug in again.",
+    squareErr: "(a + h)² isn't a² + h². It's a² + 2ah + h².",
+    conjAdd: "After canceling, the conjugate adds the square root and the number: b + b = 2b.",
+    flipped: "That's upside down. Check which part ends up on top.",
+    missedMinus: "Watch the sign: c − x = −(x − c), so a minus sign comes out when you cancel.",
+    forgotSquare: "After canceling, the bottom is b times (x + a), and at the limit that's b times b.",
+    infSign: "Check the signs: is the top positive or negative, and is the bottom a tiny positive or a tiny negative?",
+    kOverZero0: "A nonzero number over something tiny isn't 0. It's huge: 1 ÷ 0.001 = 1000.",
+    topOnly: "That's just the top. The bottom goes to 0, which makes the whole fraction blow up.",
+    oneSideOnly: "That's only one side. The two sides go opposite ways, so the two-sided limit doesn't exist.",
+    otherSide: "That's the other side. Use the piece for the side you're approaching from.",
+    usedValue: "That's f(c), the value at c. The limit only looks at values close to c.",
+    oneSide: "That's only one side. The two-sided limit needs both sides to agree.",
+    sideDNE: "A one-sided limit only looks at one piece, and that piece heads to a number.",
+    holeDNE: "Both sides head to the same number, so the limit exists. What f(c) equals doesn't change that.",
+    limitNotValue: "That's the limit. f(c) asks which piece includes x = c exactly.",
+    wrongPiece: "Check the inequality signs: which piece includes x = c (≤, ≥, or =)?",
+    dneForValue: "f(c) is a value, not a limit. Find the piece that includes x = c.",
+    valueUndefined: "No piece includes x = c (look at the < and > signs), so f(c) is undefined.",
+    flippedLead: "That's upside down: it's the top's leading coefficient over the bottom's.",
+    constTerms: "Far out, the highest powers matter, not the constants. Use the leading coefficients.",
+    sameDegreeInf: "The top and bottom have the same highest power, so they grow at the same rate. The limit is the ratio of the leading coefficients.",
+    bottomWins: "The bottom has the higher power, so it grows faster. The fraction goes to 0.",
+    topWins: "The top has the higher power, so it grows faster. The fraction blows up to ∞ or −∞.",
+    endSign: "Check the sign. Look at the leading terms when x is huge (or hugely negative): an odd power of a negative is negative.",
+    firstTerms: "The leading term is the one with the highest power, not the one written first.",
+    absX: "Watch the sign: √(x²) = |x|, which is x when x > 0 but −x when x < 0.",
+    forgotRoot: "Take the square root of the coefficient too: √(p²x²) = p|x|.",
+    alwaysOne: "sin(u)/u → 1 only when the bottom matches the inside of the sine exactly. Make them match first.",
+    oneMinusCos: "(1 − cos u)/u goes to 0, not 1. It's sin(u)/u that goes to 1.",
+    conjTrig: "Multiply top and bottom by 1 + cos θ. Then 1 − cos²θ = sin²θ, and the 1 + cos θ left on the bottom goes to 2.",
+    expWins: "Exponentials beat powers: eˣ grows faster than any power of x.",
+    logLoses: "Powers beat logarithms: xⁿ grows faster than ln x.",
+    lhopAgain: "Take the derivative of the top and of the bottom, then plug in again. If it's still 0/0, do it again.",
+  };
+
+  function mk(p) {
+    return Object.assign({ side: "", lhop: null, lhopOK: false, lhopOnly: false, wrongs: [], steps: [], parts: null }, p);
+  }
+
+  // ----- Plug in directly -----
+  function genPlug() {
+    const { v, vt } = pickVar();
+    for (;;) {
+      const c = ri(-3, 3);
+      if (Math.random() < 0.35) {
+        const top = [pick([1, 2, 3, -1, -2]), ri(-5, 5), nz(-6, 6)];
+        const val = evalPoly(top, c), ans = F(val), other = F(evalPoly(top, -c));
+        return mk({ type: "plug", v, vt, c, exprTex: polyTex(top, v), form: "num", method: "plug", ans,
+          plugLine: `Plugging in gives a number: ${K(String(val))}`,
+          wrongs: [{ v: other, why: "signErr" }, { v: "DNE", why: "notTricky" }, { v: F(0), why: "zeroGuess" }],
+          steps: [{ say: `Plug in ${K(`${v} = ${c}`)}.`, math: `${subTex(top, c)} = ${val}` },
+            { say: "Polynomials are continuous everywhere, so the limit is just the value." }],
+          hint: `Try plugging in ${K(`${v} = ${c}`)} first. If nothing breaks, you're done.`,
+          h: (x) => evalPoly(top, x) });
+      }
+      const top = [nz(-4, 4), ri(-6, 6)], bot = [1, ri(-4, 4)];
+      const tv = evalPoly(top, c), bv = evalPoly(bot, c);
+      if (bv === 0 || tv === 0) continue;
+      const ans = F(tv, bv);
+      const bv2 = evalPoly(bot, -c);
+      return mk({ type: "plug", v, vt, c, exprTex: `\\frac{${polyTex(top, v)}}{${polyTex(bot, v)}}`, form: "num", method: "plug", ans,
+        plugLine: `Plugging in gives a number: ${K(`\\frac{${tv}}{${bv}}`)}`,
+        wrongs: [bv2 !== 0 ? { v: F(evalPoly(top, -c), bv2), why: "signErr" } : null, { v: "DNE", why: "notTricky" }, { v: F(tv), why: "zeroGuess" }, { v: F(bv, tv), why: "flipped" }].filter(Boolean),
+        steps: [{ say: `Plug in ${K(`${v} = ${c}`)}. The bottom isn't 0, so nothing breaks.`, math: `\\frac{${subTex(top, c)}}{${subTex(bot, c)}} = \\frac{${tv}}{${bv}}${Math.abs(bv) === 1 || ans.d !== Math.abs(bv) ? ` = ${fTex(ans)}` : ""}` },
+          { say: "A fraction of polynomials is continuous wherever the bottom isn't 0, so the limit is just the value." }],
+        hint: `Try plugging in ${K(`${v} = ${c}`)} first. If the bottom isn't 0, you're done.`,
+        h: (x) => evalPoly(top, x) / evalPoly(bot, x) });
+    }
+  }
+
+  // ----- Factor and cancel -----
+  const zeroWrongs = (ans) => [{ v: "DNE", why: "zeroZeroDNE" }, { v: F(0), why: "zeroZeroZero" }, { v: F(1), why: "zeroZeroOne" }].filter((w) => !same(w.v, ans));
+  function genFactor() {
+    const r0 = Math.random();
+    if (r0 < 0.2) {   // the derivative-definition kind: ((a + h)^2 − a^2) / h
+      const a = pick([-3, -2, -1, 1, 2, 3, 4]), aT = a < 0 ? `(${a})` : `${a}`, v = "h";
+      const ans = F(2 * a), lin2 = termsTex([[2 * a, 0], [1, 1]], v);
+      return mk({ type: "factor", v, vt: "h", c: 0, exprTex: `\\frac{(${a} + h)^{2} - ${aT}^{2}}{h}`, form: "00", method: "factor", lhopOK: true, ans,
+        plugLine: `Plugging in gives ${K("\\frac{0}{0}")}`,
+        wrongs: [{ v: F(0), why: "squareErr" }, ...zeroWrongs(ans).filter((w) => !same(w.v, F(0))), { v: F(a * a), why: "zeroGuess" }],
+        steps: [{ say: `Plug in ${K("h = 0")}: top and bottom are both 0. That's ${K("\\frac{0}{0}")}, so do some algebra first.`, math: `\\frac{(${a} + 0)^{2} - ${aT}^{2}}{0} = \\frac{0}{0}` },
+          { say: "Expand the top.", math: `\\frac{${termsTex([[a * a, 0], [2 * a, 1], [1, 2], [-a * a, 0]], v)}}{h} = \\frac{${termsTex([[2 * a, 1], [1, 2]], v)}}{h}` },
+          { say: `Factor out ${K("h")} and cancel it. That's allowed because ${K("h")} gets close to 0 but never equals 0.`, math: `\\frac{h(${lin2})}{h} = ${lin2}` },
+          { say: `Now plug in ${K("h = 0")}. (This limit is the slope of ${K("x^{2}")} at ${K(`x = ${a}`)}: it's how the derivative is defined.)`, math: `${2 * a} + 0 = ${2 * a}` }],
+        lhop: [{ say: LHOP_INTRO("00"), math: `\\lim_{h \\to 0} \\frac{2(${a} + h)}{1}` }, { say: `Plug in ${K("h = 0")}.`, math: `2${aT} = ${2 * a}` }],
+        hint: `Plugging in gives ${K("\\frac{0}{0}")}. Expand ${K(`(${a} + h)^{2}`)}, then factor ${K("h")} out of the top.`,
+        h: (x) => ((a + x) ** 2 - a * a) / x });
+    }
+    const { v, vt } = pickVar();
+    let c, top, bot, factored, simp, simpCo, simpBot = null, ans;
+    if (r0 < 0.38) {   // cubic: (x^3 − c^3)/(x − c)
+      c = pick([-2, -1, 1, 2]);
+      top = [1, 0, 0, -(c ** 3)]; bot = [1, -c];
+      simpCo = [1, c, c * c];
+      factored = `\\frac{${fac(c, v)}(${polyTex(simpCo, v)})}{${lin(c, v)}}`;
+      simp = polyTex(simpCo, v);
+      ans = F(3 * c * c);
+    } else {
+      c = ri(-3, 3);
+      let r; do { r = ri(-4, 4); } while (r === c);
+      top = [1, -(c + r), c * r];
+      simpCo = [1, -r];
+      if (r0 < 0.7) {   // (x − c)(x − r) / (x − c)
+        bot = [1, -c];
+        factored = `\\frac{${c === 0 ? v + fac(r, v) : fac(c, v) + fac(r, v)}}{${lin(c, v)}}`;
+        simp = lin(r, v);
+        ans = F(c - r);
+      } else {          // (x − c)(x − r) / ((x − c)(x − s))
+        let s; do { s = ri(-4, 4); } while (s === c || s === r);
+        bot = [1, -(c + s), c * s];
+        simpBot = [1, -s];
+        const pr = (q) => (c === 0 ? v + fac(q, v) : q === 0 ? v + fac(c, v) : fac(c, v) + fac(q, v));
+        factored = `\\frac{${pr(r)}}{${pr(s)}}`;
+        simp = `\\frac{${lin(r, v)}}{${lin(s, v)}}`;
+        ans = F(c - r, c - s);
+      }
+    }
+    const simpAt = (x) => (simpBot ? evalPoly(simpCo, x) / evalPoly(simpBot, x) : evalPoly(simpCo, x));
+    const neg = simpBot && evalPoly(simpBot, -c) === 0 ? null : simpBot ? F(evalPoly(simpCo, -c), evalPoly(simpBot, -c)) : F(evalPoly(simpCo, -c));
+    const plugSimp = simpBot ? `\\frac{${subTex(simpCo, c)}}{${subTex(simpBot, c)}} = ${fTex(ans)}` : `${subTex(simpCo, c)} = ${fTex(ans)}`;
+    const dt = D(top), db = D(bot);
+    return mk({ type: "factor", v, vt, c, exprTex: `\\frac{${polyTex(top, v)}}{${polyTex(bot, v)}}`, form: "00", method: "factor", lhopOK: true, ans,
+      plugLine: `Plugging in gives ${K("\\frac{0}{0}")}`,
+      wrongs: [...zeroWrongs(ans), neg ? { v: neg, why: "signErr" } : null].filter(Boolean),
+      steps: [{ say: `Plug in ${K(`${v} = ${c}`)}: top and bottom are both 0. That's ${K("\\frac{0}{0}")}, so do some algebra first.`, math: `\\frac{${subTex(top, c)}}{${subTex(bot, c)}} = \\frac{0}{0}` },
+        { say: `Factor. Since ${K(`${v} = ${c}`)} makes both 0, both have a factor of ${K(c === 0 ? v : `(${lin(c, v)})`)}.`, math: `${LIM({ v, c })} ${factored}` },
+        { say: `Cancel ${K(c === 0 ? v : `(${lin(c, v)})`)}. That's allowed because ${K(v)} gets close to ${K(String(c))} but never equals it.`, math: `${LIM({ v, c })} ${simp}` },
+        { say: `Now plug in ${K(`${v} = ${c}`)}.`, math: plugSimp }],
+      lhop: [{ say: LHOP_INTRO("00"), math: `${LIM({ v, c })} \\frac{${polyTex(dt, v)}}{${polyTex(db, v)}}` },
+        { say: `Plug in ${K(`${v} = ${c}`)}.`, math: `\\frac{${subTex(dt, c)}}{${subTex(db, c)}} = ${fTex(ans)}` }],
+      hint: `Plugging in gives ${K("\\frac{0}{0}")}, so top and bottom share a factor of ${K(c === 0 ? v : `(${lin(c, v)})`)}. Factor both and cancel it.`,
+      h: (x) => evalPoly(top, x) / evalPoly(bot, x), simpAt });
+  }
+
+  // ----- Square roots: multiply by the conjugate -----
+  function genConj() {
+    const { v, vt } = pickVar();
+    const b = ri(1, 4), c = ri(-3, 3), a = b * b - c;
+    const inside = polyTex([1, a], v), root = `\\sqrt{${inside}}`;
+    const rootMinus = `${root} - ${b}`, rootPlus = `${root} + ${b}`;
+    const L = LIM({ v, c });
+    const plugTop = `\\sqrt{${b * b}} - ${b}`;
+    if (Math.random() < 0.65) {   // (√(x + a) − b)/(x − c) → 1/(2b)
+      const ans = F(1, 2 * b);
+      return mk({ type: "conj", v, vt, c, exprTex: `\\frac{${rootMinus}}{${lin(c, v)}}`, form: "00", method: "conj", lhopOK: true, ans,
+        plugLine: `Plugging in gives ${K("\\frac{0}{0}")}`,
+        wrongs: [{ v: F(1, b), why: "conjAdd", note: `After canceling, the bottom is ${K(rootPlus)}. At ${K(`${v} = ${c}`)} that's ${b} + ${b} = ${2 * b}, not ${b}.` }, { v: "DNE", why: "zeroZeroDNE" }, { v: F(0), why: "zeroZeroZero" }, { v: F(2 * b), why: "flipped" }],
+        steps: [{ say: `Plug in ${K(`${v} = ${c}`)}: that's ${K("\\frac{0}{0}")}, so do some algebra first.`, math: `\\frac{${plugTop}}{${c} - ${c < 0 ? `(${c})` : c}} = \\frac{0}{0}` },
+          { say: `Multiply top and bottom by the conjugate, ${K(rootPlus)}. On top, ${K("(\\sqrt{A} - B)(\\sqrt{A} + B) = A - B^{2}")}, which clears the root.`, math: [`\\frac{${rootMinus}}{${lin(c, v)}} \\cdot \\frac{${rootPlus}}{${rootPlus}}`, `= \\frac{(${inside}) - ${b * b}}{(${lin(c, v)})(${rootPlus})}`, `= \\frac{${lin(c, v)}}{(${lin(c, v)})(${rootPlus})}`] },
+          { say: `Cancel ${K(`(${lin(c, v)})`)}.`, math: `${L} \\frac{1}{${rootPlus}}` },
+          { say: `Now plug in ${K(`${v} = ${c}`)}.`, math: `\\frac{1}{\\sqrt{${b * b}} + ${b}} = \\frac{1}{${b} + ${b}} = ${fTex(ans)}` }],
+        lhop: [{ say: LHOP_INTRO("00"), math: `${L} \\frac{\\dfrac{1}{2${root}}}{1}` }, { say: `Plug in ${K(`${v} = ${c}`)}.`, math: `\\frac{1}{2\\sqrt{${b * b}}} = ${fTex(ans)}` }],
+        hint: `Plugging in gives ${K("\\frac{0}{0}")}. Multiply top and bottom by the conjugate ${K(rootPlus)}.`,
+        h: (x) => (Math.sqrt(x + a) - b) / (x - c) });
+    }
+    const ans = F(2 * b);   // (x − c)/(√(x + a) − b) → 2b
+    return mk({ type: "conj", v, vt, c, exprTex: `\\frac{${lin(c, v)}}{${rootMinus}}`, form: "00", method: "conj", lhopOK: true, ans,
+      plugLine: `Plugging in gives ${K("\\frac{0}{0}")}`,
+      wrongs: [{ v: F(b), why: "conjAdd", note: `After canceling, you're left with ${K(rootPlus)}. At ${K(`${v} = ${c}`)} that's ${b} + ${b} = ${2 * b}.` }, { v: "DNE", why: "zeroZeroDNE" }, { v: F(0), why: "zeroZeroZero" }, { v: F(1, 2 * b), why: "flipped" }],
+      steps: [{ say: `Plug in ${K(`${v} = ${c}`)}: that's ${K("\\frac{0}{0}")}, so do some algebra first.`, math: `\\frac{${c} - ${c < 0 ? `(${c})` : c}}{${plugTop}} = \\frac{0}{0}` },
+        { say: `Multiply top and bottom by the conjugate, ${K(rootPlus)}. On the bottom, ${K("(\\sqrt{A} - B)(\\sqrt{A} + B) = A - B^{2}")}, which clears the root.`, math: [`\\frac{${lin(c, v)}}{${rootMinus}} \\cdot \\frac{${rootPlus}}{${rootPlus}}`, `= \\frac{(${lin(c, v)})(${rootPlus})}{(${inside}) - ${b * b}}`, `= \\frac{(${lin(c, v)})(${rootPlus})}{${lin(c, v)}}`] },
+        { say: `Cancel ${K(`(${lin(c, v)})`)}.`, math: `${L} \\left(${rootPlus}\\right)` },
+        { say: `Now plug in ${K(`${v} = ${c}`)}.`, math: `\\sqrt{${b * b}} + ${b} = ${b} + ${b} = ${2 * b}` }],
+      lhop: [{ say: LHOP_INTRO("00"), math: `${L} \\frac{1}{\\dfrac{1}{2${root}}} = ${L} 2${root}` }, { say: `Plug in ${K(`${v} = ${c}`)}.`, math: `2\\sqrt{${b * b}} = ${2 * b}` }],
+      hint: `Plugging in gives ${K("\\frac{0}{0}")}. Multiply top and bottom by the conjugate ${K(rootPlus)}.`,
+      h: (x) => (x - c) / (Math.sqrt(x + a) - b) });
+  }
+
+  // ----- Fractions inside fractions -----
+  function genCombine() {
+    const { v, vt } = pickVar();
+    let c, a, b;
+    do { c = nz(-4, 4); a = ri(-2, 2); b = c + a; } while (b === 0 || Math.abs(b) > 5);
+    const inner = polyTex([1, a], v), L = LIM({ v, c });
+    const bT = b < 0 ? `(${b})` : `${b}`;
+    const ans = F(-1, b * b);
+    return mk({ type: "combine", v, vt, c, exprTex: `\\frac{\\dfrac{1}{${inner}} - \\dfrac{1}{${b}}}{${lin(c, v)}}`, form: "00", method: "combine", lhopOK: true, ans,
+      plugLine: `Plugging in gives ${K("\\frac{0}{0}")}`,
+      wrongs: [{ v: F(1, b * b), why: "missedMinus", note: `Watch the sign: ${K(`${b} - (${inner})`)} simplifies to ${K(`-(${lin(c, v)})`)}, so a minus sign comes out when you cancel.` }, { v: "DNE", why: "zeroZeroDNE" }, { v: F(0), why: "zeroZeroZero" }, { v: F(-1, b), why: "forgotSquare", note: `After canceling, the bottom is ${K(`${b}(${inner})`)}. At ${K(`${v} = ${c}`)} that's ${minus(b)} × ${minus(b)} = ${b * b}.` }],
+      steps: [{ say: `Plug in ${K(`${v} = ${c}`)}: the top is ${K(`\\frac{1}{${b}} - \\frac{1}{${b}} = 0`)} and the bottom is 0. That's ${K("\\frac{0}{0}")}.`, math: "" },
+        { say: `Combine the two fractions on top over the common denominator ${K(`${b}(${inner})`)}.`, math: [`\\frac{1}{${inner}} - \\frac{1}{${b}} = \\frac{${b} - (${inner})}{${b}(${inner})}`, `= \\frac{-(${lin(c, v)})}{${b}(${inner})}`] },
+        { say: `Dividing by ${K(`(${lin(c, v)})`)} cancels it.`, math: [`${L} \\frac{-(${lin(c, v)})}{${b}(${inner})} \\cdot \\frac{1}{${lin(c, v)}}`, `= ${L} \\frac{-1}{${b}(${inner})}`] },
+        { say: `Now plug in ${K(`${v} = ${c}`)}.`, math: `\\frac{-1}{${b}(${b})} = ${fTex(ans)}` }],
+      lhop: [{ say: LHOP_INTRO("00"), math: `${L} \\frac{-\\dfrac{1}{(${inner})^{2}}}{1}` }, { say: `Plug in ${K(`${v} = ${c}`)}.`, math: `-\\frac{1}{${bT}^{2}} = ${fTex(ans)}` }],
+      hint: `Plugging in gives ${K("\\frac{0}{0}")}. Combine ${K(`\\frac{1}{${inner}} - \\frac{1}{${b}}`)} into one fraction first.`,
+      h: (x) => (1 / (x + a) - 1 / b) / (x - c) });
+  }
+
+  // ----- Nonzero over zero: infinite limits -----
+  function genSigns() {
+    const { v, vt } = pickVar();
+    const c = ri(-3, 3), k = nz(-5, 5);
+    const constTop = Math.random() < 0.3;
+    const a = k - c, topCo = constTop ? [k] : [1, a];
+    const topT = polyTex(topCo, v);
+    const kind = pick(["sq", "sq", "lin", "left", "right"]);
+    const botT = kind === "sq" ? (c === 0 ? `${v}^{2}` : `(${lin(c, v)})^{2}`) : lin(c, v);
+    const leftBot = kind === "sq" ? 1 : -1;
+    const Lside = sgn(k) * leftBot * Infinity, Rside = sgn(k) * Infinity;
+    const side = kind === "left" ? "-" : kind === "right" ? "+" : "";
+    const ans = kind === "left" ? Lside : kind === "right" ? Rside : Lside === Rside ? Lside : "DNE";
+    const p = { v, c, side };
+    const z = (s) => (s > 0 ? "0^{+}" : "0^{-}");
+    const sideStep = (name, bs, res) => ({ say: `Just ${name} of ${K(String(c))}, the top is close to ${K(String(k))} and the bottom is a tiny ${bs > 0 ? "positive" : "negative"} number (${K(bs > 0 ? "0^{+}" : "0^{-}")}).`, math: `\\frac{${k}}{${z(bs)}} \\to ${ansTex(res)}` });
+    const steps = [{ say: `Plug in ${K(`${v} = ${c}`)}: the top is ${K(String(k))} but the bottom is 0. A nonzero number over 0 means a vertical asymptote, so the answer is ${K("\\infty")}, ${K("-\\infty")}, or DNE. Check the signs.`, math: `\\frac{${subTex(topCo, c)}}{0} = \\frac{${k}}{0}` }];
+    if (kind !== "right") steps.push(sideStep("left", leftBot, Lside));
+    if (kind !== "left") steps.push(sideStep("right", 1, Rside));
+    if (!side) steps.push(Lside === Rside ? { say: `Both sides go to ${K(ansTex(Lside))}, so the limit is ${K(ansTex(Lside))}.`, math: "" } : { say: "The two sides go opposite ways, so the two-sided limit doesn't exist.", math: "" });
+    const wrongs = ans === "DNE"
+      ? [{ v: Rside, why: "oneSideOnly" }, { v: Lside, why: "oneSideOnly" }, { v: F(0), why: "kOverZero0" }]
+      : [{ v: -ans, why: "infSign" }, { v: F(0), why: "kOverZero0" }, { v: F(k), why: "topOnly" }];
+    return mk({ type: "signs", v, vt, c, side, exprTex: `\\frac{${topT}}{${botT}}`, form: "k0", method: "signs", ans, wrongs, steps,
+      plugLine: `Plugging in gives ${K(`\\frac{${k}}{0}`)}: nonzero over 0`,
+      hint: `Plugging in gives ${K(`\\frac{${k}}{0}`)}. Is the bottom a tiny positive or a tiny negative number just ${side === "-" ? "left of" : side === "+" ? "right of" : "left and right of"} ${K(String(c))}?`,
+      h: (x) => evalPoly(topCo, x) / (kind === "sq" ? (x - c) ** 2 : x - c) });
+  }
+
+  // ----- Piecewise -----
+  function makePieceFn(target, c) {
+    for (;;) {
+      const r = Math.random();
+      if (r < 0.2) return [target];
+      if (r < 0.75) { const m = nz(-3, 3), b = target - m * c; if (Math.abs(b) <= 10) return [m, b]; }
+      else { const s = pick([1, -1]), b = target - s * c * c; if (Math.abs(b) <= 12) return [s, 0, b]; }
+    }
+  }
+  function genPiecewise() {
+    const { v, vt } = pickVar();
+    const c = ri(-3, 3), Lv = ri(-6, 6), Rv = Math.random() < 0.45 ? Lv : pick(range(-6, 6).filter((x) => x !== Lv));
+    let Lco, Rco;
+    do { Lco = makePieceFn(Lv, c); Rco = makePieceFn(Rv, c); } while (Lco.join() === Rco.join());
+    const where = pick(["left", "right", "own", "own", "none"]);
+    const k = where === "own" ? pick(range(-6, 6).filter((x) => x !== Lv && x !== Rv)) : null;
+    const fc = where === "left" ? F(Lv) : where === "right" ? F(Rv) : where === "own" ? F(k) : null;
+    const rows = [`${polyTex(Lco, v)}, & ${v} ${where === "left" ? "\\le" : "<"} ${c}`];
+    if (where === "own") rows.push(`${k}, & ${v} = ${c}`);
+    rows.push(`${polyTex(Rco, v)}, & ${v} ${where === "right" ? "\\ge" : ">"} ${c}`);
+    const defTex = `f(${v}) = \\begin{cases} ${rows.join(" \\\\ ")} \\end{cases}`;
+    const two = Lv === Rv ? F(Lv) : "DNE";
+    const answers = { left: F(Lv), right: F(Rv), two, value: fc };
+    const ownPiece = where === "left" ? "top piece" : where === "right" ? "bottom piece" : "middle line";
+    const steps = [
+      { say: `From the left (${K(`${v} < ${c}`)}), ${K("f")} uses the top piece. Plug ${K(String(c))} into it. (The piece doesn't have to include ${K(String(c))}: a limit only looks at values close to ${K(String(c))}.)`, math: `\\lim_{${v} \\to ${c}^{-}} f(${v}) = ${subTex(Lco, c)} = ${Lv}` },
+      { say: `From the right (${K(`${v} > ${c}`)}), ${K("f")} uses the bottom piece.`, math: `\\lim_{${v} \\to ${c}^{+}} f(${v}) = ${subTex(Rco, c)} = ${Rv}` },
+      Lv === Rv ? { say: `Both sides head to ${K(String(Lv))}, so the two-sided limit is ${K(String(Lv))}.`, math: `\\lim_{${v} \\to ${c}} f(${v}) = ${Lv}` }
+        : { say: `The sides disagree (${K(String(Lv))} and ${K(String(Rv))}), so the two-sided limit doesn't exist.`, math: `\\lim_{${v} \\to ${c}} f(${v}) = \\text{DNE}` },
+      fc === null ? { say: `For ${K(`f(${c})`)}, look for a piece that includes ${K(`${v} = ${c}`)} exactly. The signs are ${K("<")} and ${K(">")}, so none does: ${K(`f(${c})`)} is undefined.`, math: "" }
+        : { say: `For ${K(`f(${c})`)}, use the piece that includes ${K(`${v} = ${c}`)} exactly: the ${ownPiece}.`, math: `f(${c}) = ${fTex(fc)}` },
+    ];
+    return mk({ type: "piecewise", v, vt, c, defTex, exprTex: `f(${v})`, answers, Lv, Rv, fc, where, steps, Lco, Rco, k,
+      hint: `Left of ${K(String(c))} use the top piece; right of ${K(String(c))} use the bottom piece. Plug ${K(String(c))} into each, even if that piece doesn't include ${K(String(c))}.` });
+  }
+  function piecewiseWrongs(p, part) {
+    const L = F(p.Lv), R = F(p.Rv), fc = p.fc;
+    if (part === "left") return [{ v: R, why: "otherSide" }, fc ? { v: fc, why: "usedValue" } : null, { v: "DNE", why: "sideDNE" }];
+    if (part === "right") return [{ v: L, why: "otherSide" }, fc ? { v: fc, why: "usedValue" } : null, { v: "DNE", why: "sideDNE" }];
+    if (part === "two") return p.Lv === p.Rv ? [{ v: "DNE", why: "holeDNE" }, fc ? { v: fc, why: "usedValue" } : null] : [{ v: L, why: "oneSide" }, { v: R, why: "oneSide" }, fc ? { v: fc, why: "usedValue" } : null];
+    // value
+    if (fc === null) return [{ v: L, why: "valueUndefined" }, { v: R, why: "valueUndefined" }, { v: "DNE", why: "dneForValue" }];
+    return [same(fc, L) ? null : { v: L, why: p.where === "own" ? "limitNotValue" : "wrongPiece" }, same(fc, R) ? null : { v: R, why: "wrongPiece" }, { v: null, why: "wrongPiece" }, { v: "DNE", why: "dneForValue" }];
+  }
+
+  // ----- Limits at infinity -----
+  function divTermsTex(terms, n, v) {   // each term divided by v^n
+    return terms.filter((t) => t[0] !== 0).map(([a, k], i) => {
+      const A = Math.abs(a), e = k - n;
+      const body = e === 0 ? String(A) : e > 0 ? (A === 1 ? "" : A) + v + (e > 1 ? `^{${e}}` : "") : `\\frac{${A}}{${v}${-e > 1 ? `^{${-e}}` : ""}}`;
+      return i === 0 ? (a < 0 ? "-" : "") + body : (a < 0 ? " - " : " + ") + body;
+    }).join("");
+  }
+  function scramble(co) {
+    const terms = toTerms(co).filter((t) => t[0] !== 0);
+    if (terms.length < 2) return { terms, scrambled: false };
+    let t; do { t = shuffle(terms); } while (t[0][1] === terms[0][1]);
+    return { terms: t, scrambled: true };
+  }
+  function genInfinity() {
+    const v = "x", vt = "x";
+    const dir = Math.random() < 0.7 ? Infinity : -Infinity, ds = dir > 0 ? 1 : -1;
+    const dirT = cTex(dir);
+    if (Math.random() < 0.22) {   // √(p²x² + q)/(rx + s)
+      const p = ri(1, 4), q = ri(1, 9), r = nz(-4, 4), s = ri(-5, 5);
+      const ans = F(ds * p, r);
+      const bot = termsTex([[r, 1], [s, 0]], v), L = `\\lim_{x \\to ${dirT}}`;
+      return mk({ type: "radical", v, vt, c: dir, exprTex: `\\frac{\\sqrt{${p * p}x^{2} + ${q}}}{${bot}}`, form: "infinf", method: "divide", lhopOK: false, ans,
+        plugLine: `Far out, top and bottom both grow: ${K("\\frac{\\infty}{\\infty}")}`,
+        wrongs: [{ v: F(-ds * p, r), why: "absX" }, { v: F(r, ds * p), why: "flipped" }, { v: F(ds * p * p, r), why: "forgotRoot" }, { v: F(0), why: "bottomWins" }].filter((w) => !same(w.v, ans)),
+        steps: [{ say: `As ${K(`x \\to ${dirT}`)}, the top and bottom both grow without bound. Plugging in doesn't work, so divide top and bottom by ${K("x")}.`, math: "" },
+          dir > 0 ? { say: `Here ${K("x")} is positive, so ${K("x = \\sqrt{x^{2}}")}. Move it inside the root as ${K("x^{2}")}.`, math: `${L} \\frac{\\sqrt{${p * p} + \\frac{${q}}{x^{2}}}}{${divTermsTex([[r, 1], [s, 0]], 1, v)}}` }
+            : { say: `Here ${K("x")} is negative, so ${K("x = -\\sqrt{x^{2}}")}. Moving it inside the root leaves a minus sign out front.`, math: `${L} \\frac{-\\sqrt{${p * p} + \\frac{${q}}{x^{2}}}}{${divTermsTex([[r, 1], [s, 0]], 1, v)}}` },
+          { say: `Every fraction with ${K("x")} on the bottom goes to 0.`, math: `\\frac{${dir < 0 ? "-" : ""}\\sqrt{${p * p}}}{${r}} = ${fTex(ans)}` }],
+        lhop: [{ say: "L'Hôpital's Rule goes in circles on this one: every round brings the square root back. Dividing by the highest power is the way to go.", math: "" }],
+        hint: `Divide top and bottom by ${K("x")}. ${dir < 0 ? `Careful: ${K("x")} is negative here, so ${K("x = -\\sqrt{x^{2}}")}.` : `Inside the root, ${K("x")} becomes ${K("\\sqrt{x^{2}}")}.`}`,
+        h: (x) => Math.sqrt(p * p * x * x + q) / (r * x + s) });
+    }
+    const n = ri(1, 3), rel = Math.random();
+    // same highest power 45%, top lower 25% (needs a bottom of degree 2+), top higher 30%
+    const M = rel < 0.45 ? n : rel < 0.7 && n >= 2 ? n - 1 : n + 1;
+    const a = nz(-6, 6), b = nz(-5, 5);
+    const top = [a, ...range(1, M).map(() => ri(-6, 6))], bot = [b, ...range(1, n).map(() => ri(-6, 6))];
+    if (bot[bot.length - 1] === 0) bot[bot.length - 1] = ri(1, 6);
+    const st = Math.random() < 0.35 ? scramble(top) : { terms: toTerms(top).filter((t) => t[0] !== 0), scrambled: false };
+    const sb = Math.random() < 0.35 ? scramble(bot) : { terms: toTerms(bot).filter((t) => t[0] !== 0), scrambled: false };
+    const exprTex = `\\frac{${termsTex(st.terms, v)}}{${termsTex(sb.terms, v)}}`;
+    const L = `\\lim_{x \\to ${dirT}}`;
+    let ans, result, wrongs;
+    const lead = F(a, b);
+    if (M === n) {
+      ans = lead;
+      result = { say: `Every fraction with ${K("x")} on the bottom goes to 0. What's left is the ratio of the leading coefficients.`, math: `\\frac{${a}}{${b}} = ${fTex(ans)}` };
+      wrongs = [{ v: F(b, a), why: "flippedLead" }, bot[n] !== 0 && top[M] !== 0 ? { v: F(top[M], bot[n]), why: "constTerms" } : null,
+        st.scrambled && sb.scrambled ? { v: F(st.terms[0][0], sb.terms[0][0]), why: "firstTerms" } : null,
+        { v: sgn(a * b) * Infinity, why: "sameDegreeInf" }, { v: F(0), why: "bottomWins" }];
+    } else if (M < n) {
+      ans = F(0);
+      result = { say: `Every term on top has ${K("x")} on the bottom now, so the top goes to 0. The bottom goes to ${K(String(b))}.`, math: `\\frac{0}{${b}} = 0` };
+      wrongs = [{ v: lead, why: "bottomWins" }, { v: sgn(a * b) * Infinity, why: "bottomWins" }, { v: F(b, a), why: "bottomWins" }, { v: "DNE", why: "bottomWins" }];
+    } else {
+      const s = sgn(a * b) * (ds < 0 && (M - n) % 2 ? -1 : 1);
+      ans = s * Infinity;
+      const e = M - n;
+      result = { say: `The top still has ${K(`${coef(a)}x${e > 1 ? `^{${e}}` : ""}`)}, which goes to ${K(`${sgn(a) * (ds < 0 && e % 2 ? -1 : 1) > 0 ? "" : "-"}\\infty`)} as ${K(`x \\to ${dirT}`)}. The bottom goes to ${K(String(b))}.`, math: `\\frac{${sgn(a) * (ds < 0 && e % 2 ? -1 : 1) > 0 ? "" : "-"}\\infty}{${b}} = ${ansTex(ans)}` };
+      wrongs = [{ v: -ans, why: "endSign" }, { v: lead, why: "topWins" }, { v: F(0), why: "topWins" }];
+    }
+    // L'Hôpital: differentiate until one side is a constant
+    const lh = [];
+    let T = top, B = bot, first = true;
+    while (deg(T) >= 1 && deg(B) >= 1) {
+      T = D(T); B = D(B);
+      lh.push({ say: first ? LHOP_INTRO("infinf") : `Still ${K("\\frac{\\infty}{\\infty}")}, so do it again.`, math: `${L} \\frac{${polyTex(T, v)}}{${polyTex(B, v)}}` });
+      first = false;
+    }
+    lh.push({ say: deg(T) === 0 && deg(B) === 0 ? "Both are numbers now." : deg(T) === 0 ? `The top is a number and the bottom grows without bound, so the fraction goes to 0.` : `The bottom is a number and the top grows without bound.`, math: `${ansTex(ans)}` });
+    return mk({ type: "infinity", v, vt, c: dir, exprTex, form: "infinf", method: "divide", lhopOK: true, ans,
+      plugLine: `Far out, top and bottom both grow: ${K("\\frac{\\infty}{\\infty}")}`,
+      wrongs: wrongs.filter(Boolean),
+      steps: [{ say: `As ${K(`x \\to ${dirT}`)}, the top and bottom both grow without bound. Compare the highest powers: ${K(`x^{${M}}`)} on top and ${K(`x^{${n}}`)} on the bottom.`, math: "" },
+        { say: `Divide every term by ${K(n === 1 ? "x" : `x^{${n}}`)}, the highest power on the bottom.`, math: `${L} \\frac{${divTermsTex(st.terms, n, v)}}{${divTermsTex(sb.terms, n, v)}}` },
+        result,
+        { say: `Shortcut: if the bottom's highest power is bigger, the limit is 0. If they're the same, it's the ratio of the leading coefficients. If the top's is bigger, it's ${K("\\infty")} or ${K("-\\infty")}.`, math: "" }],
+      lhop: lh,
+      hint: `Find the highest power of ${K("x")} on top and on the bottom${st.scrambled || sb.scrambled ? " (it isn't always written first)" : ""}. Which grows faster?`,
+      h: (x) => evalPoly(top, x) / evalPoly(bot, x), M, n });
+  }
+
+  // ----- Special trig limits -----
+  function genTrig() {
+    const { v, vt } = Math.random() < 0.6 ? VTH : VX;
+    const arg = (a) => (a === 1 ? v : `${a}${v}`);
+    const fn = (name, a) => (a === 1 ? `\\${name} ${v}` : `\\${name}(${a}${v})`);
+    const by = (b) => (b === 1 ? v : `${b}${v}`);
+    const L = `\\lim_{${v} \\to 0}`;
+    const kind = pick(["sin", "sin", "tan", "sinsin", "cos", "cos2"]);
+    let a, b; do { a = ri(1, 6); b = ri(1, 6); } while (a === b);
+    const base = { type: "trig", v, vt, c: 0, form: "00", method: "trig", lhopOK: true, plugLine: `Plugging in gives ${K("\\frac{0}{0}")}` };
+    const ratio = F(a, b), rT = fTex(ratio), ab = b === 1 ? `${a} \\cdot` : `\\frac{${a}}{${b}} \\cdot`;
+    const intro = (top, bot) => ({ say: `Plug in ${K(`${v} = 0`)}: ${K(`\\sin 0 = 0`)}${top === "cos" ? ` and ${K("\\cos 0 = 1")}` : ""}, so it's ${K("\\frac{0}{0}")}. Use a special trig limit.`, math: "" });
+    const useSin = { say: `Use ${K("\\lim_{u \\to 0} \\frac{\\sin u}{u} = 1")}.`, math: "" };
+    if (kind === "sin") return mk({ ...base, ans: ratio, exprTex: `\\frac{${fn("sin", a)}}{${by(b)}}`,
+      wrongs: [{ v: F(b, a), why: "flipped" }, { v: F(1), why: "alwaysOne" }, { v: "DNE", why: "zeroZeroDNE" }, { v: F(0), why: "zeroZeroZero" }],
+      steps: [intro(),
+        { say: `Make the bottom match the inside of the sine, ${K(arg(a))}. Multiplying and dividing by ${K(String(a))} does it.`, math: `${L} \\frac{${fn("sin", a)}}{${by(b)}} = ${L} ${ab} \\frac{${fn("sin", a)}}{${arg(a)}}` },
+        { ...useSin, math: `${ab} 1 = ${rT}` }],
+      lhop: [{ say: LHOP_INTRO("00"), math: `${L} \\frac{${a}\\cos(${a}${v})}{${b}}` }, { say: `Plug in ${K(`${v} = 0`)}: ${K("\\cos 0 = 1")}.`, math: `\\frac{${a}(1)}{${b}} = ${rT}` }],
+      hint: `Make the bottom match the inside of the sine: you want ${K(`\\frac{\\sin(${a}${v})}{${a}${v}}`)}, which goes to 1.`,
+      h: (x) => Math.sin(a * x) / (b * x) });
+    if (kind === "tan") return mk({ ...base, ans: ratio, exprTex: `\\frac{${fn("tan", a)}}{${by(b)}}`,
+      wrongs: [{ v: F(b, a), why: "flipped" }, { v: F(1), why: "alwaysOne" }, { v: "DNE", why: "zeroZeroDNE" }, { v: F(0), why: "zeroZeroZero" }],
+      steps: [intro(),
+        { say: `Write tangent as sine over cosine, then make the bottom match the inside of the sine.`, math: `${L} \\frac{${fn("tan", a)}}{${by(b)}} = ${L} ${ab} \\frac{${fn("sin", a)}}{${arg(a)}} \\cdot \\frac{1}{${fn("cos", a)}}` },
+        { say: `Use ${K("\\lim_{u \\to 0} \\frac{\\sin u}{u} = 1")}, and ${K("\\cos 0 = 1")}.`, math: `${ab} 1 \\cdot 1 = ${rT}` }],
+      lhop: [{ say: LHOP_INTRO("00"), math: `${L} \\frac{${a}\\sec^{2}(${a}${v})}{${b}}` }, { say: `Plug in ${K(`${v} = 0`)}: ${K("\\sec 0 = 1")}.`, math: `\\frac{${a}(1)}{${b}} = ${rT}` }],
+      hint: `Write ${K("\\tan")} as ${K("\\frac{\\sin}{\\cos}")}, then make the bottom match the inside of the sine.`,
+      h: (x) => Math.tan(a * x) / (b * x) });
+    if (kind === "sinsin") return mk({ ...base, ans: ratio, exprTex: `\\frac{${fn("sin", a)}}{${fn("sin", b)}}`,
+      wrongs: [{ v: F(b, a), why: "flipped" }, { v: F(1), why: "alwaysOne" }, { v: "DNE", why: "zeroZeroDNE" }, { v: F(0), why: "zeroZeroZero" }],
+      steps: [intro(),
+        { say: `Give each sine a matching partner: ${K(arg(a))} under the top sine and ${K(arg(b))} over the bottom sine.`, math: `${L} \\frac{${fn("sin", a)}}{${arg(a)}} \\cdot \\frac{${arg(b)}}{${fn("sin", b)}} \\cdot \\frac{${arg(a)}}{${arg(b)}}` },
+        { say: `The first two pieces each go to 1, and ${K(`\\frac{${arg(a)}}{${arg(b)}} = \\frac{${a}}{${b}}`)}.`, math: `1 \\cdot 1 \\cdot \\frac{${a}}{${b}} = ${rT}` }],
+      lhop: [{ say: LHOP_INTRO("00"), math: `${L} \\frac{${a}\\cos(${a}${v})}{${b}\\cos(${b}${v})}` }, { say: `Plug in ${K(`${v} = 0`)}.`, math: `\\frac{${a}(1)}{${b}(1)} = ${rT}` }],
+      hint: `Split it into ${K(`\\frac{\\sin(${a}${v})}{${a}${v}}`)} and ${K(`\\frac{${b}${v}}{\\sin(${b}${v})}`)}, which each go to 1.`,
+      h: (x) => Math.sin(a * x) / Math.sin(b * x) });
+    if (kind === "cos") return mk({ ...base, ans: F(0), exprTex: `\\frac{1 - ${fn("cos", a)}}{${by(b)}}`,
+      wrongs: [{ v: F(1), why: "oneMinusCos" }, { v: ratio, why: "oneMinusCos" }, { v: "DNE", why: "zeroZeroDNE" }],
+      steps: [{ say: `Plug in ${K(`${v} = 0`)}: ${K("1 - \\cos 0 = 0")}, so it's ${K("\\frac{0}{0}")}. Use a special trig limit.`, math: "" },
+        { say: `Make the bottom match the inside of the cosine, ${K(arg(a))}.`, math: `${L} ${ab} \\frac{1 - ${fn("cos", a)}}{${arg(a)}}` },
+        { say: `Use ${K("\\lim_{u \\to 0} \\frac{1 - \\cos u}{u} = 0")}.`, math: `${ab} 0 = 0` }],
+      lhop: [{ say: LHOP_INTRO("00"), math: `${L} \\frac{${a}\\sin(${a}${v})}{${b}}` }, { say: `Plug in ${K(`${v} = 0`)}: ${K("\\sin 0 = 0")}.`, math: `\\frac{${a}(0)}{${b}} = 0` }],
+      hint: `${K("\\lim_{u \\to 0} \\frac{1 - \\cos u}{u} = 0")}. Make the bottom match the inside of the cosine.`,
+      h: (x) => (1 - Math.cos(a * x)) / (b * x) });
+    // (1 − cos θ)/θ² → 1/2
+    return mk({ ...base, ans: F(1, 2), exprTex: `\\frac{1 - \\cos ${v}}{${v}^{2}}`,
+      wrongs: [{ v: F(0), why: "conjTrig" }, { v: F(1), why: "conjTrig" }, { v: F(2), why: "conjTrig" }, { v: "DNE", why: "zeroZeroDNE" }],
+      steps: [{ say: `Plug in ${K(`${v} = 0`)}: it's ${K("\\frac{0}{0}")}. The ${K(`${v}^{2}`)} on the bottom means the plain ${K("\\frac{1 - \\cos u}{u}")} rule won't do it.`, math: "" },
+        { say: `Multiply top and bottom by ${K(`1 + \\cos ${v}`)}. On top, ${K(`1 - \\cos^{2} ${v} = \\sin^{2} ${v}`)}.`, math: `${L} \\frac{1 - \\cos^{2} ${v}}{${v}^{2}(1 + \\cos ${v})} = ${L} \\frac{\\sin^{2} ${v}}{${v}^{2}(1 + \\cos ${v})}` },
+        { say: `Split it up: ${K(`\\frac{\\sin ${v}}{${v}}`)} goes to 1.`, math: `${L} \\left(\\frac{\\sin ${v}}{${v}}\\right)^{2} \\cdot \\frac{1}{1 + \\cos ${v}} = 1^{2} \\cdot \\frac{1}{1 + 1} = \\frac{1}{2}` }],
+      lhop: [{ say: LHOP_INTRO("00"), math: `${L} \\frac{\\sin ${v}}{2${v}}` }, { say: `Still ${K("\\frac{0}{0}")}, so do it again.`, math: `${L} \\frac{\\cos ${v}}{2}` }, { say: `Plug in ${K(`${v} = 0`)}.`, math: "\\frac{1}{2}" }],
+      hint: `Multiply top and bottom by ${K(`1 + \\cos ${v}`)}, then use ${K(`\\sin^{2} ${v} = 1 - \\cos^{2} ${v}`)}.`,
+      h: (x) => (1 - Math.cos(x)) / (x * x) });
+  }
+
+  // ----- L'Hôpital's Rule (no algebra trick fits) -----
+  function genLhop() {
+    const { v, vt } = pickVar();
+    const ex = (a) => (a === 1 ? `e^{${v}}` : `e^{${a}${v}}`);
+    const pw = (n) => (n === 1 ? v : `${v}^{${n}}`);
+    const base = { type: "lhop", v, vt, method: "lhop", lhopOK: true, lhopOnly: true };
+    const fact = (n) => (n <= 1 ? 1 : n * fact(n - 1));
+    const kind = pick(["exp", "ln", "exp2", "powexp", "lnpow", "exppow"]);
+    if (kind === "exp") {
+      let a, b; do { a = ri(1, 4); b = ri(1, 5); } while (a === b);
+      const L = `\\lim_{${v} \\to 0}`, ans = F(a, b);
+      return mk({ ...base, c: 0, form: "00", ans, exprTex: `\\frac{${ex(a)} - 1}{${b === 1 ? v : b + v}}`, plugLine: `Plugging in gives ${K("\\frac{e^{0} - 1}{0} = \\frac{0}{0}")}`,
+        wrongs: [{ v: F(b, a), why: "flipped" }, { v: F(1), why: "lhopAgain" }, { v: "DNE", why: "zeroZeroDNE" }, { v: F(0), why: "zeroZeroZero" }],
+        steps: [{ say: LHOP_INTRO("00") + ` The derivative of ${K(ex(a))} is ${K(`${coef(a)}${ex(a)}`)} (chain rule).`, math: `${L} \\frac{${coef(a)}${ex(a)}}{${b}}` },
+          { say: `Plug in ${K(`${v} = 0`)}: ${K("e^{0} = 1")}.`, math: `\\frac{${a}(1)}{${b}} = ${fTex(ans)}` }],
+        hint: `Plugging in gives ${K("\\frac{0}{0}")}. Take the derivative of the top and of the bottom.`,
+        h: (x) => (Math.exp(a * x) - 1) / (b * x) });
+    }
+    if (kind === "ln") {
+      const n = ri(1, 3), L = `\\lim_{${v} \\to 1}`, ans = F(1, n);
+      const botD = n === 1 ? "1" : `${n}${pw(n - 1)}`;
+      return mk({ ...base, c: 1, form: "00", ans, exprTex: `\\frac{\\ln ${v}}{${pw(n)} - 1}`, plugLine: `Plugging in gives ${K("\\frac{\\ln 1}{0} = \\frac{0}{0}")}`,
+        wrongs: [{ v: F(n), why: "flipped" }, { v: F(0), why: "zeroZeroZero" }, { v: "DNE", why: "zeroZeroDNE" }, { v: F(1), why: "lhopAgain" }].filter((w) => !same(w.v, ans)),
+        steps: [{ say: LHOP_INTRO("00") + ` The derivative of ${K(`\\ln ${v}`)} is ${K(`\\frac{1}{${v}}`)}.`, math: `${L} \\frac{\\dfrac{1}{${v}}}{${botD}}` },
+          { say: `Plug in ${K(`${v} = 1`)}.`, math: `\\frac{1}{${n}} ${n === 1 ? "= 1" : ""}` }],
+        hint: `Plugging in gives ${K("\\frac{0}{0}")} (${K("\\ln 1 = 0")}). Take the derivative of the top and of the bottom.`,
+        h: (x) => Math.log(x) / (x ** n - 1) });
+    }
+    if (kind === "exp2") {
+      const L = `\\lim_{${v} \\to 0}`;
+      return mk({ ...base, c: 0, form: "00", ans: F(1, 2), exprTex: `\\frac{e^{${v}} - 1 - ${v}}{${v}^{2}}`, plugLine: `Plugging in gives ${K("\\frac{1 - 1 - 0}{0} = \\frac{0}{0}")}`,
+        wrongs: [{ v: F(0), why: "lhopAgain" }, { v: F(1), why: "lhopAgain" }, { v: Infinity, why: "lhopAgain" }, { v: "DNE", why: "zeroZeroDNE" }],
+        steps: [{ say: LHOP_INTRO("00"), math: `${L} \\frac{e^{${v}} - 1}{2${v}}` },
+          { say: `Plug in again: ${K("\\frac{1 - 1}{0}")} is still ${K("\\frac{0}{0}")}, so use L'Hôpital's Rule a second time.`, math: `${L} \\frac{e^{${v}}}{2}` },
+          { say: `Plug in ${K(`${v} = 0`)}.`, math: `\\frac{e^{0}}{2} = \\frac{1}{2}` }],
+        hint: `Use L'Hôpital's Rule. If it's still ${K("\\frac{0}{0}")}, use it again.`,
+        h: (x) => (Math.exp(x) - 1 - x) / (x * x) });
+    }
+    const L = `\\lim_{${v} \\to \\infty}`;
+    if (kind === "powexp") {
+      const n = ri(1, 3), steps = [];
+      for (let k = 1; k <= n; k++) {
+        const co = fact(n) / fact(n - k), pwr = n - k;
+        steps.push({ say: k === 1 ? LHOP_INTRO("infinf") : `Still ${K("\\frac{\\infty}{\\infty}")}, so do it again.`, math: `${L} \\frac{${pwr === 0 ? co : `${co === 1 ? "" : co}${pw(pwr)}`}}{e^{${v}}}` });
+      }
+      steps.push({ say: `The top is a number and ${K(`e^{${v}}`)} grows without bound, so the fraction goes to 0.`, math: "0" });
+      return mk({ ...base, c: Infinity, form: "infinf", ans: F(0), exprTex: `\\frac{${pw(n)}}{e^{${v}}}`, plugLine: `Far out, top and bottom both grow: ${K("\\frac{\\infty}{\\infty}")}`,
+        wrongs: [{ v: Infinity, why: "expWins" }, { v: F(1), why: "expWins" }, { v: "DNE", why: "lhopAgain" }],
+        steps, hint: `It's ${K("\\frac{\\infty}{\\infty}")}. Use L'Hôpital's Rule until the power of ${K(v)} is gone.`,
+        h: (x) => x ** n / Math.exp(x) });
+    }
+    if (kind === "lnpow") {
+      const n = ri(1, 2);
+      return mk({ ...base, c: Infinity, form: "infinf", ans: F(0), exprTex: `\\frac{\\ln ${v}}{${pw(n)}}`, plugLine: `Far out, top and bottom both grow: ${K("\\frac{\\infty}{\\infty}")}`,
+        wrongs: [{ v: Infinity, why: "logLoses" }, { v: F(1), why: "logLoses" }, { v: "DNE", why: "lhopAgain" }],
+        steps: [{ say: LHOP_INTRO("infinf"), math: `${L} \\frac{\\dfrac{1}{${v}}}{${n === 1 ? "1" : `${n}${v}`}} = ${L} \\frac{1}{${n === 1 ? "" : n}${pw(n)}}` },
+          { say: `The bottom grows without bound, so the fraction goes to 0.`, math: "0" }],
+        hint: `It's ${K("\\frac{\\infty}{\\infty}")}. Use L'Hôpital's Rule: the derivative of ${K(`\\ln ${v}`)} is ${K(`\\frac{1}{${v}}`)}.`,
+        h: (x) => Math.log(x) / x ** n });
+    }
+    const n = ri(1, 3), steps = [];
+    for (let k = 1; k <= n; k++) {
+      const co = fact(n) / fact(n - k), pwr = n - k;
+      steps.push({ say: k === 1 ? LHOP_INTRO("infinf") : `Still ${K("\\frac{\\infty}{\\infty}")}, so do it again.`, math: `${L} \\frac{e^{${v}}}{${pwr === 0 ? co : `${co === 1 ? "" : co}${pw(pwr)}`}}` });
+    }
+    steps.push({ say: `The bottom is a number and ${K(`e^{${v}}`)} grows without bound.`, math: "\\infty" });
+    return mk({ ...base, c: Infinity, form: "infinf", ans: Infinity, exprTex: `\\frac{e^{${v}}}{${pw(n)}}`, plugLine: `Far out, top and bottom both grow: ${K("\\frac{\\infty}{\\infty}")}`,
+      wrongs: [{ v: F(0), why: "expWins" }, { v: F(1), why: "expWins" }, { v: -Infinity, why: "expWins" }],
+      steps, hint: `It's ${K("\\frac{\\infty}{\\infty}")}. Use L'Hôpital's Rule until the power of ${K(v)} is gone.`,
+      h: (x) => Math.exp(x) / x ** n });
+  }
+
+  const GEN = { plug: genPlug, factor: genFactor, conj: genConj, combine: genCombine, signs: genSigns, piecewise: genPiecewise, infinity: genInfinity, trig: genTrig, lhop: genLhop };
+
+  // The wrong choices for a problem (and part): no repeats, never the right answer, never DNE when the answer is ±∞
+  function wrongChoices(p, part, right) {
+    const list = [];
+    const add = (w) => { if (!w) return; if (isRight(w.v, right, part) || list.some((x) => same(x.v, w.v))) return; list.push(w); };
+    (p.type === "piecewise" ? piecewiseWrongs(p, part) : p.wrongs).forEach(add);
+    // fillers
+    const fill = isNum(right) ? [1, -1, 2, -2, 3].map((d) => F(right.n + d * right.d, right.d)) : [F(0), F(1), F(-1), F(2)];
+    if (part === "value" && right !== null) fill.unshift(null);
+    fill.forEach((v) => add({ v, why: "" }));
+    return list.slice(0, 3);
+  }
+
+  // =========================================================
+  // The page
+  // =========================================================
+  let current = null, answered = false, stage = "answer", problemCount = 0, lastType = null;
+  const stats = { correct: 0, attempted: 0, streak: 0 };
+  const lhopOn = () => $("showLhop").checked;
+  const scaffoldOn = () => $("scaffold").checked;
+
+  function pool() {
+    const tiers = checked("tier"), list = [];
+    if (tiers.includes("core")) list.push(...checked("core"));
+    if (tiers.includes("piecewise")) list.push("piecewise");
+    if (tiers.includes("infinity")) list.push("infinity");
+    if (tiers.includes("trig")) list.push("trig", "lhop");
+    return list.length ? list : ["factor"];
+  }
+  function makeProblem() {
+    const types = pool();
+    let t = pick(types);
+    if (types.length > 1 && t === lastType) t = pick(types);   // fewer repeats in a row
+    lastType = t;
+    const p = GEN[t]();
+    if (p.type === "piecewise") {
+      p.parts = $("fourParts").checked ? ["left", "right", "two", "value"] : [pick(["left", "right", "two", "two", "value"])];
+      p.answersList = p.parts.map((x) => p.answers[x]);
+    } else {
+      p.parts = ["lim"];
+      p.answersList = [p.ans];
+    }
+    return p;
+  }
+
+  function newProblem() {
+    current = makeProblem();
+    answered = false;
+    problemCount++;
+    $("probNum").textContent = problemCount;
+    hideFeedback();
+    $("hintBox").hidden = true;
+    $("hintBtn").hidden = false;
+    $("plan").innerHTML = "";
+    stage = scaffoldOn() && current.type !== "piecewise" ? "form" : "answer";
+    drawLeft();
+    draw();
+  }
+
+  const partTex = (part, p) => (part === "left" ? `\\lim_{${p.v} \\to ${p.c}^{-}} f(${p.v})` : part === "right" ? `\\lim_{${p.v} \\to ${p.c}^{+}} f(${p.v})` : part === "two" ? `\\lim_{${p.v} \\to ${p.c}} f(${p.v})` : part === "value" ? `f(${p.c})` : `${LIM(p)} ${p.exprTex}`);
+
+  function drawLeft() {
+    const p = current;
+    if (p.type === "piecewise") {
+      $("leftLabel").textContent = "The function";
+      $("picture").innerHTML = `<div>${K(p.defTex)}</div>`;
+    } else {
+      $("leftLabel").textContent = "The limit";
+      $("picture").innerHTML = `<div>${K(`${LIM(p)} ${p.exprTex}`)}</div>`;
+    }
+  }
+  function addPlan(html) { $("plan").insertAdjacentHTML("beforeend", `<li><span>${html}</span></li>`); }
+
+  function draw() {
+    const p = current, mode = setting("mode");
+    $("answerArea").innerHTML = "";
+    $("checkBtn").hidden = true;
+    $("nextBtn").textContent = "Skip and show answer";
+    if (stage === "form") {
+      $("prompt").textContent = "Step 1: Plug in.";
+      const where = isInf(p.c) ? `What do the top and bottom do as ${p.vt} → ${cText(p.c)}?` : `What do you get when you plug in ${p.vt} = ${cText(p.c)}?`;
+      $("answerArea").innerHTML = `<p class="ask">${where}</p>`;
+      drawStepChoices(Object.keys(FORMS).map((id) => ({ id, html: FORMS[id].tex ? K(FORMS[id].tex) : FORMS[id].label, words: !FORMS[id].tex, aria: id === "num" ? "A number" : id === "00" ? "0 over 0" : id === "k0" ? "nonzero over 0" : "infinity over infinity" })),
+        (id) => id === p.form, (id) => FORMS[p.form].right,
+        () => {
+          addPlan(p.plugLine + ".");
+          if (p.form === "num") { addPlan("Nothing breaks, so plug in directly."); stage = "answer"; }
+          else stage = "method";
+          draw();
+        });
+      return;
+    }
+    if (stage === "method") {
+      $("prompt").textContent = "Step 2: Choose a method.";
+      $("answerArea").innerHTML = `<p class="ask">Which method will get you past ${K(FORMS[p.form].tex)}?</p>`;
+      const okSet = [p.method, ...(lhopOn() && p.lhopOK ? ["lhop"] : [])];
+      const offerL = lhopOn() || pool().includes("lhop");
+      const others = shuffle(["factor", "conj", "combine", "signs", "divide", "trig", ...(offerL ? ["lhop"] : [])].filter((m) => !okSet.includes(m)));
+      const opts = shuffle([...okSet, ...others].slice(0, Math.max(4, okSet.length)).filter((m, i, arr) => arr.indexOf(m) === i));
+      drawStepChoices(opts.map((id) => ({ id, html: METHODS[id], words: true, aria: METHODS[id] })),
+        (id) => okSet.includes(id),
+        (id) => (id === "lhop" ? (p.form === "k0" ? `L'Hôpital's Rule only works for ${K("\\frac{0}{0}")} or ${K("\\frac{\\infty}{\\infty}")}.` : p.type === "radical" ? "L'Hôpital's Rule goes in circles on this one: the square root keeps coming back." : METHOD_WHY[p.method]) : METHOD_WHY[p.method]),
+        (id) => { addPlan(`Method: ${METHODS[id]}.`); stage = "answer"; draw(); });
+      return;
+    }
+    // the answer
+    if (p.parts.length > 1) {
+      $("prompt").textContent = `At ${p.vt} = ${cText(p.c)}, fill in each part.`;
+      drawCard(p);
+      $("checkBtn").hidden = false;
+      return;
+    }
+    const part = p.parts[0];
+    $("prompt").textContent = scaffoldOn() && p.type !== "piecewise" ? "Step 3: Find the limit." : p.type === "piecewise" ? "Use the piecewise function." : "Find the limit.";
+    $("answerArea").innerHTML = `<p class="ask">${K(partTex(part, p) + " = \\ ?")}</p>`;
+    if (mode === "type") { drawType(p, part); $("checkBtn").hidden = false; } else drawPick(p, part);
+  }
+
+  // Choices for steps 1 and 2: a wrong pick gets a note and another try; it doesn't count against the score
+  function drawStepChoices(opts, isOk, why, onRight) {
+    const box = document.createElement("div");
+    box.className = "choices";
+    opts.forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice" + (o.words ? " words" : "");
+      b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span><span>${o.html}</span>`;
+      b.setAttribute("aria-label", o.aria);
+      b.addEventListener("click", () => {
+        if (isOk(o.id)) { hideFeedback(); onRight(o.id); return; }
+        b.disabled = true; b.classList.add("is-wrong");
+        showFeedback(false, `Not that one. ${why(o.id)}`, true);
+      });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+
+  // ----- Four-part card (piecewise) -----
+  function optionsFor(part) {
+    const base = range(-9, 9).map((v) => ({ v: String(v), label: minus(v) }));
+    if (part === "value") return [{ v: "", label: "Choose…" }, ...base, { v: "undefined", label: "undefined" }];
+    return [{ v: "", label: "Choose…" }, ...base, { v: "DNE", label: "DNE" }];
+  }
+  const fromOption = (s) => (s === "DNE" ? "DNE" : s === "undefined" ? null : F(+s));
+  function drawCard(p) {
+    const box = document.createElement("div");
+    box.className = "card4";
+    p.parts.forEach((part, i) => {
+      const id = "part" + i;
+      box.insertAdjacentHTML("beforeend", `<div class="part" data-i="${i}"><label for="${id}">${K(partTex(part, p))}</label>
+        <select id="${id}">${optionsFor(part).map((o) => `<option value="${o.v}">${o.label}</option>`).join("")}</select></div>`);
+    });
+    $("answerArea").appendChild(box);
+  }
+  function checkCard() {
+    if (answered) return;
+    const p = current;
+    const picks = p.parts.map((_, i) => $("part" + i).value);
+    if (picks.some((x) => x === "")) { showFeedback(false, "Choose an answer for every part first."); return; }
+    let rightCount = 0, firstNote = "";
+    p.parts.forEach((part, i) => {
+      const given = fromOption(picks[i]), right = p.answersList[i];
+      const ok = isRight(given, right, part);
+      const row = document.querySelector(`.part[data-i="${i}"]`);
+      row.classList.add(ok ? "is-right" : "is-wrong");
+      row.querySelector("select").disabled = true;
+      if (ok) rightCount++;
+      else {
+        row.insertAdjacentHTML("beforeend", `<span class="fix">${K(ansTex(right))}</span>`);
+        if (!firstNote) firstNote = noteFor(p, part, given, right);
+      }
+    });
+    const ok = rightCount === p.parts.length;
+    finish(ok, false, ok ? "" : `${rightCount} of ${p.parts.length} parts right.${firstNote ? `<span class="mistake-note">${firstNote}</span>` : ""}`);
+  }
+  function noteFor(p, part, given, right) {
+    const w = (p.type === "piecewise" ? piecewiseWrongs(p, part) : p.wrongs).filter(Boolean).find((o) => matches(given, o.v));
+    return w ? w.note || NOTES[w.why] || "" : "";
+  }
+
+  // ----- Pick -----
+  function drawPick(p, part) {
+    const right = p.answersList[0];
+    const opts = shuffle([{ v: right, right: true, why: "" }, ...wrongChoices(p, part, right)]);
+    const box = document.createElement("div");
+    box.className = "choices";
+    opts.forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice"; b.dataset.right = String(!!o.right);
+      b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span>${K(ansTex(o.v))}`;
+      b.setAttribute("aria-label", ansText(o.v));
+      b.addEventListener("click", () => {
+        if (answered) return;
+        box.querySelectorAll(".choice").forEach((x) => { x.disabled = true; x.classList.add(x === b ? (o.right ? "is-right" : "is-wrong") : x.dataset.right === "true" ? "is-right" : "is-dim"); });
+        finish(!!o.right, false, o.right ? "" : `<span class="mistake-note">${o.note || NOTES[o.why] || ""}</span>`);
+      });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+
+  // ----- Type -----
+  function drawType(p, part) {
+    $("answerArea").insertAdjacentHTML("beforeend", `<div class="type-row"><label class="sr-only" for="typeInput">Your answer</label>
+      <input id="typeInput" class="type-input" autocomplete="off" spellcheck="false" autocapitalize="off" placeholder="A number, a fraction, ∞, −∞, DNE${part === "value" ? ", or undefined" : ""}"></div>
+      <div class="quick-keys">${(part === "value" ? ["undefined"] : ["∞", "−∞", "DNE"]).map((k) => `<button type="button" data-k="${k}">${k}</button>`).join("")}</div>
+      <p class="type-help">Type a number or a fraction (like 3, −2, or 3/4), or tap a button. You can also type <strong>inf</strong> for ∞. Press Enter to check.</p>`);
+    const input = $("typeInput");
+    document.querySelectorAll(".quick-keys button").forEach((b) => b.addEventListener("click", () => { input.value = b.dataset.k; input.focus(); }));
+    input.addEventListener("keydown", (ev) => { if (ev.key === "Enter") { ev.preventDefault(); answered ? newProblem() : checkTyped(); } });
+    if (window.matchMedia("(hover: hover)").matches) setTimeout(() => input.focus(), 0);
+  }
+  function checkTyped() {
+    if (answered) return;
+    const p = current, part = p.parts[0], r = readAnswer($("typeInput").value);
+    if (r.empty) { showFeedback(false, "Type an answer first."); return; }
+    if (r.bad) { showFeedback(false, "I can't read that. Type a number, a fraction like 3/4, inf, -inf, DNE, or undefined."); return; }
+    const right = p.answersList[0];
+    const ok = isRight(r.v, right, part);
+    const note = ok ? "" : noteFor(p, part, r.v, right);
+    finish(ok, false, note ? `<span class="mistake-note">${note}</span>` : "");
+  }
+
+  // ----- After an answer: the worked solution, one step at a time -----
+  function stepsHTML(steps, id, revealAll) {
+    return `<ol class="steps" id="${id}">${steps.map((s, i) => `<li${!revealAll && i > 0 ? " hidden" : ""}>${s.say ? `<p>${s.say}</p>` : ""}${[].concat(s.math || []).map((m) => `<div class="math">${KD(m)}</div>`).join("")}</li>`).join("")}</ol>`;
+  }
+  function solutionHTML(p) {
+    const title = p.lhopOnly ? "Solution, with L'Hôpital's Rule" : "Solution, step by step";
+    let h = `<div class="solution"><h3>${title}</h3>${stepsHTML(p.steps, "steps", false)}`;
+    if (p.steps.length > 1) h += `<div class="step-btns"><button type="button" id="nextStep">Show the next step</button><button type="button" id="allSteps">Show all steps</button></div>`;
+    if (!p.lhopOnly && p.lhop && lhopOn()) h += `<details class="lhop" id="lhopBox"><summary>Another way: L'Hôpital's Rule</summary>${stepsHTML(p.lhop, "lhopSteps", true)}</details>`;
+    return h + "</div>";
+  }
+  function wireSteps() {
+    const list = $("steps");
+    if (!list || !$("nextStep")) return;
+    const update = () => { const left = list.querySelectorAll("li[hidden]").length; $("nextStep").hidden = !left; $("allSteps").hidden = !left; };
+    $("nextStep").addEventListener("click", () => { const li = list.querySelector("li[hidden]"); if (li) li.hidden = false; update(); });
+    $("allSteps").addEventListener("click", () => { list.querySelectorAll("li[hidden]").forEach((li) => (li.hidden = false)); update(); });
+  }
+
+  function finish(ok, skipped = false, extra = "") {
+    answered = true;
+    stats.attempted++;
+    if (ok) { stats.correct++; stats.streak++; } else stats.streak = 0;
+    updateScore();
+    const p = current;
+    const ans = p.parts.map((part, i) => K(`${partTex(part, p)} = ${ansTex(p.answersList[i])}${approx(p.answersList[i])}`)).join("<br>");
+    const opener = ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite.";
+    const infNote = ok && p.parts.some((part, i) => part !== "value" && isInf(p.answersList[i])) ? '<span class="mistake-note" style="font-weight:400">An infinite limit technically doesn\'t exist; ∞ or −∞ tells you how it fails. "DNE" is also accepted.</span>' : "";
+    showFeedback(ok, `${opener}${extra ? " " + extra : ""}<div class="answer-line">${ans}</div>${infNote}${solutionHTML(p)}`, true);
+    wireSteps();
+    $("checkBtn").hidden = true;
+    $("hintBtn").hidden = true;
+    $("nextBtn").textContent = "Next problem";
+    $("nextBtn").focus({ preventScroll: true });
+  }
+  function skip() {
+    if (current.parts.length > 1 && stage === "answer") {
+      current.parts.forEach((part, i) => {
+        const row = document.querySelector(`.part[data-i="${i}"]`);
+        row.querySelector("select").disabled = true;
+        row.insertAdjacentHTML("beforeend", `<span class="fix">${K(ansTex(current.answersList[i]))}</span>`);
+      });
+    }
+    if (stage !== "answer") $("answerArea").innerHTML = "";
+    document.querySelectorAll("#answerArea .choice").forEach((x) => { x.disabled = true; x.classList.add(x.dataset.right === "true" ? "is-right" : "is-dim"); });
+    finish(false, true);
+  }
+
+  function showFeedback(good, h, isHTML) {
+    const box = $("feedback");
+    box.hidden = false;
+    box.className = "feedback " + (good ? "good" : "bad");
+    if (isHTML) box.innerHTML = h; else box.textContent = h;
+  }
+  function hideFeedback() { $("feedback").hidden = true; $("feedback").textContent = ""; }
+  function updateScore() {
+    $("sCorrect").textContent = stats.correct;
+    $("sAttempted").textContent = stats.attempted;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.attempted ? Math.round((100 * stats.correct) / stats.attempted) + "%" : "–";
+  }
+
+  // ----- Reference card -----
+  $("refGrid").innerHTML = `
+    <div><h3>Always plug in first</h3><ul>
+      <li>A number: that's the limit.</li>
+      <li>${K("\\frac{0}{0}")}: not an answer. Simplify (factor, conjugate, combine fractions), then plug in again.</li>
+      <li>${K("\\frac{\\text{nonzero}}{0}")}: a vertical asymptote. Check the sign on each side: ${K("\\infty")}, ${K("-\\infty")}, or DNE.</li></ul></div>
+    <div><h3>Algebra moves</h3><ul>
+      <li>Factor and cancel the shared ${K("(x - c)")}.</li>
+      <li>Conjugate: ${K("(\\sqrt{A} - B)(\\sqrt{A} + B) = A - B^{2}")}.</li>
+      <li>Fractions inside a fraction: combine them over a common denominator first.</li></ul></div>
+    <div><h3>Limits at infinity</h3><ul>
+      <li>Compare the highest powers. Bottom bigger: ${K("0")}. Same: ratio of leading coefficients. Top bigger: ${K("\\infty")} or ${K("-\\infty")}.</li>
+      <li>${K("\\sqrt{x^{2}} = |x|")}: that's ${K("-x")} when ${K("x \\to -\\infty")}.</li></ul></div>
+    <div><h3>Special trig limits</h3><ul>
+      <li>${K("\\lim_{x \\to 0} \\frac{\\sin x}{x} = 1")} &nbsp; and &nbsp; ${K("\\lim_{x \\to 0} \\frac{1 - \\cos x}{x} = 0")}</li>
+      <li>Make the bottom match the inside: ${K("\\frac{\\sin(3x)}{5x} = \\frac{3}{5} \\cdot \\frac{\\sin(3x)}{3x}")}.</li></ul></div>
+    <div><h3>Piecewise functions</h3><ul>
+      <li>From the left: the piece for ${K("x < c")}. From the right: the piece for ${K("x > c")}.</li>
+      <li>${K("f(c)")}: the piece with the ${K("=")} sign (${K("\\le")}, ${K("\\ge")}, or ${K("=")}).</li></ul></div>
+    <div><h3>L'Hôpital's Rule</h3><ul>
+      <li>Only for ${K("\\frac{0}{0}")} or ${K("\\frac{\\infty}{\\infty}")}: ${K("\\lim \\frac{f(x)}{g(x)} = \\lim \\frac{f'(x)}{g'(x)}")}.</li>
+      <li>Derivative of the top over derivative of the bottom. Not the quotient rule!</li>
+      <li>Who grows fastest: ${K("\\ln x \\ll x^{n} \\ll e^{x}")}.</li></ul></div>`;
+
+  // ----- Settings -----
+  function describeSettings() {
+    const names = { core: "core algebra", piecewise: "piecewise", infinity: "at infinity", trig: "trig and L'Hôpital" };
+    const t = checked("tier").map((x) => names[x]);
+    $("settingsNow").textContent = `· ${t.join(", ")} · ${setting("mode") === "type" ? "Type" : "Pick"}`;
+    $("pieceSubs").hidden = !checked("tier").includes("piecewise");
+  }
+  function changed() { describeSettings(); newProblem(); }
+  const coreBox = document.querySelector('input[name="tier"][value="core"]');
+  document.querySelectorAll('input[name="tier"]').forEach((box) => box.addEventListener("change", () => {
+    if (!checked("tier").length) { box.checked = true; showFeedback(false, "Keep at least one kind of problem checked."); return; }
+    if (box === coreBox) {
+      document.querySelectorAll('input[name="core"]').forEach((b) => (b.checked = box.checked));
+    }
+    changed();
+  }));
+  document.querySelectorAll('input[name="core"]').forEach((box) => box.addEventListener("change", () => {
+    const any = checked("core").length > 0;
+    if (!any && checked("tier").filter((t) => t !== "core").length === 0) { box.checked = true; showFeedback(false, "Keep at least one kind of problem checked."); return; }
+    coreBox.checked = any;
+    changed();
+  }));
+  $("fourParts").addEventListener("change", changed);
+  $("scaffold").addEventListener("change", changed);
+  $("showLhop").addEventListener("change", () => { if (answered) { /* keep this problem; the next solution will follow the setting */ } else changed(); });
+  document.querySelectorAll('input[name="mode"]').forEach((el) => el.addEventListener("change", changed));
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { correct: 0, attempted: 0, streak: 0 }); updateScore(); });
+
+  // ----- Buttons and keys -----
+  $("checkBtn").addEventListener("click", () => (current.parts.length > 1 ? checkCard() : checkTyped()));
+  $("hintBtn").addEventListener("click", () => {
+    const p = current;
+    let h = p.hint;
+    if (stage === "form") h = isInf(p.c) ? `Think about what happens to the top and the bottom separately as ${K(`${p.v} \\to ${cTex(p.c)}`)}.` : `Plug ${K(`${p.v} = ${p.c}`)} into the top and the bottom separately.`;
+    else if (stage === "method") h = METHOD_WHY[p.method] || p.hint;
+    $("hintBox").innerHTML = `<strong>Hint:</strong> ${h}`;
+    $("hintBox").hidden = false;
+  });
+  $("nextBtn").addEventListener("click", () => (answered ? newProblem() : skip()));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey || answered) return;
+    if (!/^[1-6]$/.test(e.key)) return;
+    const b = document.querySelectorAll("#answerArea .choice:not(:disabled)")[e.key - 1];
+    if (b) b.click();
+  });
+
+  /*TESTHOOK*/
+  describeSettings();
+  updateScore();
+  newProblem();
+})();
+</script>
+</body>
+</html>
