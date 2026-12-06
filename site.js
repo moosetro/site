@@ -85,6 +85,15 @@ const SITE = {
         { id: "3-6-polynomial-roundup", num: "3.6", title: "Multiplying Polynomials & Graphing Polynomials from Zeros" },
         { id: "3-7-graphing-polynomials", num: "3.7", title: "Graphing Polynomial Functions" },
       ] },
+      { n: 4, title: "Rational Functions", lessons: [
+        { id: "4-1-defining-rational-functions", num: "4.1", title: "Defining Rational Functions & Basic Exponent Rules" },
+        { id: "4-2-multiplying-dividing", num: "4.2", title: "Multiplying & Dividing Factored Expressions" },
+        { id: "4-3-simplify-by-factoring", num: "4.3", title: "Factoring Review & Simplifying by Factoring" },
+        { id: "4-4-multiply-divide-rational", num: "4.4", title: "Multiplying & Dividing Rational Expressions" },
+        { id: "4-5-vas-and-holes", num: "4.5", title: "Vertical Asymptotes & Holes" },
+        { id: "4-6-mixed-asymptotes", num: "4.6", title: "Mixed Holes & Asymptotes" },
+        { id: "4-7-graphing-rational", num: "4.7", title: "Graphing Rational Functions" },
+      ] },
     ] },
   ],
   // REVIEW TOOLS: the center hex on the home page and the Review Tools page.
