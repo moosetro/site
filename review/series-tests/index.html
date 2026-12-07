@@ -1,0 +1,1230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Series Tests Practice | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Series Tests Practice: only what this page needs.
+   Everything else comes from ../tools.css. */
+
+/* Left card: the series, the plan so far, hints */
+.series-big { display: grid; place-items: center; padding: 1.25rem 0; overflow-x: auto; overflow-y: hidden; min-height: 9rem; }
+.series-big .katex { font-size: 1.6em; }
+.now-testing { margin: 0.25rem 0 0; padding: 0.6rem 0.9rem; border-radius: var(--radius); border: 2px dashed var(--border-strong); text-align: center; overflow-x: auto; overflow-y: hidden; max-width: none; }
+.now-testing[hidden] { display: none; }
+.plan { list-style: none; margin: 0.5rem 0 0; padding: 0; }
+.plan li { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.45rem 0.75rem; margin-top: 0.4rem; border-radius: var(--radius); background: var(--good-bg); color: var(--good-ink); line-height: 1.5; overflow-x: auto; overflow-y: hidden; }
+.plan li::before { content: "✓"; font-weight: 700; }
+.plan li.round-break { background: transparent; color: var(--muted); padding: 0.6rem 0 0; font-family: var(--font-heading); font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; }
+.plan li.round-break::before { content: ""; }
+
+/* The question */
+.prompt { font-size: clamp(1.4rem, 2.8vw, 1.8rem); }
+.ask { font-size: 1.1rem; margin: 0 0 1rem; max-width: none; overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
+.choice { font-size: 1.2rem; }
+.choice.words { font-size: 1.05rem; text-align: center; line-height: 1.3; }
+.choices.long { grid-template-columns: 1fr; }
+.choices.long .choice { justify-content: flex-start; text-align: left; font-size: 1.05rem; }
+
+.hint-box { margin: 0.75rem 0 0; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--highlight); border-left: 5px solid var(--accent); max-width: none; line-height: 1.6; }
+.hint-box[hidden] { display: none; }
+.mistake-note { display: block; margin-top: 0.4rem; font-weight: 700; }
+.answer-line { margin-top: 0.4rem; overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
+
+/* Worked solution */
+.solution { margin-top: 0.9rem; padding-top: 0.6rem; border-top: 1px solid currentColor; border-top-color: color-mix(in srgb, currentColor 30%, transparent); }
+.solution h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; margin: 1rem 0 0.3rem; }
+.solution h3:first-child { margin-top: 0; }
+.solution h4 { font-size: 1rem; margin: 0.6rem 0 0.2rem; }
+.steps { margin: 0; padding-left: 1.4rem; }
+.steps li { margin: 0.45rem 0; line-height: 1.55; }
+.steps p .katex-html, .mistake-note .katex-html, .hint-box .katex-html, .plan .katex-html, .nope .katex-html, .solution > p .katex-html { white-space: nowrap; }
+.steps p, .solution p { margin: 0; max-width: none; }
+.steps .math { overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
+.steps .math .katex-display { margin: 0; text-align: left; }
+.steps .math .katex-display > .katex { text-align: left; }
+.another { margin-top: 0.5rem; }
+.another summary { cursor: pointer; font-weight: 700; min-height: 40px; display: flex; align-items: center; }
+.nope { margin-top: 0.6rem !important; padding: 0.5rem 0.75rem; border-left: 4px solid currentColor; line-height: 1.55; }
+.also { margin-top: 0.5rem !important; font-size: 0.95rem; }
+.bonus { margin-top: 0.4rem; }
+.final { margin-top: 0.75rem !important; font-weight: 700; overflow-x: auto; overflow-y: hidden; padding: 0.15em 0; }
+
+/* Settings */
+.test-list label .tag { color: var(--muted); font-size: 0.85rem; }
+.settings input:disabled { opacity: 0.7; }
+.quick-sets { display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.4rem; }
+.settings-body.wide { grid-template-columns: 2fr 1fr 1fr; }
+
+/* Rules card */
+.ref-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.25rem 2rem; }
+.ref-grid h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0.75rem 0 0.3rem; }
+.ref-grid ul { margin: 0; padding-left: 1.1rem; }
+.ref-grid li { margin: 0.3rem 0; line-height: 1.7; }
+.ref { margin-bottom: 1rem; }
+.cols2 { columns: 2; column-gap: 1.5rem; }
+.cols2 label { break-inside: avoid; }
+
+@media (max-width: 1100px) { .settings-body.wide { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 900px) { .problem-card { order: 0; } }
+@media (max-width: 560px) {
+  .settings-body.wide, .ref-grid { grid-template-columns: 1fr; }
+  .cols2 { columns: 1; }
+  .steps .math .katex-display > .katex { font-size: 1em; }
+  .steps { padding-left: 1.1rem; }
+}
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Series Tests Practice</h1>
+      <p>Choose a test, find its key piece, and decide: converges or diverges. Pick which tests you can use in the settings.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> correct</li>
+      <li><strong id="sAttempted">0</strong> tried</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> accuracy</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body wide">
+      <fieldset class="test-list">
+        <legend>Tests you can use</legend>
+        <div class="cols2">
+          <label><input type="checkbox" name="test" value="nth" checked disabled> <span>nth Term Test <span class="tag">(always on)</span></span></label>
+          <label><input type="checkbox" name="test" value="geo" checked> Geometric Series Test</label>
+          <label><input type="checkbox" name="test" value="p" checked> <span>p-Series Test <span class="tag">(and the harmonic series)</span></span></label>
+          <label><input type="checkbox" name="test" value="integral" checked> Integral Test</label>
+          <label><input type="checkbox" name="test" value="dct" checked> Direct Comparison Test</label>
+          <label><input type="checkbox" name="test" value="lct" checked> Limit Comparison Test</label>
+          <label><input type="checkbox" name="test" value="ast" checked> Alternating Series Test</label>
+          <label><input type="checkbox" name="test" value="ratio" checked> Ratio Test</label>
+        </div>
+        <div class="quick-sets">
+          <button type="button" class="link-btn" id="allTests">Check all tests</button>
+          <button type="button" class="link-btn" id="onlyNth">Just the nth Term Test</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Options</legend>
+        <label><input type="checkbox" id="absOn" checked> Absolute vs. conditional convergence</label>
+      </fieldset>
+      <fieldset>
+        <legend>Scoring</legend>
+        <p class="type-help" style="margin:0.3rem 0 0;max-width:none;color:var(--muted);font-size:0.92rem">A problem counts as correct when every key piece and conclusion is right on the first try. Picking a test that can't settle the series doesn't count against you.</p>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <details class="settings ref" id="ref">
+    <summary>Series tests reference card<span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body" style="display:block"><div class="ref-grid" id="refGrid"></div></div>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="card picture-card" aria-label="The series">
+      <p class="eyebrow">The series</p>
+      <div class="series-big" id="picture"></div>
+      <p class="now-testing" id="nowTesting" hidden></p>
+      <ol class="plan" id="plan" aria-label="Your work so far"></ol>
+      <p class="hint-box" id="hintBox" hidden></p>
+    </section>
+
+    <section class="card problem-card" aria-label="Your answer">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <h2 class="prompt" id="prompt"></h2>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn btn-outline" id="hintBtn">Hint</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Skip and show answer</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+// =========================================================
+// Series Tests Practice: the math engine.
+// Builds a series, records which tests settle it (with the key
+// piece, the verdict and worked steps) and why the other tests
+// don't. Works in the browser (window.SERIES) and in Node (tests).
+// =========================================================
+(function (root) {
+  "use strict";
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+
+  // ---------- numbers ----------
+  // A value is { tex, num }. num can be Infinity or NaN (DNE).
+  const V = (tex, num) => ({ tex, num });
+  function Q(n, d = 1) {
+    if (d < 0) { n = -n; d = -d; }
+    const g = gcd(Math.abs(n), d) || 1; n /= g; d /= g;
+    const tex = d === 1 ? String(n) : (n < 0 ? "-" : "") + `\\frac{${Math.abs(n)}}{${d}}`;
+    return { tex, num: n / d, n, d };
+  }
+  const INF = V("\\infty", Infinity);
+  const DNE = V("\\text{DNE}", NaN);
+  const qmul = (a, b) => Q(a.n * b.n, a.d * b.d);
+  const qsub = (a, b) => Q(a.n * b.d - b.n * a.d, a.d * b.d);
+  const qdiv = (a, b) => Q(a.n * b.d, a.d * b.n);
+  const sameV = (a, b) => (isNaN(a.num) && isNaN(b.num)) || a.num === b.num || Math.abs(a.num - b.num) < 1e-9;
+  function d3(x) { return (Math.round(x * 1000) / 1000).toFixed(3); }
+  const approxTex = (v) => (Number.isFinite(v.num) && !Number.isInteger(v.num) ? ` \\approx ${d3(v.num)}` : "");
+
+  // log-gamma, for factorials
+  function lgamma(x) {
+    const c = [76.18009172947146, -86.50532032941677, 24.01409824083091, -1.231739572450155, 0.1208650973866179e-2, -0.5395239384953e-5];
+    let y = x, t = x + 5.5; t -= (x + 0.5) * Math.log(t);
+    let s = 1.000000000190015;
+    for (let j = 0; j < 6; j++) s += c[j] / ++y;
+    return -t + Math.log(2.5066282746310005 * s / x);
+  }
+  const lfact = (n) => (n < 2 ? 0 : lgamma(n + 1));
+
+  // ---------- tex helpers ----------
+  const SUM = (start, term) => `\\sum_{n=${start}}^{\\infty} ${term}`;
+  const powN = (k) => (k === 1 ? "n" : `n^{${k}}`);
+  // c x^k ... terms for a polynomial in n: list of [coef, power]
+  function polyTex(terms) {
+    let s = "";
+    terms.filter((t) => t[0] !== 0).forEach(([c, k], i) => {
+      const neg = c < 0, a = Math.abs(c);
+      const body = k === 0 ? String(a) : (a === 1 ? "" : a) + powN(k);
+      s += i === 0 ? (neg ? "-" : "") + body : (neg ? " - " : " + ") + body;
+    });
+    return s;
+  }
+  const polyVal = (terms, x) => terms.reduce((s, [c, k]) => s + c * Math.pow(x, k), 0);
+  // n^{a/b} as exact tex for a whole number n (for error bounds)
+  function rootTex(n, p) {
+    const out = Math.pow(n, p.num);
+    if (Math.abs(out - Math.round(out)) < 1e-9) return String(Math.round(out));
+    const whole = Math.floor(p.n / p.d), rem = p.n % p.d;
+    const front = whole === 0 ? "" : whole === 1 ? String(n) : `${n}^{${whole}}`;
+    const inner = rem === 1 ? String(n) : `${n}^{${rem}}`;
+    return front + (p.d === 2 ? `\\sqrt{${inner}}` : `\\sqrt[${p.d}]{${inner}}`);
+  }
+  // 1/n^p written nicely
+  function pTermTex(c, p) {
+    const top = String(c);
+    if (p.d === 1) return `\\frac{${top}}{${powN(p.n)}}`;
+    if (p.n === 1 && p.d === 2) return `\\frac{${top}}{\\sqrt{n}}`;
+    if (p.n === 1 && p.d === 3) return `\\frac{${top}}{\\sqrt[3]{n}}`;
+    if (p.n === 3 && p.d === 2) return pick([`\\frac{${top}}{n\\sqrt{n}}`, `\\frac{${top}}{\\sqrt{n^{3}}}`]);
+    if (p.n === 2 && p.d === 3) return `\\frac{${top}}{\\sqrt[3]{n^{2}}}`;
+    if (p.n === 4 && p.d === 3) return `\\frac{${top}}{n\\sqrt[3]{n}}`;
+    return `\\frac{${top}}{n^{${p.n}/${p.d}}}`;
+  }
+  const bOverN = (c, p) => (p.d === 1 && p.n === 1 ? `\\frac{${c}}{n}` : pTermTex(c, p));
+
+  // ---------- test names ----------
+  const TESTS = [
+    { id: "nth", name: "nth Term Test", short: "nth term" },
+    { id: "geo", name: "Geometric Series Test", short: "geometric" },
+    { id: "p", name: "p-Series Test", short: "p-series" },
+    { id: "integral", name: "Integral Test", short: "integral" },
+    { id: "dct", name: "Direct Comparison Test", short: "direct comparison" },
+    { id: "lct", name: "Limit Comparison Test", short: "limit comparison" },
+    { id: "ast", name: "Alternating Series Test", short: "alternating" },
+    { id: "ratio", name: "Ratio Test", short: "ratio" },
+  ];
+  const NAME = Object.fromEntries(TESTS.map((t) => [t.id, t.name]));
+
+  // A wrong choice for a key piece: { tex, note } (tex may be words, flagged with words:true)
+  const W = (v, note) => ({ tex: v.tex, num: v.num, note });
+  function chooseWrongs(right, cands, n = 3) {
+    const out = [];
+    for (const c of shuffle(cands)) {
+      if (out.length >= n) break;
+      if (sameV(c, right) || out.some((o) => sameV(o, c) || o.tex === c.tex)) continue;
+      out.push(c);
+    }
+    return out;
+  }
+  const VERB = { conv: "converges", div: "diverges", abs: "converges absolutely" };
+
+  // ---------- records for each test ----------
+  // status: "works" (settles it), "no" (can't settle it), "slow" (could, but another test is much quicker)
+  function nthRec(P) {
+    const L = P.lim;
+    const right = L;
+    const cands = [V("0", 0), V("1", 1), INF, DNE, ...(P.limWrongs || [])].map((c) => W(c,
+      L.num === 0 ? "Look at which part grows fastest. Here the bottom wins, so the terms shrink to 0."
+        : L.num === Infinity ? "Look at which part grows fastest. Here the top wins, so the terms grow without bound."
+          : "Divide the top and bottom by the highest power of n, then let n get huge."));
+    const key = { title: "Find the limit of the terms.", ask: `\\lim_{n\\to\\infty} ${P.termTex} = \\ ?`, right, wrongs: chooseWrongs(right, cands) };
+    const steps = [
+      { say: "Take the limit of the terms themselves:", math: `\\lim_{n\\to\\infty} ${P.termTex} = ${L.tex}` },
+    ];
+    if (P.limWhy) steps.splice(1, 0, { say: P.limWhy });
+    if (L.num === 0) {
+      return { status: "no", tempting: true, why: `The terms go to 0 (${K(`\\lim_{n\\to\\infty} ${P.termTex} = 0`)}), so the nth Term Test can't decide. Terms going to 0 doesn't mean the series converges.`, key, verdict: "none", steps: [...steps, { say: "The limit is 0, so the nth Term Test can't decide. You need another test." }] };
+    }
+    return { status: "works", key, verdict: "div", steps: [...steps, { say: `The limit isn't 0, so the series diverges by the nth Term Test.` }] };
+  }
+
+  function ratioRec(P, L, setupTex, simpTex) {
+    const key = {
+      title: "Find the ratio limit L.",
+      ask: `L = \\lim_{n\\to\\infty} \\left| \\frac{a_{n+1}}{a_{n}} \\right| = \\ ?`,
+      right: L,
+      wrongs: chooseWrongs(L, [V("0", 0), V("1", 1), INF, Q(1, 2), V("2", 2), Q(1, 3), V("3", 3), V("e", Math.E), V("\\frac{1}{e}", 1 / Math.E), Q(1, 4), V("4", 4), ...(P.ratioWrongs || [])].map((c) => W(c, "Write a_{n+1} over a_n, flip and multiply, cancel what you can, then take the limit."))),
+    };
+    const steps = [{ say: "Set up the ratio of the next term to this term:", math: [setupTex, `L = \\lim_{n\\to\\infty} ${simpTex} = ${L.tex}`] }];
+    if (L.num === 1) return { status: "no", tempting: true, why: `${K("L = 1")}, so the Ratio Test can't decide. That happens for every series built from powers of n (rational functions, roots, p-series).`, key, verdict: "none", steps: [...steps, { say: "L = 1, so the Ratio Test can't decide." }] };
+    const verdict = L.num < 1 ? "conv" : "div";
+    return { status: "works", key, verdict, steps: [...steps, { say: L.num < 1 ? `${K(`L = ${L.tex} < 1`)}, so the series converges by the Ratio Test.` : `${K(`L = ${L.tex} > 1`)}, so the series diverges by the Ratio Test.` }] };
+  }
+  const ratioOne = (P, why) => ({ status: "no", tempting: true, why, verdict: "none" });
+
+  function pRec(P, c, p) {
+    const right = p;
+    const cands = [Q(-p.n, p.d), Q(p.d, p.n), V("1", 1), Q(p.n + p.d, p.d), Q(c * p.d, p.n), V(String(c), c)].map((x) => W(x, "Rewrite the term as a constant over n to a power. With roots: \\sqrt{n} = n^{1/2}."));
+    const key = { title: "Find p.", ask: `\\text{Write it as } \\frac{c}{n^{p}}. \\quad p = \\ ?`, right, wrongs: chooseWrongs(right, cands) };
+    const verdict = p.num > 1 ? "conv" : "div";
+    const rew = p.d === 1 ? (p.n === 1 ? `${P.termTex} = ${c === 1 ? "" : c + " \\cdot "}\\frac{1}{n}` : `${P.termTex} = ${c === 1 ? "" : c + " \\cdot "}\\frac{1}{n^{${p.n}}}`) : `${P.termTex} = ${c === 1 ? "" : c + " \\cdot "}\\frac{1}{n^{${p.tex}}}`;
+    return {
+      status: "works", key, verdict,
+      steps: [(P.termTex === pTermTex(1, p) || (p.d === 1 && c === 1)) ? { say: `It's ${K("\\frac{1}{n^{p}}")} with ${K(`p = ${p.tex}`)}.` } : { say: "Rewrite it as a constant over a power of n:", math: rew },
+        { say: p.num > 1 ? `${K(`p = ${p.tex} > 1`)}, so it converges by the p-Series Test.` : p.num === 1 ? `${K("p = 1")}: it's the harmonic series (times a constant), so it diverges.` : `${K(`p = ${p.tex} \\le 1`)}, so it diverges by the p-Series Test.` }],
+    };
+  }
+
+  function geoRec(first, r, termTex, start, absMode) {
+    const right = r;
+    const cands = [Q(r.d, r.n), Q(-r.n, r.d), Q(Math.abs(r.n), r.d), Q(-r.d, r.n), qsub(Q(1), r), first].map((x) => W(x, `r is what you multiply by to get from one term to the next: divide the n = ${start + 1} term by the n = ${start} term.`));
+    const key = { title: "Find r.", ask: `\\text{The common ratio } r = \\ ?`, right, wrongs: chooseWrongs(right, cands) };
+    const conv = Math.abs(r.num) < 1;
+    const verdict = conv ? (absMode ? "abs" : "conv") : "div";
+    const steps = [
+      { say: `It's geometric: each term is the one before times the same number.`, math: [`\\text{first term: } a = ${first.tex}`, `\\text{ratio: } r = ${r.tex}`] },
+      { say: conv ? `${K(`|r| = ${Q(Math.abs(r.n), r.d).tex} < 1`)}, so it converges by the Geometric Series Test.` : `${K(`|r| = ${Q(Math.abs(r.n), r.d).tex} \\ge 1`)}, so it diverges by the Geometric Series Test.` },
+    ];
+    return { status: "works", key, verdict, steps };
+  }
+
+  function intRec(P, o) {
+    // o: { f, lower, anti, val (V), wrongs [V], decWhy }
+    const right = o.val;
+    const key = { title: "Find the improper integral.", ask: `\\int_{${o.lower}}^{\\infty} ${o.f}\\,dx = \\ ?`, right, wrongs: chooseWrongs(right, o.wrongs.map((x) => W(x, `Find an antiderivative, then take the limit as the top bound goes to infinity: ${K(`\\lim_{b\\to\\infty}\\left[\\,${o.anti}\\,\\right]_{${o.lower}}^{b}`)}.`))) };
+    const fin = Number.isFinite(right.num);
+    return {
+      status: "works", key, verdict: fin ? "conv" : "div",
+      steps: [
+        { say: `Use ${K(`f(x) = ${o.f}`)}. For ${K(`x \\ge ${o.decFrom || o.lower}`)} it's positive, continuous, and decreasing${o.decWhy ? ` (${o.decWhy})` : ""}.` },
+        { say: "Work out the improper integral:", math: `\\int_{${o.lower}}^{\\infty} ${o.f}\\,dx = \\lim_{b\\to\\infty}\\left[\\,${o.anti}\\,\\right]_{${o.lower}}^{b} = ${right.tex}${approxTex(right)}` },
+        { say: fin ? "The integral is finite, so the series converges by the Integral Test." : "The integral is infinite, so the series diverges by the Integral Test." },
+      ],
+    };
+  }
+
+  // Direct comparison. o: { b, dir ("le"|"ge"), bConv (bool), bWhy, from, useless: {b, dir, bConv} }
+  function dctRec(P, o) {
+    const sym = (d) => (d === "le" ? "\\le" : "\\ge");
+    const line = (b, dir, conv) => `a_{n} ${sym(dir)} ${b}, \\text{ and } \\sum ${b} \\text{ ${conv ? "converges" : "diverges"}}`;
+    const right = { tex: line(o.b, o.dir, o.bConv), num: 1 };
+    const wrongs = [
+      { tex: line(o.b, o.dir === "le" ? "ge" : "le", o.bConv), num: 2, note: "That inequality points the wrong way. Plug in n = 2 or n = 3 and compare the two terms." },
+      { tex: line(o.b, o.dir, !o.bConv), num: 3, note: `Check that series again: ${o.bWhy}.` },
+    ];
+    if (o.useless) wrongs.push({ tex: line(o.useless.b, o.useless.dir, o.useless.bConv), num: 4, note: o.useless.dir === "le" ? "True, but being smaller than a divergent series tells you nothing." : "True, but being bigger than a convergent series tells you nothing." });
+    const key = { title: "Pick the comparison that settles it.", ask: `\\text{Which comparison works?}`, right, wrongs, words: true };
+    return {
+      status: "works", key, verdict: o.bConv ? "conv" : "div",
+      steps: [
+        { say: `Compare with ${K(`b_{n} = ${o.b}`)}${o.from ? ` (for ${K(`n \\ge ${o.from}`)})` : ""}. ${o.reason || ""}`, math: `${P.termTex} ${sym(o.dir)} ${o.b}` },
+        { say: `${K(`\\sum ${o.b}`)} ${o.bConv ? "converges" : "diverges"} (${o.bWhy}).` },
+        { say: o.bConv ? "Smaller than a convergent series, so the series converges by the Direct Comparison Test." : "Bigger than a divergent series, so the series diverges by the Direct Comparison Test." },
+      ],
+    };
+  }
+
+  // Limit comparison. o: { b, bConv, bWhy, L (V), work (tex of the limit), wrongBs: [{b, big (L = inf) }] }
+  function lctRec(P, o) {
+    const right = { tex: `b_{n} = ${o.b}`, num: 1 };
+    const wrongs = o.wrongBs.slice(0, 3).map((w, i) => ({ tex: `b_{n} = ${w.b}`, num: 2 + i, note: `With that ${K("b_n")}, ${K(`\\lim \\frac{a_n}{b_n} = ${w.big ? "\\infty" : "0"}`)}. The test needs a limit that's positive and finite, so keep the highest powers of the top and bottom.` }));
+    const key = { title: "Pick the series to compare with.", ask: `\\text{Compare with which } b_{n}\\text{?}`, right, wrongs };
+    return {
+      status: "works", key, verdict: o.bConv ? "conv" : "div",
+      steps: [
+        { say: `Keep the biggest parts of the top and bottom: compare with ${K(`b_{n} = ${o.b}`)}.` },
+        { say: "Take the limit of the ratio:", math: `\\lim_{n\\to\\infty} \\frac{a_{n}}{b_{n}} = ${o.work} = ${o.L.tex}` },
+        { say: `${K(`0 < ${o.L.tex} < \\infty`)}, so both series do the same thing. ${K(`\\sum ${o.b}`)} ${o.bConv ? "converges" : "diverges"} (${o.bWhy}), so the series ${o.bConv ? "converges" : "diverges"} by the Limit Comparison Test.` },
+      ],
+    };
+  }
+
+  // ---------- families: positive series ----------
+  // Each returns P = { fam, termTex, start, la(x) [ln of the term], lim (V), verdict, tests, at(n) -> {tex,num}, hint, decreasing? }
+  const pWhy = (p) => (p.num > 1 ? `p-series, ${"p = " + p.tex + " > 1"}` : p.num === 1 ? "the harmonic series" : `p-series, p = ${p.tex} ≤ 1`);
+  const pWhyT = (p) => (p.num > 1 ? `a p-series with ${K(`p = ${p.tex} > 1`)}` : p.num === 1 ? "the harmonic series" : `a p-series with ${K(`p = ${p.tex} \\le 1`)}`);
+
+  const P_LIST = [Q(1), Q(2), Q(3), Q(4), Q(1, 2), Q(1, 3), Q(3, 2), Q(2, 3), Q(4, 3), Q(5, 4)];
+  function famP(opts = {}) {
+    const p = opts.p || pick(P_LIST), c = opts.c || pick([1, 1, 1, 2, 3, 5]);
+    const termTex = pTermTex(c, p);
+    const P = { fam: "p", termTex, start: 1, la: (x) => Math.log(c) - p.num * Math.log(x), lim: V("0", 0), verdict: p.num > 1 ? "conv" : "div", decreasing: true,
+      at: (n) => { const t = rootTex(n, p); return { tex: /^\d+$/.test(t) ? Q(c, +t).tex : `\\frac{${c}}{${t}}`, num: c / Math.pow(n, p.num) }; },
+      hint: "It's a constant over a power of n. Which test is made for exactly that?" };
+    const pm1 = Q(p.n - p.d, p.d), om = Q(p.d - p.n, p.d);
+    const cc = c === 1 ? "" : String(c);
+    let anti, val;
+    if (p.num === 1) { anti = `${cc}\\ln x`; val = INF; }
+    else if (p.num > 1) { anti = pm1.num === 1 ? `-\\frac{${c}}{x}` : `-\\frac{${c}}{${pm1.tex}\\,x^{${pm1.tex}}}`; val = qdiv(Q(c), pm1); }
+    else { anti = `\\frac{${c}\\,x^{${om.tex}}}{${om.tex}}`; val = INF; }
+    const intW = Number.isFinite(val.num) ? [INF, qdiv(Q(c), Q(p.n + p.d, p.d)), Q(c), Q(0), qdiv(Q(c), p)] : [qdiv(Q(c), om.num > 0 ? om : Q(1)), Q(c), Q(0), Q(c * 2)];
+    P.tests = {
+      p: pRec(P, c, p),
+      integral: intRec(P, { f: termTex.replace(/n/g, "x"), lower: 1, anti, val, wrongs: intW, decWhy: "the bottom grows" }),
+      ratio: ratioOne(P, `${K("L = \\lim \\left(\\frac{n}{n+1}\\right)^{p} = 1")}, so the Ratio Test can't decide. It never can on a p-series.`),
+      dct: { status: "slow", why: "It's already a p-series, so there's nothing to compare it with. Use the p-Series Test." },
+      lct: { status: "slow", why: "It's already a p-series, so there's nothing to compare it with. Use the p-Series Test." },
+    };
+    P.tests.ratio.steps = [{ say: "Set up the ratio:", math: `\\left|\\frac{a_{n+1}}{a_{n}}\\right| = \\left(\\frac{n}{n+1}\\right)^{${p.tex}} \\to 1` }, { say: "L = 1, so the Ratio Test can't decide." }];
+    P.cmp = { b: termTex, conv: p.num > 1, why: pWhy(p) };
+    return P;
+  }
+
+  // Rational functions of n
+  function famRational(kind) {
+    kind = kind || pick(["r1", "r1", "r2", "r2", "r3"]);
+    let num, den, start = 1;
+    const alpha = ri(1, 5), gamma = ri(1, 4);
+    if (kind === "r1") {
+      const k = pick([1, 2, 2, 3]);
+      const delta = pick([1, 2, 3, 4, 5, 6, 7, -1, -2, -3]);
+      num = [[alpha, 0]]; den = [[gamma, k], [delta, 0]];
+      while (polyVal(den, start) <= 0) start++;
+    } else if (kind === "r2") {
+      const j = pick([1, 1, 2]), d = pick([1, 1, 2, 2, 3]), k = j + d;
+      const beta = ri(0, 5), delta = ri(1, 6), mid = Math.random() < 0.3 ? ri(1, 4) : 0;
+      num = [[alpha, j], [beta, 0]]; den = [[gamma, k], [mid, Math.max(1, k - 1)], [delta, 0]];
+      if (mid && k - 1 === 0) den = [[gamma, k], [delta, 0]];
+    } else {
+      const k = pick([1, 1, 2]), up = Math.random() < 0.3 ? 1 : 0;
+      num = [[alpha, k + up], [ri(-3, 5), 0]]; den = [[gamma, k], [ri(1, 6), 0]];
+      if (num[0][0] / den[0][0] === 1 && !up) num[0][0]++;
+      while (polyVal(num, start) <= 0) start++;
+    }
+    const j = num[0][1], k = den[0][1], d = k - j;
+    const A = num[0][0], G = den[0][0];
+    const termTex = `\\frac{${polyTex(num)}}{${polyTex(den)}}`;
+    const P = { fam: "rational-" + kind, termTex, start, la: (x) => Math.log(polyVal(num, x) / polyVal(den, x)), num, den,
+      lim: d > 0 ? V("0", 0) : d === 0 ? Q(A, G) : INF, verdict: d >= 2 ? "conv" : "div",
+      at: (n) => { const t = Q(polyVal(num, n), polyVal(den, n)); return t; },
+      hint: "Top and bottom are polynomials in n. Compare the highest powers." };
+    if (d <= 0) P.limWhy = d === 0 ? "Same highest power on top and bottom, so the limit is the ratio of the leading coefficients." : "The top has the higher power, so the terms grow without bound.";
+    P.limWrongs = [Q(G, A), Q(A)];
+    P.tests = {
+      ratio: ratioOne(P, `${K("L = 1")} for every rational function of n, so the Ratio Test can't decide.`),
+      p: { status: "no", why: `It isn't exactly a constant over ${K("n^p")}, so it isn't a p-series. It behaves like one, though: that's a job for a comparison test.` },
+    };
+    P.tests.ratio.steps = [{ say: "The ratio of two neighboring terms of a rational function goes to 1:", math: `\\lim_{n\\to\\infty}\\left|\\frac{a_{n+1}}{a_{n}}\\right| = 1` }, { say: "L = 1, so the Ratio Test can't decide." }];
+    if (d >= 1) {
+      const bTex = d === 1 ? "\\frac{1}{n}" : `\\frac{1}{n^{${d}}}`;
+      const bConv = d >= 2, bWhy = bConv ? `p-series, p = ${d} > 1` : "the harmonic series";
+      const expList = [d + 1, d + 2, d - 1, k, j, 0.5].filter((e) => e !== d && e > 0);
+      const seen = new Set();
+      const wrongBs = expList.filter((e) => (seen.has(e) ? false : seen.add(e))).slice(0, 3).map((e) => ({ b: e === 0.5 ? "\\frac{1}{\\sqrt{n}}" : e === 1 ? "\\frac{1}{n}" : `\\frac{1}{n^{${e}}}`, big: e > d }));
+      const work = `\\lim_{n\\to\\infty} \\frac{${d === 0 ? "" : powN(d)}\\left(${polyTex(num)}\\right)}{${polyTex(den)}}`;
+      P.tests.lct = lctRec(P, { b: bTex, bConv, bWhy, L: Q(A, G), work, wrongBs });
+      // direct comparison, only for c/(g n^k + delta)
+      if (kind === "r1") {
+        const delta = den[1][0];
+        const cb = A === G ? bTex : `\\frac{${A}}{${G === 1 ? "" : G}${powN(k)}}`;
+        const usefulLe = delta > 0 && k >= 2, usefulGe = delta < 0 && k === 1;
+        if (usefulLe) P.tests.dct = dctRec(P, { b: cb, dir: "le", bConv: true, bWhy: `p-series, p = ${k} > 1`, reason: "Adding to the bottom makes the fraction smaller.", useless: { b: A === G ? "\\frac{1}{n}" : `\\frac{${A}}{${G === 1 ? "" : G}n}`, dir: "le", bConv: false } });
+        else if (usefulGe) P.tests.dct = dctRec(P, { b: cb, dir: "ge", bConv: false, bWhy: "the harmonic series, times a constant", reason: "Subtracting from the bottom makes the fraction bigger.", from: start, useless: { b: A === G ? "\\frac{1}{n^{2}}" : `\\frac{${A}}{${G === 1 ? "" : G}n^{2}}`, dir: "ge", bConv: true } });
+        else if (delta > 0) P.tests.dct = { status: "no", tempting: true, why: `The easy comparison is ${K(`a_n \\le ${cb}`)}, but ${K(`\\sum ${cb}`)} diverges. Smaller than a divergent series tells you nothing. Use the Limit Comparison Test.` };
+        else P.tests.dct = { status: "no", tempting: true, why: `The easy comparison is ${K(`a_n \\ge ${cb}`)}, but ${K(`\\sum ${cb}`)} converges. Bigger than a convergent series tells you nothing. Use the Limit Comparison Test.` };
+      } else P.tests.dct = { status: "slow", why: "There's no easy comparison: the extra terms make the inequality hard to pin down. The Limit Comparison Test handles this kind of series." };
+      P.cmp = { b: bTex, conv: bConv, why: bWhy };
+    } else {
+      P.tests.lct = { status: "slow", why: "The terms don't even go to 0. The nth Term Test settles it right away." };
+      P.tests.dct = { status: "slow", why: "The terms don't even go to 0. The nth Term Test settles it right away." };
+      P.tests.integral = { status: "slow", why: "The terms don't even go to 0. The nth Term Test settles it right away." };
+    }
+    return P;
+  }
+
+  // Ratio Test family
+  function famRatio(kind) {
+    kind = kind || pick(["kfact", "factk", "poly_k", "k_poly", "fact_nn", "sq_2n", "2n_sq", "poly_fact"]);
+    const k = ri(2, 5), m = ri(1, 3);
+    const kq = Q(k);
+    const P = { fam: "ratio-" + kind, start: 1, hint: "Look for factorials or n in an exponent. Those point to the Ratio Test." };
+    let L, setup, simp;
+    const nm = powN(m), n1m = m === 1 ? "(n+1)" : `(n+1)^{${m}}`;
+    switch (kind) {
+      case "kfact": P.termTex = `\\frac{${k}^{n}}{n!}`; P.la = (x) => x * Math.log(k) - lfact(x); P.lim = V("0", 0); L = V("0", 0);
+        setup = `\\frac{a_{n+1}}{a_{n}} = \\frac{${k}^{n+1}}{(n+1)!} \\cdot \\frac{n!}{${k}^{n}} = \\frac{${k}}{n+1}`; simp = `\\frac{${k}}{n+1}`; P.limWhy = "The factorial eventually outgrows the power."; break;
+      case "factk": P.termTex = `\\frac{n!}{${k}^{n}}`; P.la = (x) => lfact(x) - x * Math.log(k); P.lim = INF; L = INF;
+        setup = `\\frac{a_{n+1}}{a_{n}} = \\frac{(n+1)!}{${k}^{n+1}} \\cdot \\frac{${k}^{n}}{n!} = \\frac{n+1}{${k}}`; simp = `\\frac{n+1}{${k}}`; P.limWhy = "The factorial eventually outgrows the power."; break;
+      case "poly_k": P.termTex = `\\frac{${nm}}{${k}^{n}}`; P.la = (x) => m * Math.log(x) - x * Math.log(k); P.lim = V("0", 0); L = Q(1, k);
+        setup = `\\frac{a_{n+1}}{a_{n}} = \\frac{${n1m}}{${k}^{n+1}} \\cdot \\frac{${k}^{n}}{${nm}} = \\frac{1}{${k}}\\left(\\frac{n+1}{n}\\right)^{${m}}`; simp = `\\frac{1}{${k}}\\left(\\frac{n+1}{n}\\right)^{${m}}`; P.limWhy = "Exponentials outgrow powers of n."; break;
+      case "k_poly": P.termTex = `\\frac{${k}^{n}}{${nm}}`; P.la = (x) => x * Math.log(k) - m * Math.log(x); P.lim = INF; L = kq;
+        setup = `\\frac{a_{n+1}}{a_{n}} = \\frac{${k}^{n+1}}{${n1m}} \\cdot \\frac{${nm}}{${k}^{n}} = ${k}\\left(\\frac{n}{n+1}\\right)^{${m}}`; simp = `${k}\\left(\\frac{n}{n+1}\\right)^{${m}}`; P.limWhy = "Exponentials outgrow powers of n."; break;
+      case "fact_nn": P.termTex = `\\frac{n!}{n^{n}}`; P.la = (x) => lfact(x) - x * Math.log(x); P.lim = V("0", 0); L = V("\\frac{1}{e}", 1 / Math.E);
+        setup = `\\frac{a_{n+1}}{a_{n}} = \\frac{(n+1)!}{(n+1)^{n+1}} \\cdot \\frac{n^{n}}{n!} = \\left(\\frac{n}{n+1}\\right)^{n}`; simp = `\\left(\\frac{n}{n+1}\\right)^{n}`; P.ratioWrongs = [V("e", Math.E)]; break;
+      case "sq_2n": P.termTex = `\\frac{(n!)^{2}}{(2n)!}`; P.la = (x) => 2 * lfact(x) - lfact(2 * x); P.lim = V("0", 0); L = Q(1, 4);
+        setup = `\\frac{a_{n+1}}{a_{n}} = \\frac{((n+1)!)^{2}}{(2n+2)!} \\cdot \\frac{(2n)!}{(n!)^{2}} = \\frac{(n+1)^{2}}{(2n+2)(2n+1)}`; simp = `\\frac{(n+1)^{2}}{(2n+2)(2n+1)}`; break;
+      case "2n_sq": P.termTex = `\\frac{(2n)!}{(n!)^{2}}`; P.la = (x) => lfact(2 * x) - 2 * lfact(x); P.lim = INF; L = V("4", 4);
+        setup = `\\frac{a_{n+1}}{a_{n}} = \\frac{(2n+2)!}{((n+1)!)^{2}} \\cdot \\frac{(n!)^{2}}{(2n)!} = \\frac{(2n+2)(2n+1)}{(n+1)^{2}}`; simp = `\\frac{(2n+2)(2n+1)}{(n+1)^{2}}`; break;
+      case "poly_fact": P.termTex = `\\frac{${nm}}{n!}`; P.la = (x) => m * Math.log(x) - lfact(x); P.lim = V("0", 0); L = V("0", 0);
+        setup = `\\frac{a_{n+1}}{a_{n}} = \\frac{${n1m}}{(n+1)!} \\cdot \\frac{n!}{${nm}} = \\frac{${m === 1 ? "1" : m === 2 ? "n+1" : "(n+1)^{2}"}}{${m === 1 ? "n" : nm}}`; simp = `\\frac{${m === 1 ? "1" : m === 2 ? "n+1" : "(n+1)^{2}"}}{${m === 1 ? "n" : nm}}`; P.limWhy = "The factorial outgrows any power of n."; break;
+    }
+    if (kind === "2n_sq") P.limWhy = "Each term is close to 4 times the one before, so the terms grow without bound.";
+    P.verdict = L.num < 1 ? "conv" : "div";
+    P.at = (n) => ({ tex: "", num: Math.exp(P.la(n)) });
+    if (kind === "poly_k") P.at = (n) => Q(Math.pow(n, m), Math.pow(k, n));
+    if (kind === "kfact" || kind === "poly_fact") P.at = (n) => Q(kind === "kfact" ? Math.pow(k, n) : Math.pow(n, m), Math.round(Math.exp(lfact(n))));
+    P.tests = { ratio: ratioRec(P, L, setup, simp) };
+    const hasFact = /!/.test(P.termTex);
+    P.tests.integral = hasFact ? { status: "no", why: `${K("n!")} only makes sense for whole numbers, so there's no function to integrate.` } : { status: "slow", why: "That integral takes integration by parts again and again. The Ratio Test is much quicker here." };
+    P.tests.geo = { status: "no", why: `It isn't geometric: ${K("\\frac{a_{n+1}}{a_n}")} changes with n instead of staying the same number.` };
+    P.tests.p = { status: "no", why: "It isn't a constant over a power of n, so it isn't a p-series." };
+    P.tests.dct = { status: "slow", why: "A comparison is possible but hard to set up. The Ratio Test is made for factorials and exponentials." };
+    P.tests.lct = { status: "slow", why: "There's no simple series that behaves like this one. The Ratio Test is made for factorials and exponentials." };
+    return P;
+  }
+
+  // Geometric family (positive ratio). Negative ratios are handled in makeAltGeo.
+  function famGeo(opts = {}) {
+    let p, q;
+    do { q = ri(2, 7); p = ri(1, 7); } while (p === q || gcd(p, q) !== 1);
+    if (opts.conv === true && p > q) [p, q] = [q, p];
+    if (opts.conv === false && p < q) [p, q] = [q, p];
+    if (opts.conv === undefined && Math.random() < 0.65 && p > q) [p, q] = [q, p];
+    const r = Q(p, q), c = opts.c || pick([1, 1, 2, 3, 4, 5]);
+    const form = opts.form || pick(["g1", "g1", "g2", "g3", ...(p === 1 ? ["g4"] : [])]);
+    let start = pick([0, 1]), termTex, scale;   // term = scale * r^n
+    const rt = `\\left(\\frac{${p}}{${q}}\\right)^{n}`;
+    if (form === "g1") { termTex = (c === 1 ? "" : c) + rt; scale = Q(c); }
+    else if (form === "g2") { termTex = `\\frac{${c === 1 ? "" : c + " \\cdot "}${p}^{n}}{${q}^{n}}`; scale = Q(c); }
+    else if (form === "g3") { termTex = `\\frac{${p}^{n+1}}{${q}^{n}}`; scale = Q(p); start = 1; }
+    else { termTex = `\\frac{${c}}{${q}^{n}}`; scale = Q(c); }
+    const first = qmul(scale, Q(Math.pow(p, start), Math.pow(q, start)));
+    const P = { fam: "geo-" + form, termTex, start, la: (x) => Math.log(scale.num) + x * Math.log(p / q), lim: p < q ? V("0", 0) : INF, verdict: p < q ? "conv" : "div",
+      geo: { first, r, scale }, decreasing: p < q,
+      at: (n) => qmul(scale, Q(Math.pow(p, n), Math.pow(q, n))),
+      hint: "n is only in the exponent, with the same base each time. What kind of series is that?" };
+    P.limWhy = p < q ? "The base is less than 1, so its powers shrink to 0." : "The base is more than 1, so its powers grow without bound.";
+    P.tests = {
+      geo: geoRec(first, r, termTex, start, false),
+      ratio: ratioRec(P, r, `\\frac{a_{n+1}}{a_{n}} = \\frac{${p}^{n+1}}{${q}^{n+1}} \\cdot \\frac{${q}^{n}}{${p}^{n}} = \\frac{${p}}{${q}}`, `\\frac{${p}}{${q}}`),
+      integral: { status: "slow", why: "That would work, but it's the long way around. It's geometric, so use the Geometric Series Test." },
+      dct: { status: "slow", why: "It's already geometric, so there's nothing simpler to compare it with." },
+      lct: { status: "slow", why: "It's already geometric, so there's nothing simpler to compare it with." },
+      p: { status: "no", tempting: true, why: `n is in the exponent, not the base. A p-series looks like ${K("\\frac{1}{n^{p}}")}; this one is geometric.` },
+    };
+    return P;
+  }
+
+  // Integral Test family
+  function famIntegral(kind) {
+    kind = kind || pick(["nlnn", "nln2", "lnn_n", "n_n2", "inv_n2p1", "nexp", "n2n", "e1n", "atan", "nsqrtln"]);
+    const P = { fam: "int-" + kind, start: 1, lim: V("0", 0), hint: "Picture f(x). Does it have an antiderivative you know?" };
+    const pl = (s) => s;
+    let o;
+    switch (kind) {
+      case "nlnn": P.termTex = "\\frac{1}{n\\ln n}"; P.start = 2; P.la = (x) => -Math.log(x * Math.log(x)); P.verdict = "div";
+        o = { f: "\\frac{1}{x\\ln x}", lower: 2, anti: "\\ln(\\ln x)", val: INF, wrongs: [V("\\frac{1}{\\ln 2}", 1 / Math.LN2), Q(1, 2), V("1", 1), V("\\ln 2", Math.LN2)], decWhy: "the bottom grows" };
+        P.tests = { dct: { status: "no", tempting: true, why: `The easy comparison is ${K("\\frac{1}{n \\ln n} \\le \\frac{1}{n}")}, but ${K("\\sum \\frac{1}{n}")} diverges. Smaller than a divergent series tells you nothing.` },
+          lct: { status: "no", why: `Comparing with ${K("\\frac{1}{n}")} gives ${K("\\lim \\frac{1}{\\ln n} = 0")}, so the Limit Comparison Test can't decide.` } };
+        P.at = (n) => ({ tex: `\\frac{1}{${n}\\ln ${n}}`, num: 1 / (n * Math.log(n)) }); P.decreasing = true; break;
+      case "nln2": P.termTex = "\\frac{1}{n(\\ln n)^{2}}"; P.start = 2; P.la = (x) => -Math.log(x * Math.log(x) ** 2); P.verdict = "conv";
+        o = { f: "\\frac{1}{x(\\ln x)^{2}}", lower: 2, anti: "-\\frac{1}{\\ln x}", val: V("\\frac{1}{\\ln 2}", 1 / Math.LN2), wrongs: [INF, V("\\ln 2", Math.LN2), Q(1, 2), V("-\\frac{1}{\\ln 2}", -1 / Math.LN2)], decWhy: "the bottom grows" };
+        P.tests = { dct: { status: "no", tempting: true, why: `The easy comparison is ${K("a_n \\le \\frac{1}{n}")}, but ${K("\\sum \\frac{1}{n}")} diverges. Smaller than a divergent series tells you nothing.` } };
+        P.at = (n) => ({ tex: `\\frac{1}{${n}(\\ln ${n})^{2}}`, num: 1 / (n * Math.log(n) ** 2) }); P.decreasing = true; break;
+      case "nsqrtln": P.termTex = "\\frac{1}{n\\sqrt{\\ln n}}"; P.start = 2; P.la = (x) => -Math.log(x * Math.sqrt(Math.log(x))); P.verdict = "div";
+        o = { f: "\\frac{1}{x\\sqrt{\\ln x}}", lower: 2, anti: "2\\sqrt{\\ln x}", val: INF, wrongs: [V("2\\sqrt{\\ln 2}", 2 * Math.sqrt(Math.LN2)), V("1", 1), Q(1, 2), V("\\frac{1}{\\sqrt{\\ln 2}}", 1 / Math.sqrt(Math.LN2))], decWhy: "the bottom grows" };
+        P.tests = { dct: { status: "no", tempting: true, why: `The easy comparison is ${K("a_n \\le \\frac{1}{n}")}, but ${K("\\sum \\frac{1}{n}")} diverges. Smaller than a divergent series tells you nothing.` } };
+        P.at = (n) => ({ tex: `\\frac{1}{${n}\\sqrt{\\ln ${n}}}`, num: 1 / (n * Math.sqrt(Math.log(n))) }); P.decreasing = true; break;
+      case "lnn_n": P.termTex = "\\frac{\\ln n}{n}"; P.start = 2; P.la = (x) => Math.log(Math.log(x) / x); P.verdict = "div";
+        o = { f: "\\frac{\\ln x}{x}", lower: 2, anti: "\\frac{(\\ln x)^{2}}{2}", val: INF, wrongs: [V("\\frac{(\\ln 2)^{2}}{2}", Math.LN2 ** 2 / 2), V("1", 1), Q(1, 2), V("\\ln 2", Math.LN2)], decFrom: 3, decWhy: "eventually decreasing is enough" };
+        P.tests = { dct: dctRec(P, { b: "\\frac{1}{n}", dir: "ge", bConv: false, bWhy: "the harmonic series", from: 3, reason: `For ${K("n \\ge 3")}, ${K("\\ln n > 1")}.`, useless: { b: "\\frac{1}{n^{2}}", dir: "ge", bConv: true } }) };
+        P.decreasing = false; break;
+      case "n_n2": { const a = ri(1, 4); P.termTex = `\\frac{${a === 1 ? "" : a}n}{n^{2}+1}`; P.la = (x) => Math.log(a * x / (x * x + 1)); P.verdict = "div";
+        o = { f: `\\frac{${a === 1 ? "" : a}x}{x^{2}+1}`, lower: 1, anti: `${Q(a, 2).num === 1 ? "" : Q(a, 2).tex}\\ln(x^{2}+1)`, val: INF, wrongs: [V(`${Q(a, 2).num === 1 ? "" : Q(a, 2).tex}\\ln 2`, a / 2 * Math.LN2), Q(a, 2), Q(a), V("0", 0)].filter((v) => v.num !== Infinity), decWhy: "it peaks at x = 1, then falls" };
+        P.tests = { lct: lctRec(P, { b: "\\frac{1}{n}", bConv: false, bWhy: "the harmonic series", L: Q(a), work: `\\lim_{n\\to\\infty} \\frac{${a === 1 ? "" : a}n^{2}}{n^{2}+1}`, wrongBs: [{ b: "\\frac{1}{n^{2}}", big: true }, { b: "\\frac{1}{n^{3}}", big: true }, { b: "\\frac{1}{\\sqrt{n}}", big: false }] }),
+          dct: { status: "no", tempting: true, why: `The easy comparison is ${K(`a_n \\le \\frac{${a}}{n}`)}, but that series diverges. Smaller than a divergent series tells you nothing.` } };
+        P.at = (n) => Q(a * n, n * n + 1); P.decreasing = true; P.cmp = { b: "\\frac{1}{n}", conv: false, why: "the harmonic series" }; break; }
+      case "inv_n2p1": P.termTex = "\\frac{1}{n^{2}+1}"; P.la = (x) => -Math.log(x * x + 1); P.verdict = "conv";
+        o = { f: "\\frac{1}{x^{2}+1}", lower: 1, anti: "\\arctan x", val: V("\\frac{\\pi}{4}", Math.PI / 4), wrongs: [INF, V("\\frac{\\pi}{2}", Math.PI / 2), V("1", 1), V("\\frac{\\pi}{3}", Math.PI / 3)], decWhy: "the bottom grows" };
+        P.tests = { dct: dctRec(P, { b: "\\frac{1}{n^{2}}", dir: "le", bConv: true, bWhy: "p-series, p = 2 > 1", reason: "Adding 1 to the bottom makes the fraction smaller.", useless: { b: "\\frac{1}{n}", dir: "le", bConv: false } }),
+          lct: lctRec(P, { b: "\\frac{1}{n^{2}}", bConv: true, bWhy: "p-series, p = 2 > 1", L: V("1", 1), work: "\\lim_{n\\to\\infty} \\frac{n^{2}}{n^{2}+1}", wrongBs: [{ b: "\\frac{1}{n}", big: false }, { b: "\\frac{1}{n^{3}}", big: true }, { b: "\\frac{1}{\\sqrt{n}}", big: false }] }) };
+        P.at = (n) => Q(1, n * n + 1); P.decreasing = true; P.cmp = { b: "\\frac{1}{n^{2}}", conv: true, why: "p-series, p = 2 > 1" }; break;
+      case "nexp": P.termTex = "n e^{-n^{2}}"; P.la = (x) => Math.log(x) - x * x; P.verdict = "conv";
+        o = { f: "x e^{-x^{2}}", lower: 1, anti: "-\\frac{1}{2}e^{-x^{2}}", val: V("\\frac{1}{2e}", 1 / (2 * Math.E)), wrongs: [INF, V("\\frac{1}{e}", 1 / Math.E), V("\\frac{e}{2}", Math.E / 2), Q(1, 2)], decWhy: `${K("f'(x) = e^{-x^{2}}(1 - 2x^{2}) < 0")}` };
+        P.tests = { ratio: ratioRec(P, V("0", 0), "\\frac{a_{n+1}}{a_{n}} = \\frac{(n+1)e^{-(n+1)^{2}}}{n e^{-n^{2}}} = \\frac{n+1}{n}\\,e^{-(2n+1)}", "\\frac{n+1}{n}\\,e^{-(2n+1)}") };
+        P.at = (n) => ({ tex: `${n}e^{-${n * n}}`, num: n * Math.exp(-n * n) }); P.decreasing = true; P.limWhy = `${K("e^{n^2}")} grows much faster than n.`; break;
+      case "n2n": P.termTex = "\\frac{1}{n^{2}+n}"; P.la = (x) => -Math.log(x * x + x); P.verdict = "conv";
+        o = { f: "\\frac{1}{x^{2}+x}", lower: 1, anti: "\\ln\\left(\\frac{x}{x+1}\\right)", val: V("\\ln 2", Math.LN2), wrongs: [INF, Q(1, 2), V("1", 1), V("-\\ln 2", -Math.LN2)], decWhy: "the bottom grows" };
+        P.tests = { dct: dctRec(P, { b: "\\frac{1}{n^{2}}", dir: "le", bConv: true, bWhy: "p-series, p = 2 > 1", reason: "Adding n to the bottom makes the fraction smaller.", useless: { b: "\\frac{1}{n}", dir: "le", bConv: false } }),
+          lct: lctRec(P, { b: "\\frac{1}{n^{2}}", bConv: true, bWhy: "p-series, p = 2 > 1", L: V("1", 1), work: "\\lim_{n\\to\\infty} \\frac{n^{2}}{n^{2}+n}", wrongBs: [{ b: "\\frac{1}{n}", big: false }, { b: "\\frac{1}{n^{3}}", big: true }] }) };
+        P.at = (n) => Q(1, n * n + n); P.decreasing = true; P.cmp = { b: "\\frac{1}{n^{2}}", conv: true, why: "p-series, p = 2 > 1" }; break;
+      case "e1n": P.termTex = "\\frac{e^{1/n}}{n^{2}}"; P.la = (x) => 1 / x - 2 * Math.log(x); P.verdict = "conv";
+        o = { f: "\\frac{e^{1/x}}{x^{2}}", lower: 1, anti: "-e^{1/x}", val: V("e - 1", Math.E - 1), wrongs: [INF, V("e", Math.E), V("1", 1), V("1 - e", 1 - Math.E)], decWhy: "the top shrinks and the bottom grows" };
+        P.tests = { dct: dctRec(P, { b: "\\frac{e}{n^{2}}", dir: "le", bConv: true, bWhy: "p-series (times e), p = 2 > 1", reason: `${K("e^{1/n} \\le e")} for ${K("n \\ge 1")}.`, useless: { b: "\\frac{e}{n}", dir: "le", bConv: false } }),
+          lct: lctRec(P, { b: "\\frac{1}{n^{2}}", bConv: true, bWhy: "p-series, p = 2 > 1", L: V("1", 1), work: "\\lim_{n\\to\\infty} e^{1/n} = e^{0}", wrongBs: [{ b: "\\frac{1}{n}", big: false }, { b: "\\frac{1}{n^{3}}", big: true }] }) };
+        P.at = (n) => ({ tex: `\\frac{e^{1/${n}}}{${n * n}}`, num: Math.exp(1 / n) / (n * n) }); P.decreasing = true; break;
+      case "atan": P.termTex = "\\frac{\\arctan n}{n^{2}+1}"; P.la = (x) => Math.log(Math.atan(x) / (x * x + 1)); P.verdict = "conv";
+        o = { f: "\\frac{\\arctan x}{x^{2}+1}", lower: 1, anti: "\\frac{(\\arctan x)^{2}}{2}", val: V("\\frac{3\\pi^{2}}{32}", 3 * Math.PI ** 2 / 32), wrongs: [INF, V("\\frac{\\pi^{2}}{8}", Math.PI ** 2 / 8), V("\\frac{\\pi^{2}}{32}", Math.PI ** 2 / 32), V("\\frac{\\pi}{4}", Math.PI / 4)], decWhy: "the bottom grows much faster than the top" };
+        P.tests = { dct: dctRec(P, { b: "\\frac{\\pi}{2n^{2}}", dir: "le", bConv: true, bWhy: "p-series (times π/2), p = 2 > 1", reason: `${K("\\arctan n < \\frac{\\pi}{2}")}, and adding 1 to the bottom makes it smaller.`, useless: { b: "\\frac{\\pi}{2n}", dir: "le", bConv: false } }) };
+        P.decreasing = true; P.at = (n) => ({ tex: "", num: Math.atan(n) / (n * n + 1) }); break;
+    }
+    P.tests.integral = intRec(P, o);
+    if (!P.tests.ratio) { P.tests.ratio = ratioOne(P, `${K("L = 1")} here, so the Ratio Test can't decide. Logs, roots and powers of n always give L = 1.`); P.tests.ratio.steps = [{ say: "The ratio of neighboring terms goes to 1:", math: "\\lim_{n\\to\\infty}\\left|\\frac{a_{n+1}}{a_{n}}\\right| = 1" }, { say: "L = 1, so the Ratio Test can't decide." }]; }
+    P.tests.p = P.tests.p || { status: "no", why: `It isn't just a constant over ${K("n^p")}, so it isn't a p-series.` };
+    if (!P.at) P.at = (n) => ({ tex: "", num: Math.exp(P.la(n)) });
+    return P;
+  }
+
+  // 1 / ln n
+  function famLnInv() {
+    const P = { fam: "lninv", termTex: "\\frac{1}{\\ln n}", start: 2, la: (x) => -Math.log(Math.log(x)), lim: V("0", 0), verdict: "div", decreasing: true,
+      at: (n) => ({ tex: `\\frac{1}{\\ln ${n}}`, num: 1 / Math.log(n) }), hint: "ln n grows slower than n. What does that say about 1/ln n compared with 1/n?" };
+    P.tests = {
+      dct: dctRec(P, { b: "\\frac{1}{n}", dir: "ge", bConv: false, bWhy: "the harmonic series", from: 2, reason: `${K("\\ln n < n")}, so flipping makes ${K("\\frac{1}{\\ln n} > \\frac{1}{n}")}.`, useless: { b: "\\frac{1}{n^{2}}", dir: "ge", bConv: true } }),
+      lct: { status: "no", why: `Comparing with ${K("\\frac{1}{n}")} gives ${K("\\lim \\frac{n}{\\ln n} = \\infty")}, so the Limit Comparison Test can't decide (it needs a positive, finite limit).` },
+      integral: { status: "no", why: `${K("\\int \\frac{1}{\\ln x}\\,dx")} has no antiderivative you can write down.` },
+      ratio: ratioOne(P, `${K("L = 1")}, so the Ratio Test can't decide.`),
+      p: { status: "no", why: "There's a log on the bottom, not a power of n, so it isn't a p-series." },
+    };
+    P.tests.ratio.steps = [{ say: "The ratio of neighboring terms goes to 1:", math: "\\lim_{n\\to\\infty}\\frac{\\ln n}{\\ln(n+1)} = 1" }, { say: "L = 1, so the Ratio Test can't decide." }];
+    return P;
+  }
+
+  // Comparison family (things only a comparison settles, plus a few)
+  function famCompare(kind) {
+    kind = kind || pick(["sin2", "cosplus", "expplus", "expminus", "sqrtplus", "lnn3"]);
+    const P = { fam: "cmp-" + kind, start: 1, lim: V("0", 0), hint: "Squeeze it: what simple series is it always bigger or smaller than?" };
+    const bounce = {
+      lct: { status: "no", why: `The ratio ${K("\\frac{a_n}{b_n}")} keeps bouncing up and down, so its limit doesn't exist. The Limit Comparison Test can't decide.` },
+      integral: { status: "no", why: "f(x) wiggles up and down, so it isn't decreasing. The Integral Test doesn't apply." },
+      ratio: { status: "no", tempting: true, why: `${K("\\frac{a_{n+1}}{a_n}")} keeps bouncing around, so L doesn't exist. The Ratio Test can't decide.` },
+      p: { status: "no", why: "The sine or cosine on top means it isn't a p-series. But it's trapped near one: compare." },
+    };
+    switch (kind) {
+      case "sin2": { const k = pick([2, 3]), fn = pick(["\\sin", "\\cos"]); const bk = `\\frac{1}{n^{${k}}}`;
+        P.termTex = `\\frac{${fn}^{2} n}{n^{${k}}}`; P.la = (x) => Math.log((fn === "\\sin" ? Math.sin(x) : Math.cos(x)) ** 2) - k * Math.log(x); P.verdict = "conv";
+        P.tests = { ...bounce, dct: dctRec(P, { b: bk, dir: "le", bConv: true, bWhy: `p-series, p = ${k} > 1`, reason: `${K(`0 \\le ${fn}^{2} n \\le 1`)}.`, useless: { b: "\\frac{1}{n}", dir: "le", bConv: false } }) }; P.decreasing = false; break; }
+      case "cosplus": { const c = pick([2, 3]), fn = pick(["\\cos", "\\sin"]), root = Math.random() < 0.4;
+        const den = root ? "\\sqrt{n}" : "n";
+        P.termTex = `\\frac{${c} + ${fn} n}{${den}}`; P.la = (x) => Math.log(c + (fn === "\\cos" ? Math.cos(x) : Math.sin(x))) - (root ? 0.5 : 1) * Math.log(x); P.verdict = "div";
+        const bb = `\\frac{${c - 1 === 1 ? 1 : c - 1}}{${den}}`;
+        P.tests = { ...bounce, dct: dctRec(P, { b: bb, dir: "ge", bConv: false, bWhy: root ? "p-series, p = 1/2 ≤ 1" : "the harmonic series, times a constant", reason: `${K(`${fn} n \\ge -1`)}, so the top is at least ${c - 1}.`, useless: { b: `\\frac{${c + 1}}{${den}}`, dir: "le", bConv: false } }) }; P.decreasing = false; break; }
+      case "expplus": { const k = ri(2, 4), extra = pick(["n", "n^{2}", "1", "5"]);
+        const ev = (x) => (extra === "n" ? x : extra === "n^{2}" ? x * x : +extra);
+        P.termTex = `\\frac{1}{${k}^{n} + ${extra}}`; P.la = (x) => -Math.log(Math.pow(k, x) + ev(x)); P.verdict = "conv";
+        const bb = `\\frac{1}{${k}^{n}}`;
+        P.tests = {
+          dct: dctRec(P, { b: bb, dir: "le", bConv: true, bWhy: `geometric, r = 1/${k} < 1`, reason: "Adding to the bottom makes the fraction smaller.", useless: { b: "\\frac{1}{n}", dir: "le", bConv: false } }),
+          lct: lctRec(P, { b: bb, bConv: true, bWhy: `geometric, r = 1/${k} < 1`, L: V("1", 1), work: `\\lim_{n\\to\\infty} \\frac{${k}^{n}}{${k}^{n} + ${extra}}`, wrongBs: [{ b: "\\frac{1}{n}", big: false }, { b: "\\frac{1}{n^{2}}", big: false }, { b: `\\frac{1}{${k + 1}^{n}}`, big: true }] }),
+          ratio: ratioRec(P, Q(1, k), `\\frac{a_{n+1}}{a_{n}} = \\frac{${k}^{n} + ${extra}}{${k}^{n+1} + ${extra.replace(/n/g, "(n+1)")}}`, `\\frac{${k}^{n} + ${extra}}{${k}^{n+1} + ${extra.replace(/n/g, "(n+1)")}}`),
+          geo: { status: "no", tempting: true, why: `The ${K("+ " + extra)} on the bottom breaks the pattern, so it isn't geometric. It's close to one, though: compare with ${K(bb)}.` },
+          integral: { status: "slow", why: "That integral is hard to do by hand. Compare it with a geometric series instead." },
+          p: { status: "no", why: "n is in an exponent, so it isn't a p-series." } };
+        P.at = (n) => Q(1, Math.pow(k, n) + ev(n)); P.decreasing = true; P.cmp = { b: bb, conv: true, why: `geometric, r = 1/${k} < 1` }; break; }
+      case "expminus": { const k = ri(2, 4), c = ri(1, k - 1);
+        P.termTex = `\\frac{1}{${k}^{n} - ${c}}`; P.la = (x) => -Math.log(Math.pow(k, x) - c); P.verdict = "conv";
+        const bb = `\\frac{1}{${k}^{n}}`;
+        P.tests = {
+          dct: { status: "no", tempting: true, why: `The easy comparison is ${K(`a_n \\ge ${bb}`)}, but that series converges. Bigger than a convergent series tells you nothing. Use the Limit Comparison Test (or the Ratio Test).` },
+          lct: lctRec(P, { b: bb, bConv: true, bWhy: `geometric, r = 1/${k} < 1`, L: V("1", 1), work: `\\lim_{n\\to\\infty} \\frac{${k}^{n}}{${k}^{n} - ${c}}`, wrongBs: [{ b: "\\frac{1}{n}", big: false }, { b: "\\frac{1}{n^{2}}", big: false }, { b: `\\frac{1}{${k + 1}^{n}}`, big: true }] }),
+          ratio: ratioRec(P, Q(1, k), `\\frac{a_{n+1}}{a_{n}} = \\frac{${k}^{n} - ${c}}{${k}^{n+1} - ${c}}`, `\\frac{${k}^{n} - ${c}}{${k}^{n+1} - ${c}}`),
+          geo: { status: "no", tempting: true, why: `The ${K("- " + c)} on the bottom breaks the pattern, so it isn't geometric. It's close to one, though: compare with ${K(bb)}.` },
+          integral: { status: "slow", why: "That integral is hard to do by hand. Compare it with a geometric series instead." },
+          p: { status: "no", why: "n is in an exponent, so it isn't a p-series." } };
+        P.at = (n) => Q(1, Math.pow(k, n) - c); P.decreasing = true; P.cmp = { b: bb, conv: true, why: `geometric, r = 1/${k} < 1` }; break; }
+      case "sqrtplus": { const c = ri(1, 4), b = ri(1, 5);
+        P.termTex = `\\frac{${c}}{\\sqrt{n} + ${b}}`; P.la = (x) => Math.log(c / (Math.sqrt(x) + b)); P.verdict = "div";
+        const bb = "\\frac{1}{\\sqrt{n}}";
+        P.tests = {
+          lct: lctRec(P, { b: bb, bConv: false, bWhy: "p-series, p = 1/2 ≤ 1", L: Q(c), work: `\\lim_{n\\to\\infty} \\frac{${c}\\sqrt{n}}{\\sqrt{n} + ${b}}`, wrongBs: [{ b: "\\frac{1}{n}", big: true }, { b: "\\frac{1}{n^{2}}", big: true }, { b: "\\frac{1}{\\sqrt[3]{n}}", big: false }] }),
+          dct: { status: "no", tempting: true, why: `The easy comparison is ${K(`a_n \\le \\frac{${c}}{\\sqrt{n}}`)}, but that series diverges. Smaller than a divergent series tells you nothing. Use the Limit Comparison Test.` },
+          ratio: ratioOne(P, `${K("L = 1")}, so the Ratio Test can't decide.`),
+          integral: { status: "slow", why: "That integral takes a substitution and a log. The Limit Comparison Test is quicker." },
+          p: { status: "no", why: `The ${K("+ " + b)} means it isn't exactly a p-series. It behaves like ${K(bb)}, though: compare.` } };
+        P.tests.ratio.steps = [{ say: "The ratio of neighboring terms goes to 1:", math: "\\lim_{n\\to\\infty}\\left|\\frac{a_{n+1}}{a_{n}}\\right| = 1" }, { say: "L = 1, so the Ratio Test can't decide." }];
+        P.at = (n) => { const s = Math.sqrt(n); return Number.isInteger(s) ? Q(c, s + b) : { tex: `\\frac{${c}}{\\sqrt{${n}} + ${b}}`, num: c / (s + b) }; };
+        P.decreasing = true; P.cmp = { b: bb, conv: false, why: "p-series, p = 1/2 ≤ 1" }; break; }
+      case "lnn3": P.termTex = "\\frac{\\ln n}{n^{3}}"; P.start = 2; P.la = (x) => Math.log(Math.log(x)) - 3 * Math.log(x); P.verdict = "conv";
+        P.tests = {
+          dct: dctRec(P, { b: "\\frac{1}{n^{2}}", dir: "le", bConv: true, bWhy: "p-series, p = 2 > 1", reason: `${K("\\ln n < n")}, so ${K("\\frac{\\ln n}{n^{3}} < \\frac{n}{n^{3}}")}.`, useless: { b: "\\frac{1}{n}", dir: "le", bConv: false } }),
+          lct: { status: "slow", why: `There's no simple power of n that matches ${K("\\ln n")}. A direct comparison is easier.` },
+          integral: { status: "slow", why: "That integral takes integration by parts. A direct comparison is quicker." },
+          ratio: ratioOne(P, `${K("L = 1")}, so the Ratio Test can't decide.`),
+          p: { status: "no", why: "There's a log on top, so it isn't a p-series." } };
+        P.tests.ratio.steps = [{ say: "The ratio of neighboring terms goes to 1:", math: "\\lim_{n\\to\\infty}\\left|\\frac{a_{n+1}}{a_{n}}\\right| = 1" }, { say: "L = 1, so the Ratio Test can't decide." }];
+        P.at = (n) => ({ tex: `\\frac{\\ln ${n}}{${n ** 3}}`, num: Math.log(n) / n ** 3 }); P.decreasing = true; break;
+    }
+    if (kind === "sin2" || kind === "cosplus") { P.tests.ratio.steps = [{ say: "The ratio of neighboring terms keeps bouncing:", math: "\\frac{a_{n+1}}{a_{n}} \\text{ has no limit}" }]; }
+    if (!P.at) P.at = (n) => ({ tex: "", num: Math.exp(P.la(n)) });
+    return P;
+  }
+
+  // ---------- default records ----------
+  function fillDefaults(P) {
+    const t = P.tests;
+    t.nth = nthRec(P);
+    t.geo = t.geo || { status: "no", why: `It isn't geometric: ${K("\\frac{a_{n+1}}{a_n}")} isn't the same number every time.` };
+    t.p = t.p || { status: "no", why: `It isn't just a constant over ${K("n^p")}, so it isn't a p-series.` };
+    t.integral = t.integral || { status: "slow", why: "That integral would be hard to work out by hand. Try another test." };
+    t.dct = t.dct || { status: "slow", why: "There's no easy comparison here. Try another test." };
+    t.lct = t.lct || { status: "slow", why: "There's no simple series to compare with here. Try another test." };
+    t.ast = { status: "no", why: "Every term is positive, so it isn't alternating. The Alternating Series Test is for terms that switch signs." };
+    if (!t.ratio) t.ratio = { status: "slow", why: "Try another test." };
+    return P;
+  }
+
+  // ---------- turning a positive series into a problem ----------
+  function positiveProblem(P) {
+    fillDefaults(P);
+    const sumTex = SUM(P.start, P.termTex);
+    return {
+      fam: P.fam, start: P.start, termTex: P.termTex, sumTex, alt: false, la: P.la, sg: () => 1, pos: P,
+      lim: P.lim, verdict: P.verdict,
+      rounds: [{ who: "series", seriesTex: sumTex, tests: P.tests }],
+      hint: P.hint,
+    };
+  }
+
+  // Alternating: (-1)^n b_n where b_n is a positive series P
+  function altForm(P, form) {
+    const b = P.termTex;
+    const sign = form === "n1" ? "(-1)^{n+1}" : form === "cos" ? "\\cos(n\\pi)" : "(-1)^{n}";
+    if (form !== "cos" && /^\\frac\{1\}/.test(b)) return b.replace(/^\\frac\{1\}/, `\\frac{${sign}}`);
+    if (form !== "cos" && /^\\frac\{\d+\}/.test(b)) return b.replace(/^\\frac\{(\d+)\}/, (m, c) => `\\frac{${sign}\\,${c}}`);
+    return `${sign}${form === "cos" ? "\\," : ""}${/^\\frac/.test(b) ? b : `\\left(${b}\\right)`}`;
+  }
+  function altProblem(P, opts = {}) {
+    fillDefaults(P);
+    if (P.decreasing === undefined) {   // check it numerically
+      P.decreasing = true;
+      for (let n = P.start; n < P.start + 80; n++) if (!(P.la(n + 1) < P.la(n))) { P.decreasing = false; break; }
+    }
+    const form = opts.form || pick(["n", "n", "n1", "n1", "cos"]);
+    const termTex = opts.termTex || altForm(P, form);
+    const start = P.start;
+    const sumTex = SUM(start, termTex);
+    const sgn = (n) => (form === "n1" ? ((n + 1) % 2 ? -1 : 1) : n % 2 ? -1 : 1);
+    const bTerm = `b_{n} = ${P.termTex}`;
+    const lim0 = P.lim.num === 0;
+    // round 1 records, on the series itself
+    const r1 = {};
+    // nth term
+    {
+      const right = lim0 ? V("0", 0) : DNE;
+      const cands = [V("0", 0), V("1", 1), INF, DNE, ...(lim0 ? [] : [W(P.lim, `That's the limit of the size of the terms, ${K("b_n")}. The sign keeps flipping, so the terms bounce between about ${K(P.lim.tex)} and ${K("-" + P.lim.tex)}: no single limit.`)])]
+        .map((c) => (c.note ? c : W(c, lim0 ? "The size of the terms shrinks to 0, and the sign doesn't change that." : "The sign keeps flipping while the size of the terms doesn't shrink to 0.")));
+      const key = { title: "Find the limit of the terms.", ask: `\\lim_{n\\to\\infty} ${termTex} = \\ ?`, right, wrongs: chooseWrongs(right, cands) };
+      const steps = [{ say: `The size of the terms is ${K(bTerm)}, and ${K(`\\lim_{n\\to\\infty} b_{n} = ${P.lim.tex}`)}.` }];
+      if (lim0) r1.nth = { status: "no", tempting: true, why: `The terms go to 0, so the nth Term Test can't decide.`, key, verdict: "none", steps: [...steps, { say: "So the terms go to 0, and the nth Term Test can't decide." }] };
+      else r1.nth = { status: "works", key, verdict: "div", steps: [...steps, { say: `The sign flips while the size heads to ${K(P.lim.tex)}, so ${K(`\\lim a_n`)} doesn't exist. It isn't 0, so the series diverges by the nth Term Test.` }] };
+    }
+    // alternating series test
+    if (lim0 && P.decreasing) {
+      const right = V("0", 0);
+      const key = { title: "Check the size of the terms.", ask: `${bTerm}. \\quad \\lim_{n\\to\\infty} b_{n} = \\ ?`, right, wrongs: chooseWrongs(right, [V("1", 1), INF, DNE, Q(1, 2)].map((c) => W(c, "Ignore the sign: how big are the terms when n is huge?"))) };
+      r1.ast = { status: "works", key, verdict: "conv", steps: [
+        { say: `It alternates${form === "cos" ? ` (${K("\\cos(n\\pi) = (-1)^{n}")})` : ""}. The size of the terms is ${K(bTerm)}.` },
+        { say: `${K("b_n")} is decreasing, and ${K(`\\lim_{n\\to\\infty} ${P.termTex} = 0`)}.` },
+        { say: "Both conditions hold, so the series converges by the Alternating Series Test." }] };
+    } else if (!lim0) {
+      r1.ast = { status: "no", tempting: true, why: `The size of the terms, ${K(bTerm)}, goes to ${K(P.lim.tex)}, not 0, so the Alternating Series Test fails. A failed AST doesn't prove divergence by itself; the nth Term Test does that.` };
+    } else {
+      r1.ast = { status: "no", why: `The size of the terms isn't decreasing, so the Alternating Series Test doesn't apply.` };
+    }
+    // ratio test: same L as for b_n
+    const pr = P.tests.ratio;
+    if (pr.status === "works") r1.ratio = { ...pr, verdict: pr.verdict === "conv" ? "abs" : "div", steps: [...pr.steps.slice(0, -1), { say: pr.verdict === "conv" ? "L < 1, so the series converges absolutely by the Ratio Test (the absolute values make the signs drop out)." : "L > 1, so the series diverges by the Ratio Test." }] };
+    else r1.ratio = { ...pr };
+    const posOnly = { status: "no", why: "This test needs positive terms, and this series alternates. Use the Alternating Series Test, or test the absolute values." };
+    r1.p = posOnly; r1.integral = posOnly; r1.dct = posOnly; r1.lct = posOnly;
+    r1.geo = { status: "no", why: `It isn't geometric: ${K("\\frac{a_{n+1}}{a_n}")} isn't the same number every time.` };
+    if (opts.geo) r1.geo = opts.geo;
+    const verdict = !lim0 ? "div" : P.verdict === "conv" ? "abs" : "cond";
+    const absTex = SUM(start, `\\left| ${termTex} \\right| = ${SUM(start, P.termTex)}`);
+    const rounds = [{ who: "series", seriesTex: sumTex, tests: r1 }];
+    if (verdict !== "div") rounds.push({ who: "abs", seriesTex: SUM(start, P.termTex), absTex, tests: P.tests });
+    return {
+      fam: "alt-" + P.fam, start, termTex, sumTex, alt: true, la: P.la, sg: sgn, pos: P, b: P,
+      lim: lim0 ? V("0", 0) : DNE, verdict,
+      rounds, hint: lim0 ? "The signs alternate. Check the two conditions of the Alternating Series Test." : "Before anything else: do the terms go to 0?",
+    };
+  }
+
+  // Geometric with a negative ratio
+  function altGeoProblem(conv) {
+    const P = famGeo({ conv, form: "g1" });
+    const { scale, r: rp } = P.geo;
+    const p = rp.n, q = rp.d, c = scale.n;
+    const r = Q(-p, q);
+    const termTex = pick([`${c === 1 ? "" : c}\\left(-\\frac{${p}}{${q}}\\right)^{n}`, ...(c === 1 ? [`\\frac{(-${p})^{n}}{${q}^{n}}`] : [])]);
+    const first = qmul(scale, Q(Math.pow(-p, P.start), Math.pow(q, P.start)));
+    const prob = altProblem(P, { form: "n", termTex, geo: geoRec(first, r, termTex, P.start, true) });
+    prob.fam = "alt-geo";
+    prob.geo = { first, r };
+    prob.hint = "n is only in the exponent, and the base is negative. What kind of series is that?";
+    // ratio steps for the negative base
+    const rr = prob.rounds[0].tests.ratio;
+    rr.steps = [{ say: "Set up the ratio, with absolute values:", math: [`\\left|\\frac{a_{n+1}}{a_{n}}\\right| = \\left| -\\frac{${p}}{${q}} \\right| = \\frac{${p}}{${q}}`, `L = ${Q(p, q).tex}`] }, rr.steps[rr.steps.length - 1]];
+    return prob;
+  }
+
+  // ---------- picking a problem ----------
+  // Each recipe makes one problem. tags = tests that can settle it (for steering).
+  const RECIPES = [
+    { w: 3, make: () => positiveProblem(famGeo()) },
+    { w: 3, make: () => positiveProblem(famP()) },
+    { w: 4, make: () => positiveProblem(famRational()) },
+    { w: 2, make: () => positiveProblem(famRational("r3")) },
+    { w: 4, make: () => positiveProblem(famRatio()) },
+    { w: 4, make: () => positiveProblem(famIntegral()) },
+    { w: 1, make: () => positiveProblem(famLnInv()) },
+    { w: 4, make: () => positiveProblem(famCompare()) },
+    { w: 3, make: () => altProblem(famP({ p: pick([Q(1), Q(1), Q(1, 2), Q(1, 3), Q(2, 3), Q(2), Q(3), Q(3, 2)]), c: pick([1, 1, 1, 2, 3]) })) },
+    { w: 2, make: () => altProblem(famRational(pick(["r1", "r2"]))) },
+    { w: 2, make: () => altProblem(famRational("r3")) },
+    { w: 1, make: () => altProblem(famLnInv()) },
+    { w: 1, make: () => altProblem(famIntegral(pick(["nlnn", "inv_n2p1", "n_n2", "n2n"]))) },
+    { w: 1, make: () => altProblem(famRatio(pick(["poly_k", "fact_nn", "sq_2n"]))) },
+    { w: 1, make: () => altProblem(famCompare(pick(["expplus", "sqrtplus"]))) },
+    { w: 2, make: () => altGeoProblem(Math.random() < 0.75) },
+  ];
+  const TOTALW = RECIPES.reduce((s, r) => s + r.w, 0);
+  const works = (rec) => rec && rec.status === "works";
+  function anyOnce() {
+    let x = Math.random() * TOTALW;
+    for (const r of RECIPES) { x -= r.w; if (x < 0) return r.make(); }
+    return RECIPES[0].make();
+  }
+  // every round must have at least one test that settles it
+  function anyProblem() {
+    for (let i = 0; i < 50; i++) {
+      const p = anyOnce();
+      if (p.rounds.every((r) => Object.values(r.tests).some(works))) return p;
+    }
+    return positiveProblem(famGeo());
+  }
+
+  // Can the student finish this problem using only the tests they've checked?
+  function solvable(prob, on, absOn) {
+    const r1 = prob.rounds[0].tests;
+    const ok1 = on.filter((t) => works(r1[t]));
+    if (!ok1.length) return false;
+    if (prob.alt && absOn && prob.rounds[1]) {
+      // using the AST in round 1 leads to round 2, so round 2 must be doable too
+      if (ok1.includes("ast") && !on.some((t) => works(prob.rounds[1].tests[t]))) return false;
+    }
+    if (prob.alt && prob.rounds[1] && !absOn && ok1.every((t) => t === "ast")) return true;
+    return true;
+  }
+  function make(on, absOn, last) {
+    on = ["nth", ...on.filter((t) => t !== "nth")];
+    const nthOnly = on.length === 1;
+    // aim at one of the checked tests, so each gets its turn
+    const weights = on.map((t) => (t === "nth" ? (nthOnly ? 1 : 0.6) : 1));
+    let x = Math.random() * weights.reduce((a, b) => a + b, 0), target = on[0];
+    for (let i = 0; i < on.length; i++) { x -= weights[i]; if (x < 0) { target = on[i]; break; } }
+    const wantDiv = Math.random() < 0.5;
+    for (let tries = 0; tries < 400; tries++) {
+      const prob = anyProblem();
+      if (last && prob.termTex === last) continue;
+      if (nthOnly) { if (tries < 300 && wantDiv !== (prob.rounds[0].tests.nth.status === "works")) continue; prob.nthOnly = true; prob.target = "nth"; return prob; }
+      if (!works(prob.rounds[0].tests[target]) && tries < 300) continue;
+      if (!solvable(prob, on, absOn)) continue;
+      prob.target = target;
+      return prob;
+    }
+    const prob = positiveProblem(famGeo()); prob.target = "geo"; return prob;
+  }
+
+  // ---------- extras for the solution ----------
+  function geoSum(prob) {
+    const g = prob.geo || (prob.pos && prob.pos.geo);
+    if (!g || Math.abs(g.r.num) >= 1) return null;
+    const S = qdiv(g.first, qsub(Q(1), g.r));
+    return { first: g.first, r: g.r, S, steps: [
+      { say: `First term (n = ${prob.start}): ${K(`a = ${g.first.tex}`)}. Ratio: ${K(`r = ${g.r.tex}`)}.` },
+      { say: "Sum of a convergent geometric series:", math: [`S = \\frac{a}{1 - r} = \\frac{${g.first.tex}}{1 - \\left(${g.r.tex}\\right)}`, `S = ${S.tex}${approxTex(S)}`] },
+    ] };
+  }
+  function errorBound(prob, N = 5) {
+    if (!prob.alt || prob.verdict === "div" || !works(prob.rounds[0].tests.ast)) return null;
+    const P = prob.b, nNext = prob.start + N, b = P.at(nNext);
+    const last = prob.start + N - 1;
+    const tex = b.tex || "";
+    return { N, nNext, b, steps: [
+      { say: `Add the first ${N} terms (n = ${prob.start} to ${last}): that's ${K(`S_{${N}}`)}.` },
+      { say: "For an alternating series that passes the AST, the error is no bigger than the first term you left out:", math: `|\\text{error}| \\le b_{${nNext}} = ${tex ? tex + " " : ""}${b.num < 0.0005 ? "< 0.001" : "\\approx " + d3(b.num)}` },
+    ] };
+  }
+
+  // KaTeX inline (the browser has katex; Node tests use a stand-in)
+  function K(t) { return root.katex ? root.katex.renderToString(t, { throwOnError: false }) : `$${t}$`; }
+
+  const API = { TESTS, NAME, VERB, make, anyProblem, RECIPES, famP, famRational, famRatio, famGeo, famIntegral, famCompare, famLnInv, positiveProblem, altProblem, altGeoProblem, geoSum, errorBound, d3, Q, V, sameV, shuffle, pick, works, solvable };
+  if (typeof module !== "undefined" && module.exports) module.exports = API;
+  else root.SERIES = API;
+})(typeof window !== "undefined" ? window : globalThis);
+
+</script>
+<script>
+(() => {
+  "use strict";
+  const S = window.SERIES;
+  const $ = (id) => document.getElementById(id);
+  const K = (t) => katex.renderToString(t, { throwOnError: false });
+  const KS = (t) => katex.renderToString("\\displaystyle " + t, { throwOnError: false });
+  const KD = (t) => katex.renderToString(t, { throwOnError: false, displayMode: true });
+  const NAME = S.NAME;
+
+  // What each test says, for wrong conclusions, hints and the rules card
+  const RULE = {
+    nth: "If the terms don't go to 0, the series diverges. If they do go to 0, the nth Term Test can't decide.",
+    geo: `It converges when ${K("|r| < 1")} and diverges when ${K("|r| \\ge 1")}.`,
+    p: `${K("\\sum \\frac{1}{n^{p}}")} converges when ${K("p > 1")} and diverges when ${K("p \\le 1")}.`,
+    integral: "A finite integral means the series converges. An infinite integral means it diverges.",
+    dct: "Smaller than a convergent series: converges. Bigger than a divergent series: diverges.",
+    lct: `When ${K("0 < L < \\infty")}, the series does whatever ${K("\\sum b_n")} does.`,
+    ast: `If the size of the terms, ${K("b_n")}, decreases to 0, the series converges.`,
+    ratio: `${K("L < 1")}: converges (absolutely). ${K("L > 1")}: diverges. ${K("L = 1")}: can't decide.`,
+    abs: `If ${K("\\sum |a_n|")} converges, the series converges absolutely. If ${K("\\sum |a_n|")} diverges but the series itself converges, it converges conditionally.`,
+  };
+  const KEYHINT = {
+    nth: "Divide the top and bottom by the highest power of n, or ask which part grows fastest.",
+    geo: "r is what you multiply by to get from one term to the next. Write out the first two terms and divide.",
+    p: `Rewrite the bottom as one power of n. Roots are fractional powers: ${K("\\sqrt{n} = n^{1/2}")}, ${K("n\\sqrt{n} = n^{3/2}")}.`,
+    integral: "Find an antiderivative, plug in the bottom bound, and let the top bound go to infinity.",
+    dct: "Make the term simpler by dropping or bounding a piece. Then ask: is the simple series bigger or smaller, and does it converge?",
+    lct: "Keep only the biggest power on top and the biggest on the bottom. That's the series it acts like.",
+    ast: "Ignore the sign. How big are the terms when n is huge?",
+    ratio: `Write ${K("a_{n+1}")} over ${K("a_n")}, flip and multiply, cancel, then let n get huge.`,
+  };
+
+  // ----- state -----
+  let current = null, answered = false, stage = "test", round = 0, chosen = null, clean = true, problemCount = 0, lastTerm = null;
+  const stats = { correct: 0, attempted: 0, streak: 0 };
+  const testsOn = () => [...document.querySelectorAll('input[name="test"]:checked')].map((b) => b.value);
+  const absOn = () => $("absOn").checked;
+  const works = (r) => r && r.status === "works";
+  const rec = () => current.rounds[round].tests[chosen];
+
+  function newProblem() {
+    current = S.make(testsOn(), absOn(), lastTerm);
+    lastTerm = current.termTex;
+    answered = false; stage = "test"; round = 0; chosen = null; clean = true;
+    problemCount++;
+    $("probNum").textContent = problemCount;
+    hideFeedback();
+    $("hintBox").hidden = true;
+    $("hintBtn").hidden = false;
+    $("plan").innerHTML = "";
+    $("nowTesting").hidden = true;
+    $("picture").innerHTML = KS(current.sumTex);
+    draw();
+  }
+  function addPlan(html, cls = "") { $("plan").insertAdjacentHTML("beforeend", `<li${cls ? ` class="${cls}"` : ""}><span>${html}</span></li>`); }
+
+  // ----- drawing each step -----
+  function draw() {
+    const p = current;
+    $("answerArea").innerHTML = "";
+    $("nextBtn").textContent = "Skip and show answer";
+    const r = p.rounds[round];
+    if (stage === "test") {
+      $("prompt").textContent = round === 0 ? "Step 1: Choose a test." : "Step 4: Now the absolute values.";
+      $("answerArea").innerHTML = round === 0
+        ? `<p class="ask">Which test settles whether this series converges or diverges?</p>`
+        : `<p class="ask">The series converges. To see how, test ${K("\\textstyle " + r.absTex)}. Which test settles it?</p>`;
+      const opts = S.TESTS.filter((t) => testsOn().includes(t.id) || t.id === "nth").map((t) => ({ id: t.id, html: t.name, words: true }));
+      drawChoices(opts, (id) => works(r.tests[id]) || (p.nthOnly && id === "nth" && round === 0), (id) => {
+        const t = r.tests[id];
+        return t.status === "slow" ? `That could work, but there's a quicker way. ${t.why}` : `Not that one. ${t.why}`;
+      }, (id) => {
+        chosen = id;
+        addPlan(`Test: ${NAME[id]}`);
+        stage = "key"; draw();
+      }, { free: true, cols: 2 });
+      return;
+    }
+    if (stage === "key") {
+      const k = rec().key;
+      $("prompt").textContent = `Step ${round === 0 ? 2 : 5}: ${k.title}`;
+      $("answerArea").innerHTML = `<p class="ask">${KS(k.ask)}</p>`;
+      const opts = S.shuffle([{ id: "right", tex: k.right.tex }, ...k.wrongs.map((w, i) => ({ id: "w" + i, tex: w.tex, note: w.note }))]);
+      const long = !!k.words;
+      drawChoices(opts.map((o) => ({ id: o.id, html: KS(o.tex), note: o.note })), (id) => id === "right",
+        (id) => `Not quite. ${opts.find((o) => o.id === id).note || KEYHINT[chosen]}`,
+        () => {
+          addPlan(k.words || /b_\{n\} =/.test(k.right.tex) ? KS(k.right.tex) : KS(k.ask.replace(/\\text\{[^}]*\}\s*/g, "").replace(/^.*\\quad\s*/, "").replace("\\ ?", k.right.tex)));
+          stage = "concl"; draw();
+        }, { cols: long ? 1 : 2 });
+      return;
+    }
+    // conclusion
+    const t = rec();
+    const opts = conclusionOptions(t);
+    $("prompt").textContent = `Step ${round === 0 ? 3 : 6}: Conclusion.`;
+    $("answerArea").innerHTML = `<p class="ask">${round === 0 ? `So, by the ${NAME[chosen]}, the series…` : `So ${K("\\sum |a_n|")}…`}</p>`;
+    drawChoices(opts.map((o) => ({ id: o.id, html: o.html, words: true })), (id) => id === opts.right,
+      () => `Not quite. ${round === 1 ? RULE.abs : RULE[chosen]}`,
+      (id) => {
+        const o = opts.find((x) => x.id === id);
+        addPlan(o.plan);
+        if (round === 0 && current.alt && absOn() && chosen === "ast" && current.rounds[1]) {
+          round = 1; stage = "test"; chosen = null;
+          addPlan("Part 2: the absolute values", "round-break");
+          $("nowTesting").innerHTML = KS(current.rounds[1].absTex);
+          $("nowTesting").hidden = false;
+          showFeedback(true, `Right: it converges. Now find out whether it converges absolutely or conditionally.`, true);
+          draw();
+          return;
+        }
+        finish(clean);
+      }, { cols: opts.length > 3 ? 1 : opts.length });
+  }
+
+  function conclusionOptions(t) {
+    const p = current;
+    let opts;
+    if (round === 1) {
+      const absL = K("\\sum |a_n|");
+      opts = [
+        { id: "abs", html: `${absL} converges, so the series converges absolutely`, plan: `${absL} converges, so the series converges absolutely.` },
+        { id: "cond", html: `${absL} diverges, so the series converges conditionally`, plan: `${absL} diverges, so the series converges conditionally.` },
+        { id: "div", html: `${absL} diverges, so the series diverges`, plan: "" },
+        { id: "abscond", html: `${absL} converges, so the series converges conditionally`, plan: "" },
+      ];
+      opts.right = p.verdict === "abs" ? "abs" : "cond";
+      return opts;
+    }
+    const by = `by the ${NAME[chosen]}`;
+    if (chosen === "nth" && (p.nthOnly || t.status !== "works")) {
+      opts = [{ id: "conv", html: "Converges" }, { id: "div", html: "Diverges", plan: `It diverges ${by}.` }, { id: "none", html: "The test can't decide", plan: "The terms go to 0, so the nth Term Test can't decide." }];
+      opts.right = t.status === "works" ? "div" : "none";
+      return opts;
+    }
+    if (p.alt && absOn() && t.verdict === "abs") {
+      opts = [{ id: "abs", html: "Converges absolutely", plan: `It converges absolutely ${by}.` }, { id: "cond", html: "Converges conditionally" }, { id: "div", html: "Diverges" }];
+      opts.right = "abs";
+      return opts;
+    }
+    opts = [{ id: "conv", html: "Converges", plan: `It converges ${by}.` }, { id: "div", html: "Diverges", plan: `It diverges ${by}.` }];
+    opts.right = t.verdict === "div" ? "div" : "conv";
+    return opts;
+  }
+
+  // Choices. free: a wrong pick doesn't count (choosing a test). Otherwise a wrong pick spoils "first try".
+  function drawChoices(opts, isOk, why, onRight, o = {}) {
+    const box = document.createElement("div");
+    box.className = "choices" + (o.cols === 1 ? " long" : "");
+    if (o.cols === 3) box.style.gridTemplateColumns = "repeat(3, minmax(0, 1fr))";
+    opts.forEach((opt, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice" + (opt.words ? " words" : "");
+      b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span><span>${opt.html}</span>`;
+      b.addEventListener("click", () => {
+        if (answered) return;
+        if (isOk(opt.id)) {
+          box.querySelectorAll(".choice").forEach((x) => { x.disabled = true; if (x !== b) x.classList.add("is-dim"); });
+          b.classList.remove("is-dim"); b.classList.add("is-right");
+          hideFeedback(); onRight(opt.id); return;
+        }
+        if (!o.free) clean = false;
+        b.disabled = true; b.classList.add("is-wrong");
+        showFeedback(false, why(opt.id), true);
+      });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+
+  // ----- the finished problem: answer and solution -----
+  function finalWords(p) {
+    if (p.verdict === "div") return "diverges";
+    if (p.verdict === "conv") return "converges";
+    if (!absOn()) return "converges";
+    return p.verdict === "abs" ? "converges absolutely" : "converges conditionally";
+  }
+  // On narrow screens, break a chain like A = B = C onto lines, lined up at the = signs
+  function splitEq(t) {
+    const narrow = window.innerWidth < 700;
+    if (!narrow && t.length < 70) return t;
+    const parts = []; let depth = 0, last = 0;
+    for (let i = 0; i < t.length; i++) {
+      const ch = t[i];
+      if (ch === "{") depth++; else if (ch === "}") depth--;
+      else if (depth === 0 && t.startsWith(" = ", i)) { parts.push(t.slice(last, i)); last = i + 3; i += 2; }
+    }
+    parts.push(t.slice(last));
+    if (parts.length < 3) return t;
+    if (narrow) return `\\begin{aligned} &${parts[0]} \\\\ &= ${parts.slice(1).join(" \\\\ &= ")} \\end{aligned}`;
+    return `\\begin{aligned} ${parts[0]} &= ${parts.slice(1).join(" \\\\ &= ")} \\end{aligned}`;
+  }
+  const stepsHTML = (steps) => `<ol class="steps">${steps.map((s) => `<li>${s.say ? `<p>${s.say}</p>` : ""}${[].concat(s.math || []).map((m) => `<div class="math">${KD(splitEq(m))}</div>`).join("")}</li>`).join("")}</ol>`;
+
+  function roundHTML(r, first, skipNope) {
+    const on = testsOn();
+    const ids = S.TESTS.map((t) => t.id);
+    let okOn = ids.filter((id) => works(r.tests[id]) && on.includes(id));
+    if (first && okOn.includes(first)) okOn = [first, ...okOn.filter((x) => x !== first)];
+    const okOff = ids.filter((id) => works(r.tests[id]) && !on.includes(id));
+    let h = "";
+    okOn.forEach((id, i) => {
+      const t = r.tests[id];
+      if (i === 0) h += `<h4>${NAME[id]}</h4>${stepsHTML(t.steps)}`;
+      else h += `<details class="another"><summary>Another way: ${NAME[id]}</summary>${stepsHTML(t.steps)}</details>`;
+    });
+    if (!okOn.length) h += `<p>None of the tests you've checked can settle this one.</p>`;
+    if (okOff.length) h += `<p class="also">Also works (not on your list): ${okOff.map((id) => NAME[id]).join(", ")}.</p>`;
+    // one test that doesn't work here, and why
+    const nopes = ids.filter((id) => r.tests[id] && r.tests[id].status === "no" && r.tests[id].tempting);
+    const nope = nopes.find((id) => on.includes(id) && id !== "nth" && id !== first) || nopes.find((id) => on.includes(id) && id !== first);
+    lastNope = nope;
+    if (nope && nope !== skipNope) h += `<p class="nope"><strong>Doesn't work here: ${NAME[nope]}.</strong> ${r.tests[nope].why}</p>`;
+    return h;
+  }
+
+  let lastNope = null;
+  function solutionHTML(p) {
+    let h = `<div class="solution">`;
+    const two = p.alt && absOn() && p.verdict !== "div" && p.rounds[1];
+    h += `<h3>${two ? "Part 1: the series itself" : "Solution"}</h3>` + roundHTML(p.rounds[0], round === 0 ? chosen : p.firstChoice);
+    if (two) {
+      h += `<h3>Part 2: the absolute values</h3><p>${KS(p.rounds[1].absTex)}</p>` + roundHTML(p.rounds[1], round === 1 ? chosen : null, lastNope);
+      h += `<p class="final">${p.verdict === "abs" ? `${K("\\sum |a_n|")} converges, so the series converges absolutely.` : `${K("\\sum |a_n|")} diverges but the series itself converges, so it converges conditionally.`}</p>`;
+    }
+    const gs = S.geoSum(p);
+    if (gs) h += `<h3>Bonus: the sum (not graded)</h3>${stepsHTML(gs.steps)}`;
+    const eb = S.errorBound(p);
+    if (eb) h += `<h3>Bonus: error bound (not graded)</h3>${stepsHTML(eb.steps)}`;
+    return h + "</div>";
+  }
+
+  function finish(ok, skipped = false) {
+    answered = true;
+    stats.attempted++;
+    if (ok) { stats.correct++; stats.streak++; } else stats.streak = 0;
+    updateScore();
+    const p = current;
+    const opener = ok ? "Correct!" : skipped ? "Here's the answer:" : "Done, with a slip along the way (it counts when every answer is right on the first try).";
+    showFeedback(ok, `${opener}<div class="answer-line">${KS(p.sumTex)} ${finalWords(p)}.</div>${solutionHTML(p)}`, true);
+    $("hintBtn").hidden = true;
+    $("nextBtn").textContent = "Next problem";
+    $("nextBtn").focus({ preventScroll: true });
+  }
+  function skip() {
+    if (round === 0 && stage !== "test") current.firstChoice = chosen;
+    if (round === 1) current.firstChoice = "ast";
+    $("answerArea").innerHTML = "";
+    $("prompt").textContent = "The answer";
+    finish(false, true);
+  }
+
+  function showFeedback(good, h, isHTML) {
+    const box = $("feedback");
+    box.hidden = false;
+    box.className = "feedback " + (good ? "good" : "bad");
+    if (isHTML) box.innerHTML = h; else box.textContent = h;
+  }
+  function hideFeedback() { $("feedback").hidden = true; $("feedback").textContent = ""; }
+  function updateScore() {
+    $("sCorrect").textContent = stats.correct;
+    $("sAttempted").textContent = stats.attempted;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.attempted ? Math.round((100 * stats.correct) / stats.attempted) + "%" : "–";
+  }
+
+  // ----- reference card -----
+  $("refGrid").innerHTML = `
+    <div><h3>nth Term Test</h3><ul>
+      <li>If ${K("\\lim a_n \\ne 0")} (or it doesn't exist), the series diverges.</li>
+      <li>If ${K("\\lim a_n = 0")}, this test can't decide. Try another one.</li></ul></div>
+    <div><h3>Geometric Series Test</h3><ul>
+      <li>${K("\\sum a r^{n}")}: converges when ${K("|r| < 1")}, diverges when ${K("|r| \\ge 1")}.</li>
+      <li>Sum: ${K("S = \\frac{\\text{first term}}{1 - r}")}.</li></ul></div>
+    <div><h3>p-Series Test</h3><ul>
+      <li>${K("\\sum \\frac{1}{n^{p}}")}: converges when ${K("p > 1")}, diverges when ${K("p \\le 1")}.</li>
+      <li>Harmonic series ${K("\\sum \\frac{1}{n}")} (${K("p = 1")}) diverges.</li></ul></div>
+    <div><h3>Integral Test</h3><ul>
+      <li>Needs ${K("f(x)")} positive, continuous, and decreasing.</li>
+      <li>${K("\\int_{1}^{\\infty} f(x)\\,dx")} finite: converges. Infinite: diverges.</li></ul></div>
+    <div><h3>Direct Comparison Test</h3><ul>
+      <li>${K("0 \\le a_n \\le b_n")} and ${K("\\sum b_n")} converges: ${K("\\sum a_n")} converges.</li>
+      <li>${K("a_n \\ge b_n \\ge 0")} and ${K("\\sum b_n")} diverges: ${K("\\sum a_n")} diverges.</li>
+      <li>Smaller than divergent, or bigger than convergent, tells you nothing.</li></ul></div>
+    <div><h3>Limit Comparison Test</h3><ul>
+      <li>${K("\\lim \\frac{a_n}{b_n} = L")} with ${K("0 < L < \\infty")}: both converge or both diverge.</li>
+      <li>Pick ${K("b_n")} by keeping the biggest power on top and bottom.</li></ul></div>
+    <div><h3>Alternating Series Test</h3><ul>
+      <li>${K("\\sum (-1)^{n} b_n")} with ${K("b_n")} decreasing and ${K("\\lim b_n = 0")}: converges.</li>
+      <li>Error bound: stopping after a term, the error is at most the next ${K("b_n")}.</li></ul></div>
+    <div><h3>Ratio Test</h3><ul>
+      <li>${K("L = \\lim \\left|\\frac{a_{n+1}}{a_n}\\right|")}. ${K("L < 1")}: converges absolutely. ${K("L > 1")}: diverges. ${K("L = 1")}: can't decide.</li>
+      <li>Best for factorials and ${K("k^{n}")}.</li></ul></div>
+    <div><h3>Absolute vs. conditional</h3><ul>
+      <li>${K("\\sum |a_n|")} converges: converges absolutely.</li>
+      <li>${K("\\sum |a_n|")} diverges, but ${K("\\sum a_n")} converges: converges conditionally.</li></ul></div>`;
+
+  // ----- settings -----
+  function describeSettings() {
+    const n = testsOn().length;
+    $("settingsNow").textContent = `· ${n === 1 ? "nth Term Test only" : n + " tests"} · absolute/conditional ${absOn() ? "on" : "off"}`;
+  }
+  function changed() { describeSettings(); newProblem(); }
+  document.querySelectorAll('input[name="test"]').forEach((b) => b.addEventListener("change", changed));
+  $("absOn").addEventListener("change", changed);
+  $("allTests").addEventListener("click", () => { document.querySelectorAll('input[name="test"]').forEach((b) => (b.checked = true)); changed(); });
+  $("onlyNth").addEventListener("click", () => { document.querySelectorAll('input[name="test"]').forEach((b) => (b.checked = b.value === "nth")); changed(); });
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { correct: 0, attempted: 0, streak: 0 }); updateScore(); });
+
+  // ----- buttons and keys -----
+  $("hintBtn").addEventListener("click", () => {
+    const p = current;
+    let h;
+    if (stage === "test") h = round === 0 ? p.hint : (p.b && p.b.hint) || "These terms are all positive now, so every positive-series test is back in play.";
+    else if (stage === "key") h = KEYHINT[chosen];
+    else h = round === 1 ? RULE.abs : RULE[chosen];
+    $("hintBox").innerHTML = `<strong>Hint:</strong> ${h}`;
+    $("hintBox").hidden = false;
+  });
+  $("nextBtn").addEventListener("click", () => (answered ? newProblem() : skip()));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea, select") || e.ctrlKey || e.metaKey || e.altKey || answered) return;
+    if (!/^[1-9]$/.test(e.key)) return;
+    const b = document.querySelectorAll("#answerArea .choice")[e.key - 1];
+    if (b && !b.disabled) b.click();
+  });
+
+  
+  describeSettings();
+  updateScore();
+  newProblem();
+})();
+</script>
+</body>
+</html>
