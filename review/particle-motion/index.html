@@ -1,0 +1,1350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Particle Motion Practice | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Particle Motion Practice: only what this page needs.
+   Everything else comes from ../tools.css. */
+
+/* Math written like on paper */
+.mx { font-family: var(--font-body); }
+.mx sup { font-size: 0.68em; line-height: 0; vertical-align: 0.7em; margin-left: 0.03em; }
+.mx sup sup { vertical-align: 0.55em; }
+.mx sub { font-size: 0.68em; line-height: 0; }
+.mx .frac { font-size: 0.92em; margin: 0 0.12em; }
+.mx .frac .frac { font-size: 1em; }
+.mx .rad { vertical-align: baseline; }
+.mx .rad > span:last-child { padding: 0 0.12em; }
+
+.given { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.6rem; text-align: center; padding: 0.5rem 0 0.25rem; }
+/* the problem: room above and below for exponents, and only ever a sideways scroll (for very long ones) */
+.given .expr { font-size: clamp(1.25rem, 2.8vw, 1.75rem); overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.6em 0.3em; }
+.katex { font-size: 1.12em; }
+.choice .katex, .hint-box .katex, .feedback .katex, .done-steps .katex, .step-q .katex { font-size: 1.05em; }
+.choice { overflow-x: auto; overflow-y: hidden; }
+.given .ask { font-family: var(--font-heading); font-weight: 600; font-size: 1.15rem; margin: 0; }
+.given .note { font-size: 0.9rem; color: var(--muted); margin: 0; max-width: 40ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+.tag { font-family: var(--font-heading); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; padding: 0.12rem 0.6rem; border-radius: 999px; background: var(--highlight); color: var(--ink); }
+.hint-box { margin: 0.5rem 0 0; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--highlight); border-left: 5px solid var(--accent); text-align: left; max-width: none; line-height: 1.55; }
+.hint-box[hidden] { display: none; }
+.hint-box .mx { font-size: 1.1em; }
+
+.prompt { font-size: clamp(1.35rem, 2.6vw, 1.75rem); }
+.choice { font-size: 1.15rem; padding: 0.7rem 0.6rem; line-height: 1.4; }
+.choice .mx { overflow-x: auto; max-width: 100%; }
+.choice.rule-pick { font-family: var(--font-heading); font-weight: 600; font-size: 1rem; }
+.choices.wide { grid-template-columns: 1fr; }
+
+/* The graph: shaded signed area */
+.plot { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
+.p-grid { stroke: var(--border); stroke-width: 1; }
+.p-axis { stroke: var(--muted); stroke-width: 2; }
+.p-num { font-family: var(--font-body); font-size: 13px; fill: var(--muted); }
+.p-curve { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.p-pos { fill: var(--sage); opacity: 0.45; }
+.p-neg { fill: var(--accent); opacity: 0.35; }
+.p-bound { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 5; opacity: 0.7; }
+.p-blabel { font-family: var(--font-body); font-size: 14px; font-weight: 700; fill: var(--ink); }
+.p-name { font-family: var(--font-heading); font-weight: 700; font-size: 16px; fill: var(--ink); }
+.p-dot { fill: var(--ink); }
+.p-num, .p-blabel, .p-name { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.legend { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; font-size: 0.88rem; color: var(--muted); margin: 0.3rem 0 0; }
+.legend span::before { content: ""; display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; margin-right: 0.35em; vertical-align: -0.1em; }
+.legend .lp::before { background: var(--sage); opacity: 0.6; }
+.legend .ln::before { background: var(--accent); opacity: 0.5; }
+.givens { display: grid; gap: 0.35rem; justify-items: center; }
+.given .expr.small { font-size: clamp(1.05rem, 2.2vw, 1.3rem); padding: 0.2em 0.3em; }
+.graph-box { width: 100%; }
+
+/* Number line for marking answers */
+.nline { width: 100%; max-width: 480px; display: block; margin: 0.4rem auto 0; touch-action: manipulation; }
+.nl-axis { stroke: var(--ink); stroke-width: 2.5; }
+.nl-tick { stroke: var(--ink); stroke-width: 2; }
+.nl-lab { font-family: var(--font-body); font-size: 13px; fill: var(--muted); }
+.nl-seg rect.hit { fill: transparent; cursor: pointer; }
+.nl-seg line { stroke: transparent; stroke-width: 9; stroke-linecap: round; }
+.nl-seg:hover line { stroke: color-mix(in srgb, var(--accent) 35%, transparent); }
+.nl-seg.on line { stroke: var(--accent); }
+.nl-pt circle { fill: var(--surface); stroke: var(--ink); stroke-width: 2; cursor: pointer; }
+.nl-pt:hover circle { fill: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
+.nl-pt.on circle { fill: var(--accent); stroke: var(--accent); }
+.nl-seg.ok line, .nl-pt.ok circle { stroke: var(--good-line); }
+.nl-pt.ok circle { fill: var(--good-line); }
+.nl-seg.bad line, .nl-pt.bad circle { stroke: var(--bad-line); }
+.nl-pt.bad circle { fill: var(--bad-line); }
+.nl-seg.miss line { stroke: var(--good-line); stroke-dasharray: 3 6; }
+.nl-pt.miss circle { stroke: var(--good-line); stroke-width: 3; stroke-dasharray: 3 3; }
+.nl-seg:focus-visible line, .nl-pt:focus-visible circle { outline: none; stroke: var(--ink); }
+.none-btn { display: block; margin: 0.4rem auto 0; font: inherit; font-size: 0.95rem; min-height: 40px; padding: 0.2rem 1rem; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); cursor: pointer; }
+.none-btn[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.nl-help { text-align: center; color: var(--muted); font-size: 0.9rem; margin: 0.2rem 0 0; }
+
+/* Sign chart (Mr. Binschus's layout) */
+.schart { width: 100%; max-width: 480px; display: block; margin: 0.5rem auto 0; }
+.sc-line { stroke: var(--ink); stroke-width: 2.5; stroke-linecap: round; fill: none; }
+.sc-circ { fill: var(--surface); stroke: var(--ink); stroke-width: 2; }
+.sc-num { font-family: var(--font-body); font-weight: 700; font-size: 14px; fill: var(--ink); }
+.sc-row { font-family: var(--font-heading); font-weight: 700; font-size: 17px; fill: var(--ink); }
+.sc-sign { font-family: var(--font-body); font-weight: 700; font-size: 24px; fill: var(--ink); }
+.sc-word { font-family: var(--font-body); font-weight: 700; font-size: 15px; fill: var(--ink); }
+.sc-cell { fill: transparent; stroke: var(--border-strong); stroke-dasharray: 3 3; rx: 6; cursor: pointer; }
+.sc-cell:hover { fill: color-mix(in srgb, var(--accent) 15%, transparent); }
+.sc-cell.ok { stroke: var(--good-line); stroke-dasharray: none; fill: color-mix(in srgb, var(--good-line) 15%, transparent); }
+.sc-cell.bad { stroke: var(--bad-line); stroke-dasharray: none; fill: color-mix(in srgb, var(--bad-line) 15%, transparent); }
+.chart-tools { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; margin-top: 0.5rem; }
+.chart-tools button { font: inherit; font-size: 0.92rem; font-weight: 600; min-height: 40px; padding: 0.2rem 0.9rem; border-radius: 999px; border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); cursor: pointer; }
+.chart-note { text-align: center; color: var(--muted); font-size: 0.88rem; margin: 0.25rem 0 0; }
+.graph-trio { display: grid; gap: 0.3rem; }
+.graph-trio .glab { font-family: var(--font-heading); font-weight: 700; text-align: center; margin: 0.2rem 0 0; }
+.worked .schart { max-width: 420px; margin-left: 0; }
+
+/* The plan so far (choosing u and du first) */
+.plan { list-style: none; margin: 0.25rem 0 0; padding: 0; width: 100%; }
+.plan li { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.45rem 0.75rem; margin-top: 0.4rem; border-radius: var(--radius); background: var(--good-bg); color: var(--good-ink); line-height: 1.5; text-align: left; }
+.plan li::before { content: "✓"; font-weight: 700; }
+.sub-opts { margin: 0 0 0.3rem 1.6rem; }
+.sub-opts label { font-size: 0.95rem; padding: 0.2rem 0; }
+.choice .katex-html, .answer-line .katex-html, .type-lead .katex-html, .given .expr .katex-html, .step-q .katex-html, .done-steps .katex-html { white-space: nowrap; }
+.worked .muted { opacity: 0.75; font-size: 0.92em; }
+.plus-c { font-family: var(--font-body); font-size: 1.2rem; white-space: nowrap; }
+
+/* Name the rules: chips */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  font: inherit; font-size: 1rem; cursor: pointer; min-height: 44px; padding: 0.35rem 0.95rem; border-radius: 999px;
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink);
+}
+.chip:hover:not(:disabled) { border-color: var(--accent); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--highlight); box-shadow: inset 0 0 0 2px var(--accent); }
+.chip:disabled { cursor: default; }
+.chip.is-right { border-color: var(--good-line); background: var(--good-bg); color: var(--good-ink); box-shadow: none; }
+.chip.is-wrong { border-color: var(--bad-line); background: var(--bad-bg); color: var(--bad-ink); box-shadow: none; }
+.chip.is-missed { border-style: dashed; border-color: var(--good-line); color: var(--good-ink); }
+.chip.is-dim { opacity: 0.5; }
+
+/* Step by step */
+.done-steps { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.4rem; }
+.done-steps li { padding: 0.5rem 0.75rem; border-radius: 8px; background: var(--bg); border-left: 4px solid var(--good-line); }
+.done-steps li.missed { border-left-color: var(--bad-line); }
+.done-steps .q { display: block; font-size: 0.9rem; color: var(--muted); }
+.step-label { font-family: var(--font-heading); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.3rem; }
+.step-q { font-weight: 700; margin: 0 0 0.6rem; max-width: none; }
+
+/* Type the answer */
+.type-input {
+  width: 100%; min-height: 52px; padding: 0.6rem 0.9rem; border-radius: var(--radius);
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.2rem;
+}
+.type-input:focus { outline: none; border-color: var(--accent); }
+.type-lead { display: flex; align-items: center; gap: 0.6rem; font-size: 1.3rem; }
+.type-lead .type-input { flex: 1; }
+.preview { min-height: 2.4em; margin: 0.6rem 0 0; font-size: 1.2rem; color: var(--muted); max-width: none; overflow-x: auto; overflow-y: hidden; padding: 0.3em 0; }
+.type-help { color: var(--muted); font-size: 0.92rem; margin: 0.4rem 0 0; max-width: none; }
+.type-help code { font-family: var(--font-body); font-weight: 700; color: var(--ink); background: var(--highlight); border-radius: 4px; padding: 0 0.3em; }
+
+/* Worked steps and notes in the feedback box */
+.feedback .answer-line { font-size: 1.1em; }
+.mistake-note { display: block; margin-top: 0.5rem; font-weight: 700; }
+.worked { margin-top: 0.6rem; }
+.worked summary { cursor: pointer; font-weight: 700; }
+.worked ol, .worked ul { margin: 0.4rem 0 0; padding-left: 1.3rem; }
+.worked li { margin: 0.25rem 0; line-height: 1.7; }
+.worked ul { list-style: circle; }
+
+/* Reference card */
+.ref { margin-bottom: 1rem; }
+.ref-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1.5rem; }
+.ref-grid h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0.75rem 0 0.3rem; }
+.ref-grid ul { list-style: none; margin: 0; padding: 0; }
+.ref-grid li { padding: 0.45rem 0; line-height: 1.6; }
+.ref-grid .mx { font-size: 1.05em; }
+
+/* Settings */
+.settings .wide { grid-column: span 2; }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+.settings .note { font-size: 0.85rem; color: var(--muted); margin: 0.2rem 0 0; }
+
+
+/* Formulas given */
+.formulas { display: grid; gap: 0.15rem; justify-items: center; }
+.formulas .expr { padding: 0.25em 0.3em; }
+.formulas .helped { font-size: clamp(1rem, 2vw, 1.2rem); color: var(--muted); }
+.given .ctx { font-size: 1rem; margin: 0; max-width: 46ch; }
+
+/* Velocity table */
+.vtable { border-collapse: collapse; margin: 0.4rem auto 0; font-size: 1.1rem; }
+.vtable th, .vtable td { border: 1px solid var(--border-strong); padding: 0.35rem 0.7rem; text-align: center; min-width: 2.6em; }
+.vtable th { font-family: var(--font-heading); background: var(--highlight); }
+.table-wrap { overflow-x: auto; max-width: 100%; }
+
+/* The particle on its number line */
+.motion { margin-top: 0.9rem; border-top: 1px solid var(--border); padding-top: 0.6rem; }
+.motion[hidden] { display: none; }
+.motion-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; }
+.motion-head .lbl { font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; }
+.run-btn { font: inherit; font-size: 0.95rem; font-weight: 600; min-height: 42px; padding: 0.2rem 1rem; border-radius: 999px; border: 2px solid var(--accent); background: var(--accent); color: var(--on-accent); cursor: pointer; }
+.run-btn:disabled { background: var(--bg); color: var(--muted); border-color: var(--border-strong); cursor: default; }
+.track { width: 100%; max-width: 480px; display: block; margin: 0.4rem auto 0; }
+.tr-axis { stroke: var(--ink); stroke-width: 2; }
+.tr-tick { stroke: var(--ink); stroke-width: 1.5; }
+.tr-num { font-family: var(--font-body); font-size: 12px; fill: var(--muted); }
+.tr-name { font-family: var(--font-body); font-style: italic; font-weight: 700; font-size: 15px; fill: var(--ink); }
+.tr-trail { fill: none; stroke: var(--accent); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.tr-trail.old { stroke: var(--muted); opacity: 0.45; }
+.tr-dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.tr-vec { stroke: var(--ink); stroke-width: 3; }
+.tr-head { fill: var(--ink); }
+.tr-tlab { font-family: var(--font-body); font-size: 11px; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 3px; }
+.readout { display: flex; flex-wrap: wrap; gap: 0.2rem 1rem; justify-content: center; font-size: 0.95rem; margin: 0.3rem 0 0; font-variant-numeric: tabular-nums; }
+.readout .state { font-weight: 700; color: var(--accent); width: 100%; text-align: center; }
+.nl-now { stroke: var(--accent); stroke-width: 3; }
+.unit-lab { font-size: 1.1rem; color: var(--muted); white-space: nowrap; }
+.tr-wait { font-family: var(--font-body); font-size: 13px; fill: var(--muted); }
+.nl-name { font-family: var(--font-body); font-style: italic; font-weight: 700; font-size: 15px; fill: var(--ink); }
+
+@media (max-width: 900px) {
+  .problem-card { order: 0; }   /* the problem comes first */
+  .ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .settings .wide { grid-column: auto; }
+  .two-col, .ref-grid { grid-template-columns: 1fr; }
+  .choices { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Particle Motion Practice</h1>
+      <p>Straight-line motion, AP style: which way it moves, speeding up or slowing down, rates, and (after Unit 8) distance and position.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> correct</li>
+      <li><strong id="sAttempted">0</strong> tried</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> accuracy</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body">
+      <fieldset>
+        <legend>What you're given</legend>
+        <label><input type="checkbox" name="src" value="x" checked> Position formula x(t)</label>
+        <label><input type="checkbox" name="src" value="v" checked> Velocity formula v(t)</label>
+        <label><input type="checkbox" name="src" value="graph" checked> Velocity graph</label>
+        <label><input type="checkbox" name="src" value="table" checked> Velocity table</label>
+      </fieldset>
+      <fieldset class="wide">
+        <legend>Levels</legend>
+        <label><input type="checkbox" name="level" value="1" checked> 1. Reading the motion: right or left, at rest, changes direction</label>
+        <label><input type="checkbox" name="level" value="2" checked> 2. Speeding up or slowing down</label>
+        <label><input type="checkbox" name="level" value="3" checked> 3. Rates: average velocity and acceleration, values at one time, speed</label>
+        <label><input type="checkbox" name="level" value="4"> 4. Accumulation: position, displacement, total distance, farthest left or right</label>
+        <p class="note">Level 4 uses integrals (Unit 8). Turn it on once you get there.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Support</legend>
+        <label><input type="checkbox" id="helpDer" checked> Do the derivatives for me</label>
+        <label><input type="checkbox" id="justify" checked> Give the reason too (AP justification)</label>
+        <label><input type="checkbox" id="chartHelp" checked> Show the sign chart helper</label>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <details class="settings ref" id="ref">
+    <summary>Rules reference card<span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body" style="display:block">
+      <div class="ref-grid" id="refGrid"></div>
+    </div>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="card picture-card" aria-label="Problem">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <div class="given" id="given"></div>
+      <div class="graph-box" id="graphBox"></div>
+      <div id="lineBox"></div>
+      <div id="chartBox"></div>
+      <p class="hint-box" id="hintBox" hidden></p>
+      <div class="motion" id="motion" hidden>
+        <div class="motion-head"><span class="lbl">The particle</span><button type="button" class="run-btn" id="runBtn" disabled>Answer first, then watch it move</button></div>
+        <div id="trackBox"></div>
+        <p class="readout" id="readout"></p>
+      </div>
+    </section>
+
+    <section class="card problem-card" aria-label="Your answer">
+      <p class="eyebrow">Your answer</p>
+      <h2 class="prompt" id="prompt"></h2>
+      <p class="instructions" id="instructions"></p>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn" hidden>Check</button>
+        <button type="button" class="btn btn-outline" id="hintBtn">Hint</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Skip and show answer</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+// Particle Motion Practice: the math (problem maker). No page code here,
+// so it can be tested on its own with node (see check.js).
+const PM = (() => {
+  "use strict";
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a || 1; };
+
+  // ---------- exact fractions ----------
+  const Q = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } const g = gcd(n, d); return { n: n / g, d: d / g }; };
+  const add = (a, b) => Q(a.n * b.d + b.n * a.d, a.d * b.d);
+  const sub = (a, b) => Q(a.n * b.d - b.n * a.d, a.d * b.d);
+  const mul = (a, b) => Q(a.n * b.n, a.d * b.d);
+  const div = (a, b) => Q(a.n * b.d, a.d * b.n);
+  const neg = (a) => Q(-a.n, a.d);
+  const absQ = (a) => Q(Math.abs(a.n), a.d);
+  const val = (a) => a.n / a.d;
+  const eqQ = (a, b) => a.n === b.n && a.d === b.d;
+  const isInt = (a) => a.d === 1;
+  const qtex = (a) => (a.d === 1 ? String(a.n) : `${a.n < 0 ? "-" : ""}\\frac{${Math.abs(a.n)}}{${a.d}}`);
+  // three-decimal display: trailing zeros dropped
+  const f3 = (x) => { const s = (Math.round(x * 1000) / 1000).toFixed(3).replace(/\.?0+$/, ""); return s === "-0" ? "0" : s; };
+  // exact form, plus ≈ three decimals when it isn't a whole number or a short decimal
+  const qShow = (a) => (a.d === 1 ? String(a.n) : `${qtex(a)} \\approx ${f3(val(a))}`);
+
+  // ---------- polynomials in t (coefficients low to high, exact) ----------
+  const P = (...cs) => cs.map((c) => (typeof c === "number" ? Q(c) : c));
+  const pMul = (p, q) => { const r = Array.from({ length: p.length + q.length - 1 }, () => Q(0)); p.forEach((a, i) => q.forEach((b, j) => { r[i + j] = add(r[i + j], mul(a, b)); })); return r; };
+  const pAdd = (p, q) => Array.from({ length: Math.max(p.length, q.length) }, (_, i) => add(p[i] || Q(0), q[i] || Q(0)));
+  const pScale = (p, k) => p.map((c) => mul(c, Q(k)));
+  const pDer = (p) => p.slice(1).map((c, i) => mul(c, Q(i + 1)));
+  const pAnti = (p) => [Q(0), ...p.map((c, i) => div(c, Q(i + 1)))];
+  const pAt = (p, t) => p.reduceRight((s, c) => add(mul(s, t), c), Q(0));          // exact, t a fraction
+  const pNum = (p, t) => p.reduceRight((s, c) => s * t + val(c), 0);              // number
+  function pTex(p) {
+    let s = "";
+    for (let i = p.length - 1; i >= 0; i--) {
+      const c = p[i]; if (c.n === 0) continue;
+      const a = absQ(c), sign = c.n < 0 ? "-" : "+";
+      const coef = i === 0 ? qtex(a) : eqQ(a, Q(1)) ? "" : qtex(a);
+      const tp = i === 0 ? "" : i === 1 ? "t" : `t^{${i}}`;
+      s += s ? ` ${sign} ${coef}${tp}` : `${sign === "-" ? "-" : ""}${coef}${tp}`;
+    }
+    return s || "0";
+  }
+  // (t - r) written nicely
+  const lin = (r) => (r === 0 ? "t" : r > 0 ? `(t - ${r})` : `(t + ${-r})`);
+  const coefTex = (k) => (k === 1 ? "" : k === -1 ? "-" : String(k));
+
+  // =========================================================
+  // Motions. Every one has: T (end time), vNum(t), aNum(t) (null at a corner),
+  // xNum(t) (position; x(0) = x0), and exact versions for the answers.
+  // All sign changes of v and a happen at whole-number times.
+  // =========================================================
+  const UNITS = [{ x: "m", v: "m/s", a: "m/s^2", word: "meters" }, { x: "ft", v: "ft/s", a: "ft/s^2", word: "feet" }, { x: "cm", v: "cm/s", a: "cm/s^2", word: "centimeters" }];
+
+  function polyMotion(src, x, v, a, T, vFact, aFact, x0) {
+    return {
+      src, T, x, v, a, vFact, aFact, x0,
+      vNum: (t) => pNum(v, t), aNum: (t) => pNum(a, t), xNum: (t) => pNum(x, t),
+      vQ: (t) => pAt(v, t), aQ: (t) => pAt(a, t), xQ: (t) => pAt(x, t),
+      intQ: (A, B) => sub(pAt(x, B), pAt(x, A)),
+    };
+  }
+
+  // position given: x(t) a cubic (or quadratic) with whole-number turning times
+  function makeX() {
+    const T = pick([5, 6]), s = pick([1, -1]), c = ri(-4, 4);
+    const kind = pick(["cubic", "cubic", "cubic", "cubic", "double", "quad"]);
+    let v, vFact, aFact;
+    if (kind === "cubic") {
+      let r1, r2; do { r1 = ri(1, 2); r2 = ri(1, T - 1); } while (r1 >= r2 || (r1 + r2) % 2);
+      const m = (r1 + r2) / 2;
+      v = pScale(pMul(P(-r1, 1), P(-r2, 1)), 3 * s);
+      vFact = `${coefTex(3 * s)}${lin(r1)}${lin(r2)}`; aFact = `${coefTex(6 * s)}${lin(m)}`;
+    } else if (kind === "double") {
+      const r = ri(1, T - 1);
+      v = pScale(pMul(P(-r, 1), P(-r, 1)), 3 * s);
+      vFact = `${coefTex(3 * s)}${lin(r)}^{2}`; aFact = `${coefTex(6 * s)}${lin(r)}`;
+    } else {
+      const r = ri(1, T - 1);
+      v = pScale(P(-r, 1), 2 * s);
+      vFact = `${coefTex(2 * s)}${lin(r)}`; aFact = String(2 * s);
+    }
+    const x = pAdd(pAnti(v), P(c));
+    const M = polyMotion("x", x, v, pDer(v), T, vFact, aFact, c);
+    M.kind = kind;
+    return M;
+  }
+
+  // velocity given: v(t) quadratic or linear, starting position x(0) = x0
+  function makeV() {
+    const T = pick([5, 6]), s = pick([1, -1, 1, -1, 2, -2]), x0 = ri(-5, 5);
+    const kind = pick(["two", "two", "two", "outside", "double", "lin"]);
+    let v, vFact, aFact;
+    if (kind === "two" || kind === "outside") {
+      let r1, r2;
+      if (kind === "two") { do { r1 = ri(1, 3); r2 = ri(1, T - 1); } while (r1 >= r2 || (r1 + r2) % 2); }
+      else { r1 = ri(1, T - 1); do { r2 = r1 + 2 * ri(1, 4); } while (r2 <= T); }
+      const m = (r1 + r2) / 2;
+      v = pScale(pMul(P(-r1, 1), P(-r2, 1)), s);
+      vFact = `${coefTex(s)}${lin(r1)}${lin(r2)}`; aFact = `${coefTex(2 * s)}${lin(m)}`;
+    } else if (kind === "double") {
+      const r = ri(1, T - 1);
+      v = pScale(pMul(P(-r, 1), P(-r, 1)), s);
+      vFact = `${coefTex(s)}${lin(r)}^{2}`; aFact = `${coefTex(2 * s)}${lin(r)}`;
+    } else {
+      const r = ri(1, T - 1), k = pick([1, -1, 2, -2, 3, -3]);
+      v = pScale(P(-r, 1), k);
+      vFact = `${coefTex(k)}${lin(r)}`; aFact = String(k);
+    }
+    const x = pAdd(pAnti(v), P(x0));
+    const M = polyMotion("v", x, v, pDer(v), T, vFact, aFact, x0);
+    M.kind = kind;
+    return M;
+  }
+
+  // velocity graph: straight segments between whole-number points
+  function makeGraph() {
+    for (let tries = 0; tries < 500; tries++) {
+      const T = pick([6, 7, 8]), vs = [pick([-3, -2, -1, 1, 2, 3, 4, -4])];
+      for (let i = 1; i <= T; i++) {
+        const prev = vs[i - 1];
+        let next = Math.max(-4, Math.min(4, prev + pick([-2, -2, -1, -1, 0, 1, 1, 2, 2])));
+        if (prev * next < 0) next = 0;                 // a sign change only through 0, at a whole number
+        if (prev === 0 && next === 0) next = pick([-2, -1, 1, 2]);
+        vs.push(next);
+      }
+      if (vs[T] === 0) continue;
+      const zeros = range(1, T - 1).filter((i) => vs[i] === 0);
+      const changes = zeros.filter((i) => vs[i - 1] * vs[i + 1] < 0);
+      const flats = range(0, T - 1).filter((i) => vs[i] === vs[i + 1]);
+      if (!changes.length || zeros.length > 3 || flats.length > 2) continue;
+      const x0 = ri(-4, 4);
+      const vQ = (t) => { const i = Math.min(T - 1, Math.floor(val(t))); const f = sub(t, Q(i)); return add(Q(vs[i]), mul(f, Q(vs[i + 1] - vs[i]))); };
+      const cum = [Q(0)]; for (let i = 0; i < T; i++) cum.push(add(cum[i], Q(vs[i] + vs[i + 1], 2)));
+      const intTo = (t) => { const i = Math.min(T - 1, Math.floor(val(t))); const f = sub(t, Q(i)); return add(cum[i], mul(f, div(add(Q(vs[i]), vQ(t)), Q(2)))); };
+      const M = {
+        src: "graph", T, vs, x0,
+        vNum: (t) => { const i = Math.min(T - 1, Math.max(0, Math.floor(t))); return vs[i] + (t - i) * (vs[i + 1] - vs[i]); },
+        aNum: (t) => { if (Math.abs(t - Math.round(t)) < 1e-9 && t > 0 && t < T) return null; const i = Math.min(T - 1, Math.max(0, Math.floor(t))); return vs[i + 1] - vs[i]; },
+        xNum: (t) => x0 + val(intTo(Q(Math.round(t * 1e6), 1e6))),
+        vQ, aQ: (t) => { const i = Math.min(T - 1, Math.floor(val(t))); return Q(vs[i + 1] - vs[i]); },
+        xQ: (t) => add(Q(x0), intTo(t)),
+        intQ: (A, B) => sub(intTo(B), intTo(A)),
+      };
+      return M;
+    }
+    throw new Error("no graph");
+  }
+
+  // velocity table: some times only. For "at rest" (IVT) and "a(t) = 0" (MVT) questions,
+  // and Riemann sums. Built to need what the question asks.
+  function makeTable(need) {
+    for (let tries = 0; tries < 500; tries++) {
+      const times = [0]; while (times.length < 6) times.push(times[times.length - 1] + pick([1, 2, 2, 3]));
+      const vals = [pick([-1, 1]) * ri(1, 9)];
+      for (let i = 1; i < times.length; i++) {
+        let n = Math.max(-9, Math.min(9, vals[i - 1] + pick([-7, -5, -4, -3, -2, 0, 2, 3, 4, 5, 7])));
+        if (n === 0) n = pick([-1, 1]) * ri(1, 4);
+        vals.push(n);
+      }
+      const segs = range(0, times.length - 2);
+      const rest = segs.filter((i) => vals[i] * vals[i + 1] < 0);
+      const flat = segs.filter((i) => vals[i] === vals[i + 1]);
+      if (!rest.length || rest.length > 3) continue;
+      if (need === "mvt" && (!flat.length || flat.length > 2)) continue;
+      if (need !== "mvt" && flat.length > 1) continue;
+      return { src: "table", T: times[times.length - 1], times, vals, rest, flat };
+    }
+    throw new Error("no table");
+  }
+
+  // ---------- facts on whole-number intervals ----------
+  // segment i is (i, i+1). Signs read at the middle, so they're exact.
+  function facts(M) {
+    const segs = range(0, M.T - 1), mid = (i) => i + 0.5;
+    const vs = segs.map((i) => Math.sign(M.vNum(mid(i))));
+    const as = segs.map((i) => Math.sign(M.aNum(mid(i))));
+    const right = segs.filter((i) => vs[i] > 0), left = segs.filter((i) => vs[i] < 0);
+    const up = segs.filter((i) => vs[i] * as[i] > 0), down = segs.filter((i) => vs[i] * as[i] < 0);
+    const aPos = segs.filter((i) => as[i] > 0), aNeg = segs.filter((i) => as[i] < 0);
+    const pts = range(1, M.T - 1);
+    const zeros = pts.filter((t) => Math.abs(M.vNum(t)) < 1e-9);
+    const turns = zeros.filter((t) => vs[t - 1] * vs[t] < 0);
+    const touch = zeros.filter((t) => !turns.includes(t));
+    const aZeros = pts.filter((t) => as[t - 1] * as[t] < 0 || (M.aNum(t) !== null && Math.abs(M.aNum(t)) < 1e-9 && as[t - 1] !== as[t]));
+    // where position is positive (for the "x > 0" mistake), x formula only
+    const xPos = M.src === "x" ? segs.filter((i) => M.xNum(mid(i)) > 0) : null;
+    return { segs, vs, as, right, left, up, down, aPos, aNeg, zeros, turns, touch, aZeros, xPos };
+  }
+
+  // the candidates test for farthest right / left on [0, T]
+  function extremes(M, F) {
+    const cands = [0, ...F.turns, M.T].map((t) => ({ t, x: M.xQ(Q(t)) }));
+    const vals = cands.map((c) => val(c.x));
+    const hi = Math.max(...vals), lo = Math.min(...vals);
+    const iHi = vals.filter((x) => Math.abs(x - hi) < 1e-9).length, iLo = vals.filter((x) => Math.abs(x - lo) < 1e-9).length;
+    return { cands, right: cands.find((c) => val(c.x) === hi).t, left: cands.find((c) => val(c.x) === lo).t, tie: iHi > 1 || iLo > 1 };
+  }
+
+  // total distance from a to b: split where v changes sign
+  function distQ(M, A, B) {
+    const F = facts(M);
+    const cuts = [A, ...F.zeros.filter((t) => t > A && t < B), B];
+    let d = Q(0); for (let i = 0; i < cuts.length - 1; i++) d = add(d, absQ(M.intQ(Q(cuts[i]), Q(cuts[i + 1]))));
+    return { d, cuts };
+  }
+
+  // =========================================================
+  // Questions. Each returns { level, q, mk ("seg" | "pt" | "type" | "tseg"), ask, right, traps, ... }
+  // =========================================================
+  const nonEmpty = (s) => s && s.length;
+  const uniqSets = (list, right) => list.filter(([s]) => s && !(s.length === right.length && s.every((x) => right.includes(x))));
+
+  function level1(M) {
+    const F = facts(M), out = [];
+    if (nonEmpty(F.right)) out.push({ q: "right", mk: "seg", ask: "On which intervals is the particle moving to the right?", right: F.right, traps: uniqSets([[F.aPos, "accelForVel"], [F.xPos, "posForVel"], [F.left, "flipSign"]], F.right) });
+    if (nonEmpty(F.left)) out.push({ q: "left", mk: "seg", ask: "On which intervals is the particle moving to the left?", right: F.left, traps: uniqSets([[F.aNeg, "accelForVel"], [F.xPos && F.segs.filter((i) => !F.xPos.includes(i)), "posForVel"], [F.right, "flipSign"]], F.left) });
+    out.push({ q: "rest", mk: "pt", ask: "At what times is the particle at rest?", right: F.zeros, pts: range(1, M.T - 1), traps: uniqSets([[F.aZeros, "aZeroForRest"], [F.turns, "restOnlyTurns"]], F.zeros) });
+    out.push({ q: "dir", mk: "pt", ask: "At what times does the particle change direction?", right: F.turns, pts: range(1, M.T - 1), traps: uniqSets([[F.zeros, "touchNoTurn"], [F.aZeros, "aZeroForTurn"]], F.turns) });
+    return out.map((o) => ({ ...o, level: 1, chart: "v" }));
+  }
+  function level2(M) {
+    const F = facts(M), out = [];
+    if (nonEmpty(F.up)) out.push({ q: "up", mk: "seg", ask: "On which intervals is the particle speeding up?", right: F.up, traps: uniqSets([[F.aPos, "aPosIsUp"], [F.right, "vPosIsUp"], [F.down, "flipUp"]], F.up) });
+    if (nonEmpty(F.down)) out.push({ q: "down", mk: "seg", ask: "On which intervals is the particle slowing down?", right: F.down, traps: uniqSets([[F.aNeg, "aPosIsUp"], [F.left, "vPosIsUp"], [F.up, "flipUp"]], F.down) });
+    return out.map((o) => ({ ...o, level: 2, chart: "va" }));
+  }
+  function level3(M, U) {
+    const out = [], T = M.T;
+    const pair = () => { let a, b; do { a = ri(0, T - 1); b = ri(a + 1, T); } while (b - a < 2 && Math.random() < 0.7); return [a, b]; };
+    if (M.src === "x") {
+      const [a, b] = pair(), ans = div(sub(M.xQ(Q(b)), M.xQ(Q(a))), Q(b - a));
+      out.push({ q: "avgv", mk: "type", A: a, B: b, ask: `What is the average velocity of the particle from t = ${a} to t = ${b}?`, right: ans, unit: U.v,
+        traps: [[div(add(M.vQ(Q(a)), M.vQ(Q(b))), Q(2)), "avgOfVels"], [sub(M.xQ(Q(b)), M.xQ(Q(a))), "forgotDivide"], [div(distQ(M, a, b).d, Q(b - a)), "avgSpeed"]] });
+      const c = ri(1, T - 1);
+      out.push({ q: "vat", mk: "type", C: c, ask: `What is the velocity of the particle at t = ${c}?`, right: M.vQ(Q(c)), unit: U.v, traps: [[M.xQ(Q(c)), "posForVelAt"], [M.aQ(Q(c)), "accForVelAt"]] });
+    }
+    if (M.src === "x" || M.src === "v") {
+      const [a, b] = pair(), ans = div(sub(M.vQ(Q(b)), M.vQ(Q(a))), Q(b - a));
+      out.push({ q: "avga", mk: "type", A: a, B: b, ask: `What is the average acceleration of the particle from t = ${a} to t = ${b}?`, right: ans, unit: U.a, traps: [[div(add(M.aQ(Q(a)), M.aQ(Q(b))), Q(2)), "avgOfAccs"], [sub(M.vQ(Q(b)), M.vQ(Q(a))), "forgotDivide"]] });
+      const c = ri(1, T - 1);
+      out.push({ q: "aat", mk: "type", C: c, ask: `What is the acceleration of the particle at t = ${c}?`, right: M.aQ(Q(c)), unit: U.a, traps: [[M.vQ(Q(c)), "velForAccAt"]] });
+    }
+    if (M.src === "graph") {
+      let a, b; do { a = ri(0, T - 2); b = ri(a + 2, T); } while (M.vs[a] === M.vs[b] && Math.random() < 0.8);
+      out.push({ q: "avga", mk: "type", A: a, B: b, ask: `What is the average acceleration of the particle from t = ${a} to t = ${b}?`, right: Q(M.vs[b] - M.vs[a], b - a), unit: U.a, traps: [[Q(M.vs[b] - M.vs[a]), "forgotDivide"], [Q(M.vs[b] + M.vs[a], 2), "avgOfVelsForAcc"]] });
+      const i = ri(0, T - 1), c = Q(2 * i + 1, 2);
+      out.push({ q: "aat", mk: "type", C: i + 0.5, ask: `What is the acceleration of the particle at t = ${f3(i + 0.5)}?`, right: M.aQ(c), unit: U.a, traps: [[M.vQ(c), "velForAccAt"]] });
+    }
+    if (M.src !== "table") {
+      // speed: pick a time when v is negative when there is one
+      const F = facts(M), negT = range(1, T - 1).filter((t) => M.vNum(t) < -1e-9);
+      const c = negT.length && Math.random() < 0.8 ? pick(negT) : ri(1, T - 1);
+      const v = M.vQ(Q(c));
+      out.push({ q: "speed", mk: "type", C: c, ask: `What is the speed of the particle at t = ${c}?`, right: absQ(v), unit: U.v, traps: v.n < 0 ? [[v, "negSpeed"]] : [], reasonless: true, F });
+    }
+    return out.map((o) => ({ ...o, level: 3 }));
+  }
+  function level4(M, U) {
+    const out = [], T = M.T, F = facts(M);
+    if (M.src === "graph" || M.src === "v") {
+      const b = ri(2, T), disp = M.intQ(Q(0), Q(b));
+      out.push({ q: "pos", mk: "type", B: b, ask: `What is the position of the particle at t = ${b}?`, right: add(Q(M.x0), disp), unit: U.x, traps: [[disp, "forgotStart"], [sub(Q(M.x0), disp), "subtractedChange"], [add(Q(M.x0), distQ(M, 0, b).d), "distForDisp"]] });
+      let a, c; do { a = ri(0, T - 2); c = ri(a + 2, T); } while (F.turns.filter((t) => t > a && t < c).length === 0 && Math.random() < 0.85);
+      const d = M.intQ(Q(a), Q(c)), dist = distQ(M, a, c).d;
+      out.push({ q: "disp", mk: "type", A: a, B: c, ask: `What is the displacement of the particle from t = ${a} to t = ${c}?`, right: d, unit: U.x, traps: [[dist, "distForDisp"], [add(Q(M.x0), d), "addedStart"]] });
+      if (!eqQ(dist, absQ(d))) out.push({ q: "dist", mk: "type", A: a, B: c, ask: `What is the total distance traveled by the particle from t = ${a} to t = ${c}?`, right: dist, unit: U.x, traps: [[d, "dispForDist"], [absQ(d), "dispForDist"]] });
+    }
+    if (M.src === "x") {
+      let a, c; do { a = ri(0, T - 2); c = ri(a + 2, T); } while (F.turns.filter((t) => t > a && t < c).length === 0 && Math.random() < 0.9);
+      const dist = distQ(M, a, c).d, d = sub(M.xQ(Q(c)), M.xQ(Q(a)));
+      if (!eqQ(dist, absQ(d))) out.push({ q: "dist", mk: "type", A: a, B: c, ask: `What is the total distance traveled by the particle from t = ${a} to t = ${c}?`, right: dist, unit: U.x, traps: [[d, "dispForDist"], [absQ(d), "dispForDist"]] });
+    }
+    if (M.src !== "table") {
+      const E = extremes(M, F);
+      if (!E.tie && F.turns.length) {
+        const which = pick(["right", "left"]);
+        const relT = F.turns.filter((t) => (which === "right" ? F.vs[t - 1] > 0 : F.vs[t - 1] < 0));
+        out.push({ q: "far" + which, mk: "pt", pts: range(0, T), ask: `At what time during 0 ≤ t ≤ ${T} is the particle farthest to the ${which}?`, right: [E[which]], E,
+          traps: uniqSets([[relT, "relNotAbs"], [[which === "right" ? E.left : E.right], "farSwap"]], [E[which]]), single: true, chart: "v" });
+      }
+    }
+    return out.map((o) => ({ ...o, level: 4 }));
+  }
+  // table questions
+  function tableQs(levels) {
+    const out = [];
+    if (levels.includes(1)) { const D = makeTable("rest"); out.push({ D, level: 1, q: "ivt", mk: "tseg", ask: "Using the table, on which intervals must the particle be at rest at some time?", right: D.rest, traps: [] }); }
+    if (levels.includes(3)) {
+      const D = makeTable("mvt");
+      out.push({ D, level: 3, q: "mvt", mk: "tseg", ask: "Using the table, on which intervals must there be a time when the acceleration a(t) is 0?", right: D.flat, traps: [[D.rest, "ivtForMvt"]] });
+      const D2 = makeTable(), n = D2.times.length; let i, j; do { i = ri(0, n - 2); j = ri(i + 1, n - 1); } while (D2.vals[i] === D2.vals[j]);
+      const dt = D2.times[j] - D2.times[i];
+      out.push({ D: D2, level: 3, q: "avga", mk: "type", A: D2.times[i], B: D2.times[j], ask: `Using the table, what is the average acceleration of the particle from t = ${D2.times[i]} to t = ${D2.times[j]}?`, right: Q(D2.vals[j] - D2.vals[i], dt), traps: [[Q(D2.vals[j] - D2.vals[i]), "forgotDivide"], [Q(D2.vals[j] + D2.vals[i], 2), "avgOfVelsForAcc"]] });
+    }
+    if (levels.includes(4)) {
+      const D = makeTable(), kind = pick(["left", "right", "trap"]), n = D.times.length;
+      const sums = { left: Q(0), right: Q(0), trap: Q(0), unit: Q(0) };
+      for (let i = 0; i < n - 1; i++) {
+        const w = D.times[i + 1] - D.times[i];
+        sums.left = add(sums.left, Q(w * D.vals[i])); sums.right = add(sums.right, Q(w * D.vals[i + 1]));
+        sums.trap = add(sums.trap, Q(w * (D.vals[i] + D.vals[i + 1]), 2));
+        sums.unit = add(sums.unit, kind === "left" ? Q(D.vals[i]) : kind === "right" ? Q(D.vals[i + 1]) : Q(D.vals[i] + D.vals[i + 1], 2));
+      }
+      const name = { left: "a left Riemann sum", right: "a right Riemann sum", trap: "a trapezoidal sum" }[kind];
+      const traps = [[sums.unit, "sameWidth"]]; ["left", "right", "trap"].filter((k) => k !== kind).forEach((k) => traps.push([sums[k], "wrongSum"]));
+      out.push({ D, level: 4, q: "riemann", mk: "type", kind, sums, ask: `Use ${name} with the ${n - 1} intervals in the table to approximate the displacement of the particle from t = 0 to t = ${D.T}.`, right: sums[kind], traps });
+    }
+    return out.map((o) => ({ ...o, src: "table" }));
+  }
+
+  // ---------- one problem ----------
+  function makeProblem(sources, levels) {
+    for (let tries = 0; tries < 60; tries++) {
+      const src = pick(sources), U = pick(UNITS);
+      let qs;
+      if (src === "table") qs = tableQs(levels);
+      else {
+        const M = src === "x" ? makeX() : src === "v" ? makeV() : makeGraph();
+        qs = [];
+        if (levels.includes(1)) qs.push(...level1(M));
+        if (levels.includes(2)) qs.push(...level2(M));
+        if (levels.includes(3)) qs.push(...level3(M, U));
+        if (levels.includes(4)) qs.push(...level4(M, U));
+        qs = qs.map((q) => ({ ...q, M, src }));
+      }
+      // spread problems across the checked levels, then pick a question within the level
+      const lv = levels.filter((l) => qs.some((q) => q.level === l));
+      if (!lv.length) continue;
+      const L = pick(lv), Qp = pick(qs.filter((q) => q.level === L));
+      if (!Qp.unit && Qp.mk === "type") Qp.unit = Qp.q === "avga" ? U.a : U.x;
+      // a "mistake" that lands on the right answer isn't a mistake here
+      if (Qp.mk === "type") Qp.traps = (Qp.traps || []).filter(([t]) => !eqQ(t, Qp.right));
+      // an empty set is only a real answer for "which times" (There are none)
+      else Qp.traps = (Qp.traps || []).filter(([t]) => t.length || (Qp.mk === "pt" && !Qp.single));
+      return { ...Qp, U };
+    }
+    return null;
+  }
+
+  // which combinations can make a problem at all (for the settings check)
+  function possible(sources, levels) {
+    const can = { x: [1, 2, 3, 4], v: [1, 2, 3, 4], graph: [1, 2, 3, 4], table: [1, 3, 4] };
+    return sources.some((s) => levels.some((l) => can[s].includes(l)));
+  }
+
+  // ---------- reading a typed number ----------
+  // returns { ok, value, format } where format = "short" means a decimal with too few places
+  function readNumber(raw) {
+    let s = String(raw).trim().replace(/[−–]/g, "-").replace(/\s+/g, "").replace(/(m|ft|cm)(\/s(\^?2|²)?)?$/i, "");
+    if (!s) return null;
+    let m = s.match(/^(-?)\(?(-?\d+)\)?\/\(?(-?\d+)\)?$/);
+    if (m) { const d = +m[3]; if (!d) return null; const x = (m[1] ? -1 : 1) * (+m[2] / d); return { value: x, exact: Q((m[1] ? -1 : 1) * +m[2], d) }; }
+    m = s.match(/^-?(\d+\.?\d*|\.\d+)$/);
+    if (m) { const places = (s.split(".")[1] || "").length; return { value: +s, places }; }
+    return null;
+  }
+  // compare a typed answer to an exact one
+  function judge(raw, ans) {
+    const r = readNumber(raw);
+    if (!r) return { status: "unreadable" };
+    const v = val(ans);
+    if (r.exact) return { status: eqQ(r.exact, ans) ? "right" : "wrong", r };
+    if (Math.abs(r.value - v) < 1e-9) return { status: "right", r };
+    const terminating = Math.abs(Math.round(v * 1000) - v * 1000) < 1e-9;
+    // AP rule: correct to three decimal places, rounded or truncated
+    const typed3 = Math.round(r.value * 1000), round3 = Math.round(v * 1000), trunc3 = Math.trunc(v * 1000 + (v < 0 ? -1e-9 : 1e-9));
+    if (r.places >= 3 && (typed3 === round3 || typed3 === trunc3)) return { status: "right", r };
+    if (!terminating && r.places < 3 && Math.abs(r.value - v) < 0.5 * 10 ** -r.places + 1e-9) return { status: "short", r };
+    return { status: "wrong", r };
+  }
+
+  return { Q, add, sub, mul, div, neg, absQ, val, eqQ, isInt, qtex, qShow, f3, pTex, pAt, pNum, pDer,
+    makeX, makeV, makeGraph, makeTable, facts, extremes, distQ, level1, level2, level3, level4, tableQs, makeProblem, possible, readNumber, judge, UNITS, range };
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const { Q, val, qtex, qShow, f3, pTex, eqQ, absQ, sub } = PM;
+  const $ = (id) => document.getElementById(id);
+  const M_ = (t, big = true) => katex.renderToString((big ? "\\displaystyle " : "") + t, { throwOnError: false });
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((b) => b.value);
+  const mn = (n) => String(n).replace(/-/g, "−");
+  const uTxt = (u) => u.replace("^2", "²");
+  const sameSet = (a, b) => a.length === b.length && a.every((x) => b.includes(x));
+  const W = 480;
+
+  // =========================================================
+  // Reasons (AP justifications) and mistake notes
+  // =========================================================
+  const REASONS = {
+    right: { right: "v(t) > 0 there", wrong: [["a(t) > 0 there", "accelForVel"], ["x(t) > 0 there", "posForVel"], ["v(t) is increasing there", "accelForVel"]] },
+    left: { right: "v(t) < 0 there", wrong: [["a(t) < 0 there", "accelForVel"], ["x(t) < 0 there", "posForVel"], ["v(t) is decreasing there", "accelForVel"]] },
+    rest: { right: "v(t) = 0 at those times", wrong: [["a(t) = 0 at those times", "aZeroForRest"], ["x(t) = 0 at those times", "posForRest"], ["v(t) changes sign at those times", "restOnlyTurns"]] },
+    dir: { right: "v(t) changes sign at those times", wrong: [["v(t) = 0 at those times", "touchNoTurn"], ["a(t) changes sign at those times", "aZeroForTurn"], ["x(t) = 0 at those times", "posForRest"]] },
+    up: { right: "v(t) and a(t) have the same sign there", wrong: [["a(t) > 0 there", "aPosIsUp"], ["v(t) > 0 there", "vPosIsUp"], ["v(t) is increasing there", "aPosIsUp"]] },
+    down: { right: "v(t) and a(t) have opposite signs there", wrong: [["a(t) < 0 there", "aPosIsUp"], ["v(t) < 0 there", "vPosIsUp"], ["v(t) is decreasing there", "aPosIsUp"]] },
+    ivt: { right: "v is continuous and v changes sign on that interval, so v(t) = 0 somewhere in it (Intermediate Value Theorem)", wrong: [["v is differentiable and v has the same value at both ends (Mean Value Theorem)", "mvtForIvt"], ["v gets close to 0 on that interval", "closeNotZero"], ["the average of the two velocities is close to 0", "closeNotZero"]] },
+    mvt: { right: "v is differentiable and v has the same value at both ends, so its average rate of change is 0 and a(t) = 0 somewhere in it (Mean Value Theorem)", wrong: [["v changes sign on that interval (Intermediate Value Theorem)", "ivtForMvt"], ["v is positive on that interval", "ivtForMvt"], ["v is continuous on that interval", "contNotEnough"]] },
+    farright: { right: "x(t) is largest there among the candidates: t = 0, the end, and every time v changes sign", wrong: [["v(t) changes from positive to negative there", "relNotAbs"], ["v(t) is largest there", "vMaxIsXMax"], ["v(t) = 0 there", "relNotAbs"]] },
+    farleft: { right: "x(t) is smallest there among the candidates: t = 0, the end, and every time v changes sign", wrong: [["v(t) changes from negative to positive there", "relNotAbs"], ["v(t) is smallest there", "vMaxIsXMax"], ["v(t) = 0 there", "relNotAbs"]] },
+  };
+  const NOTES = {
+    accelForVel: "Which way the particle moves comes from the sign of v(t), not a(t). Acceleration tells you how the velocity is changing.",
+    posForVel: "That's where the particle is (the sign of x). Which way it moves comes from the sign of v(t).",
+    flipSign: "Flip it: v(t) > 0 means moving right, v(t) < 0 means moving left.",
+    aZeroForRest: "At rest means v(t) = 0. Where a(t) = 0, the velocity is just momentarily not changing.",
+    posForRest: "x(t) = 0 means the particle is at the origin, not that it has stopped. At rest means v(t) = 0.",
+    restOnlyTurns: "At rest just needs v(t) = 0. The particle can stop for an instant without turning around.",
+    touchNoTurn: "v(t) = 0 isn't enough to change direction: v has to change sign. If v only touches 0, the particle stops for an instant and keeps going the same way.",
+    aZeroForTurn: "Direction changes where v(t) changes sign. Where a(t) changes sign, the velocity has a max or min.",
+    aPosIsUp: "The classic trap: a(t) > 0 doesn't mean speeding up. Speeding up means v and a have the SAME sign (both + or both −).",
+    vPosIsUp: "The sign of v alone tells you the direction, not the speed. Compare the signs of v and a.",
+    flipUp: "Flip it: same signs of v and a means speeding up; opposite signs means slowing down.",
+    avgOfVels: "Average velocity is the change in position over the change in time, (x(b) − x(a))/(b − a), not the average of the two velocities.",
+    forgotDivide: "That's the total change. Divide by the length of the time interval for the average rate.",
+    avgSpeed: "That's the average speed (total distance over time). Average velocity uses the change in position, so going backward cancels.",
+    posForVelAt: "That's the position x(c). The velocity is v(c) = x′(c).",
+    accForVelAt: "That's the acceleration. The velocity is v(c) = x′(c).",
+    avgOfAccs: "Average acceleration is (v(b) − v(a))/(b − a), not the average of the two accelerations.",
+    avgOfVelsForAcc: "That averages the velocities. Average acceleration is the change in velocity over the change in time.",
+    velForAccAt: "That's the velocity. The acceleration is a(c) = v′(c), the slope of the velocity.",
+    negSpeed: "Speed is never negative: speed = |v(t)|. The negative sign only tells you the direction.",
+    forgotStart: "That's the change in position. Add the starting position: x(b) = x(0) + ∫ v(t) dt from 0 to b.",
+    subtractedChange: "Add the change, don't subtract it: x(b) = x(0) + ∫ v(t) dt from 0 to b.",
+    distForDisp: "That counts every bit of travel as positive (total distance). Displacement lets the backward parts cancel: ∫ v(t) dt.",
+    addedStart: "Displacement is only the change in position, ∫ v(t) dt. Don't add the starting position.",
+    dispForDist: "Total distance counts the backward parts as positive: ∫ |v(t)| dt, split where v changes sign.",
+    relNotAbs: "That's a turning point, but not necessarily the farthest point. Compare x at every candidate, including t = 0 and the end.",
+    farSwap: "That's the farthest point the other way. Check which candidate has the largest (right) or smallest (left) x.",
+    vMaxIsXMax: "Where v is largest, the particle is moving fastest to the right, not farthest right.",
+    ivtForMvt: "Those are intervals where v changes sign, so the particle must be at rest (IVT). For a(t) = 0, look for equal velocities at both ends (MVT).",
+    mvtForIvt: "That's the Mean Value Theorem, which is about a(t). For v(t) = 0, use the Intermediate Value Theorem: v changes sign.",
+    closeNotZero: "Close isn't enough. A guarantee needs v to change sign (IVT).",
+    contNotEnough: "Continuity alone doesn't guarantee a(t) = 0. You need equal velocities at both ends (MVT).",
+    sameWidth: "The intervals in the table aren't all the same width. Multiply each height by its own width.",
+    wrongSum: "That's a different kind of sum. Check which value each interval uses: left end, right end, or the average of both (trapezoid).",
+    markIvtAll: "Only intervals where v changes sign are guaranteed. Without a sign change, v might never reach 0.",
+  };
+
+  // =========================================================
+  // Pictures
+  // =========================================================
+  // the velocity graph
+  function graphSVG(Mo) {
+    const T = Mo.T, PL = 40, PR = 18, Tp = 22, B = 26, H = 260, ylo = -4.6, yhi = 4.6;
+    const X = (t) => PL + (t / T) * (W - PL - PR), Y = (y) => Tp + ((yhi - y) / (yhi - ylo)) * (H - Tp - B);
+    let s = `<svg class="plot" viewBox="0 0 ${W} ${H}" role="img" aria-label="Graph of the velocity v(t), made of straight segments">`;
+    for (let t = 0; t <= T; t++) s += `<line class="p-grid" x1="${X(t)}" y1="${Tp}" x2="${X(t)}" y2="${H - B}"/>`;
+    for (let y = -4; y <= 4; y++) s += `<line class="p-grid" x1="${PL}" y1="${Y(y)}" x2="${W - PR}" y2="${Y(y)}"/>`;
+    s += `<line class="p-axis" x1="${PL}" y1="${Y(0)}" x2="${W - PR}" y2="${Y(0)}"/><line class="p-axis" x1="${X(0)}" y1="${Tp}" x2="${X(0)}" y2="${H - B}"/>`;
+    for (let t = 1; t <= T; t++) s += `<text class="p-num" x="${X(t)}" y="${Y(0) + 16}" text-anchor="middle">${t}</text>`;
+    for (let y = -4; y <= 4; y += 2) if (y) s += `<text class="p-num" x="${X(0) - 6}" y="${Y(y) + 4}" text-anchor="end">${mn(y)}</text>`;
+    s += `<path class="p-curve" d="${Mo.vs.map((v, t) => `${t ? "L" : "M"}${X(t)},${Y(v)}`).join("")}"/>`;
+    Mo.vs.forEach((v, t) => { s += `<circle class="p-dot" cx="${X(t)}" cy="${Y(v)}" r="3.5"/>`; });
+    s += `<text class="p-name" x="${W - PR - 6}" y="${Tp + 14}" text-anchor="end">v(t)</text><text class="p-name" x="${W - PR - 6}" y="${Y(0) - 8}" text-anchor="end">t</text>`;
+    return s + "</svg>";
+  }
+
+  // the time line students mark (segments or points); edges are the tick times
+  let marked = { segs: new Set(), pts: new Set(), none: false }, lineGeom = null;
+  function drawTimeLine(p) {
+    const edges = p.mk === "tseg" ? p.D.times : PM.range(0, p.M.T);
+    const T = edges[edges.length - 1], PL = 40, PR = 18, H = 76, Y0 = 34;
+    const X = (t) => PL + (t / T) * (W - PL - PR);
+    lineGeom = { X, Y0, T };
+    const kind = p.mk === "pt" ? "pt" : "seg";
+    let s = `<svg class="nline" viewBox="0 0 ${W} ${H}" role="group" aria-label="Time line: tap ${kind === "seg" ? "intervals" : "times"} to mark them">`;
+    s += `<line class="nl-axis" x1="${X(0)}" y1="${Y0}" x2="${X(T)}" y2="${Y0}"/><text class="nl-name" x="${X(0) - 14}" y="${Y0 + 5}" text-anchor="end">t</text>`;
+    edges.forEach((t) => { s += `<line class="nl-tick" x1="${X(t)}" y1="${Y0 - 7}" x2="${X(t)}" y2="${Y0 + 7}"/><text class="nl-lab" x="${X(t)}" y="${Y0 + 30}" text-anchor="middle">${t}</text>`; });
+    if (kind === "seg") edges.slice(0, -1).forEach((a, i) => { const b = edges[i + 1]; s += `<g class="nl-seg" data-seg="${i}" tabindex="0" role="button" aria-pressed="false" aria-label="interval ${a} to ${b}"><rect class="hit" x="${X(a) + 2}" y="${Y0 - 26}" width="${X(b) - X(a) - 4}" height="52"/><line x1="${X(a) + 7}" y1="${Y0}" x2="${X(b) - 7}" y2="${Y0}"/></g>`; });
+    else p.pts.forEach((t) => { s += `<g class="nl-pt" data-pt="${t}" tabindex="0" role="button" aria-pressed="false" aria-label="t = ${t}"><rect class="hit" x="${X(t) - 19}" y="${Y0 - 26}" width="38" height="52" fill="transparent"/><circle cx="${X(t)}" cy="${Y0}" r="9"/></g>`; });
+    s += `<line class="nl-now" id="nlNow" x1="0" y1="${Y0 - 16}" x2="0" y2="${Y0 + 16}" visibility="hidden"/></svg>`;
+    const help = kind === "seg" ? "Tap each interval that belongs. Tap again to unmark." : p.single ? "Tap the time. Tap again to unmark." : "Tap each time that belongs. Tap again to unmark.";
+    $("lineBox").innerHTML = s + (kind === "pt" && !p.single ? `<button type="button" class="none-btn" id="noneBtn" aria-pressed="false">There are none</button>` : "") + `<p class="nl-help">${help}</p>`;
+    marked = { segs: new Set(), pts: new Set(), none: false };
+    $("lineBox").querySelectorAll(".nl-seg, .nl-pt").forEach((g) => {
+      const toggle = () => {
+        if (answered || stage !== "answer") return;
+        const isSeg = g.classList.contains("nl-seg"), v = +(isSeg ? g.dataset.seg : g.dataset.pt), set = isSeg ? marked.segs : marked.pts;
+        if (set.has(v)) set.delete(v);
+        else { if (p.single) { set.clear(); $("lineBox").querySelectorAll(".nl-pt").forEach((o) => { o.classList.remove("on"); o.setAttribute("aria-pressed", "false"); }); } set.add(v); }
+        g.classList.toggle("on", set.has(v)); g.setAttribute("aria-pressed", String(set.has(v)));
+        if (!isSeg && set.size) { marked.none = false; const nb = $("noneBtn"); if (nb) nb.setAttribute("aria-pressed", "false"); }
+      };
+      g.addEventListener("click", toggle);
+      g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); } });
+    });
+    const nb = $("noneBtn");
+    if (nb) nb.addEventListener("click", () => {
+      if (answered || stage !== "answer") return;
+      marked.none = !marked.none; nb.setAttribute("aria-pressed", String(marked.none));
+      if (marked.none) { marked.pts.clear(); $("lineBox").querySelectorAll(".nl-pt").forEach((g) => { g.classList.remove("on"); g.setAttribute("aria-pressed", "false"); }); }
+    });
+  }
+  function showLineResult(p) {
+    const kind = p.mk === "pt" ? "pt" : "seg", sel = kind === "seg" ? marked.segs : marked.pts;
+    $("lineBox").querySelectorAll(kind === "seg" ? ".nl-seg" : ".nl-pt").forEach((g) => {
+      const v = +(kind === "seg" ? g.dataset.seg : g.dataset.pt), r = p.right.includes(v), s = sel.has(v);
+      g.classList.remove("on");
+      if (r && s) g.classList.add("ok"); else if (s) g.classList.add("bad"); else if (r) g.classList.add("miss");
+    });
+  }
+
+  // ----- sign chart: circled times above the line, one row per sign, result row last -----
+  function chartData(p) {
+    const Mo = p.M, F = PM.facts(Mo), T = Mo.T;
+    const withA = p.chart === "va";
+    const aSign = (i) => F.as[i];
+    const rows = [{ name: "v(t)", get: (i) => (F.vs[i] > 0 ? "+" : "−"), opts: ["+", "−"] }];
+    if (withA) {
+      const hasZero = F.segs.some((i) => aSign(i) === 0);
+      rows.push({ name: "a(t)", get: (i) => (aSign(i) > 0 ? "+" : aSign(i) < 0 ? "−" : "0"), opts: hasZero ? ["+", "−", "0"] : ["+", "−"] });
+      rows.push({ name: "speed", word: true, get: (i) => (F.vs[i] * aSign(i) > 0 ? "SU" : F.vs[i] * aSign(i) < 0 ? "SD" : "same"), opts: hasZero ? ["SU", "SD", "same"] : ["SU", "SD"] });
+    } else rows.push({ name: "moving", word: true, get: (i) => (F.vs[i] > 0 ? "right" : "left"), opts: ["right", "left"] });
+    // boundaries: every time v = 0, plus (with a) every time a changes sign
+    const pts = PM.range(1, T - 1).filter((t) => F.zeros.includes(t) || rows.some((r) => r.get(t - 1) !== r.get(t)));
+    const edges = [0, ...pts, T];
+    const cells = edges.slice(0, -1).map((a) => rows.map((r) => r.get(a)));
+    const note = withA ? "SU = speeding up, SD = slowing down." + (rows[1].opts.includes("0") ? " Same = constant speed (a = 0)." : "") : "";
+    return { rows, pts, edges, cells, T, note, zeros: F.zeros };
+  }
+  function chartSVG(cd, fill, state) {
+    const PL = 74, PR = 18, LY = 62, RH = 40, H = LY + 30 + RH * cd.rows.length;
+    const X = (t) => PL + (t / cd.T) * (W - PL - PR);
+    let s = `<svg class="schart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Sign chart">`;
+    s += `<line class="sc-line" x1="${X(0)}" y1="${LY}" x2="${X(cd.T)}" y2="${LY}"/>`;
+    [0, cd.T].forEach((t) => { s += `<line class="sc-line" x1="${X(t)}" y1="${LY - 9}" x2="${X(t)}" y2="${LY + 9}"/><text class="sc-num" x="${X(t)}" y="${LY - 16}" text-anchor="middle">${t}</text>`; });
+    cd.pts.forEach((t) => { s += `<line class="sc-line" x1="${X(t)}" y1="${LY - 9}" x2="${X(t)}" y2="${LY + 9}"/><circle class="sc-circ" cx="${X(t)}" cy="${LY - 30}" r="14"/><text class="sc-num" x="${X(t)}" y="${LY - 25}" text-anchor="middle">${t}</text>`; });
+    cd.rows.forEach((r, k) => {
+      const y = LY + 40 + RH * k;
+      s += `<text class="sc-row" x="${PL - 10}" y="${y + 6}" text-anchor="end">${r.name}</text>`;
+      cd.cells.forEach((c, i) => {
+        const a = X(cd.edges[i]), b = X(cd.edges[i + 1]), mid = (a + b) / 2, w = Math.max(30, b - a - 8);
+        const v = fill ? c[k] : state ? state.vals[k][i] || "" : "";
+        if (state) s += `<rect class="sc-cell" data-row="${k}" data-i="${i}" x="${mid - w / 2}" y="${y - 18}" width="${w}" height="32" tabindex="0" role="button" aria-label="${r.name}, cell ${i + 1}"/>`;
+        s += `<text class="${r.word ? "sc-word" : "sc-sign"}" x="${mid}" y="${y + (r.word ? 5 : 8)}" text-anchor="middle" pointer-events="none">${v}</text>`;
+      });
+    });
+    return s + "</svg>";
+  }
+  let chartState = null;
+  function drawChartHelper() {
+    const p = current;
+    $("chartBox").innerHTML = "";
+    if (!$("chartHelp").checked || !p.chart || p.src === "table" || stage === "done") return;
+    $("chartBox").innerHTML = `<div class="chart-tools"><button type="button" id="chartBtn">Build the sign chart${p.chart === "va" ? " for v and a" : " for v"}</button></div><div id="chartArea"></div>`;
+    $("chartBtn").addEventListener("click", () => {
+      const cd = chartData(p);
+      chartState = { cd, vals: cd.rows.map(() => []) };
+      renderChart();
+      $("chartBtn").parentElement.innerHTML = `<button type="button" id="chartCheck">Check my chart</button><button type="button" id="chartHide">Hide the chart</button>`;
+      $("chartCheck").addEventListener("click", () => renderChart(true));
+      $("chartHide").addEventListener("click", () => { chartState = null; drawChartHelper(); });
+    });
+  }
+  function renderChart(marks) {
+    const cd = chartState.cd;
+    const where = current.chart === "va" ? "v = 0 or a changes sign" : "v = 0";
+    $("chartArea").innerHTML = chartSVG(cd, false, chartState) + `<p class="chart-note">Tap a cell to cycle through its choices. The circled times are where ${where}.${cd.note ? " " + cd.note : ""}</p>`;
+    $("chartArea").querySelectorAll(".sc-cell").forEach((r) => {
+      const i = +r.dataset.i, k = +r.dataset.row;
+      if (marks) r.classList.add(chartState.vals[k][i] === cd.cells[i][k] ? "ok" : "bad");
+      const cyc = () => {
+        const arr = chartState.vals[k], opts = [...cd.rows[k].opts, ""];
+        arr[i] = opts[(opts.indexOf(arr[i] || "") + 1) % opts.length];
+        renderChart();
+        const again = $("chartArea").querySelector(`.sc-cell[data-row="${k}"][data-i="${i}"]`);
+        if (again) again.focus();
+      };
+      r.addEventListener("click", cyc);
+      r.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); cyc(); } });
+    });
+  }
+
+  // ----- the particle on its number line -----
+  let anim = null, hasRun = false;
+  const shownX0 = (p) => (p.src === "x" || p.level === 4 ? p.M.x0 : 0);
+  const xShow = (p, t) => p.M.xNum(t) - p.M.x0 + shownX0(p);
+  function trackGeom(p) {
+    const T = p.M.T; let lo = Infinity, hi = -Infinity;
+    for (let i = 0; i <= 400; i++) { const x = xShow(p, (T * i) / 400); lo = Math.min(lo, x); hi = Math.max(hi, x); }
+    const pad = Math.max(1, (hi - lo) * 0.08); lo -= pad; hi += pad;
+    let vmax = 0; for (let i = 0; i <= 400; i++) vmax = Math.max(vmax, Math.abs(p.M.vNum((T * i) / 400)));
+    const PL = 22, PR = 22;
+    return { lo, hi, T, vmax: vmax || 1, X: (x) => PL + ((x - lo) / (hi - lo)) * (W - PL - PR), AY: 40, TY0: 66, TY1: 196, H: 214 };
+  }
+  function drawTrack() {
+    const p = current;
+    if (p.src === "table") { $("motion").hidden = true; return; }
+    $("motion").hidden = false;
+    const G = trackGeom(p);
+    const span = G.hi - G.lo, step = [1, 2, 5, 10, 20, 25, 50, 100].find((s) => span / s <= 10) || 200;
+    let s = `<svg class="track" viewBox="0 0 ${W} ${G.H}" role="img" aria-label="The particle on the x-axis, with its path over time drawn below">`;
+    s += `<line class="tr-axis" x1="10" y1="${G.AY}" x2="${W - 10}" y2="${G.AY}"/><text class="tr-name" x="${W - 12}" y="${G.AY - 10}" text-anchor="end">x</text>`;
+    for (let x = Math.ceil(G.lo / step) * step; x <= G.hi; x += step) s += `<line class="tr-tick" x1="${G.X(x)}" y1="${G.AY - 5}" x2="${G.X(x)}" y2="${G.AY + 5}"/><text class="tr-num" x="${G.X(x)}" y="${G.AY + 19}" text-anchor="middle">${mn(x)}</text>`;
+    s += `<text class="tr-wait" id="trWait" x="${W / 2}" y="${(G.TY0 + G.TY1) / 2}" text-anchor="middle">Its path over time gets drawn here, from t = 0 down to t = ${G.T}.</text>`;
+    s += `<g id="trOld"></g><path class="tr-trail" id="trTrail" d=""/><g id="trLabs"></g>`;
+    s += `<line class="tr-vec" id="trVec" x1="0" y1="${G.AY - 14}" x2="0" y2="${G.AY - 14}"/><polygon class="tr-head" id="trHead" points=""/>`;
+    s += `<circle class="tr-dot" id="trDot" cx="${G.X(xShow(p, 0))}" cy="${G.AY}" r="9"/></svg>`;
+    $("trackBox").innerHTML = s;
+    $("readout").innerHTML = shownX0(p) === p.M.x0 ? "" : `<span>The picture starts the particle at x = 0.</span>`;
+    hasRun = false;
+    setRunBtn();
+  }
+  function setRunBtn() {
+    const b = $("runBtn");
+    if (!b) return;
+    if (!answered) { b.disabled = true; b.textContent = "Answer first, then watch it move"; return; }
+    b.disabled = false; b.textContent = anim ? "Running…" : hasRun ? "▶ Run it again" : "▶ Watch it move";
+  }
+  function frame(p, G, t, trail) {
+    const x = xShow(p, t), v = p.M.vNum(t), a = p.M.aNum(t);
+    $("trDot").setAttribute("cx", G.X(x));
+    const len = (v / G.vmax) * 60, x0 = G.X(x), y = G.AY - 16;
+    $("trVec").setAttribute("x1", x0); $("trVec").setAttribute("x2", x0 + len);
+    $("trHead").setAttribute("points", Math.abs(len) < 4 ? "" : `${x0 + len + Math.sign(len) * 8},${y + 2} ${x0 + len},${y - 4} ${x0 + len},${y + 8}`);
+    $("trVec").setAttribute("y1", y + 2); $("trVec").setAttribute("y2", y + 2);
+    $("trTrail").setAttribute("d", trail);
+    const now = $("nlNow");
+    if (now && lineGeom) { now.setAttribute("visibility", "visible"); now.setAttribute("x1", lineGeom.X(t)); now.setAttribute("x2", lineGeom.X(t)); }
+    const moving = Math.abs(v) < 1e-9 ? "at rest" : v > 0 ? "moving right" : "moving left";
+    const sp = a === null || Math.abs(v) < 1e-9 ? "" : v * a > 1e-12 ? " · speeding up" : v * a < -1e-12 ? " · slowing down" : " · constant speed";
+    $("readout").innerHTML = `<span>t = ${f3(t)}</span><span>x = ${mn(f3(x))}</span><span>v = ${mn(f3(v))}</span><span>a = ${a === null ? "corner" : mn(f3(a))}</span><span class="state">${moving}${sp}</span>`;
+  }
+  function run() {
+    if (!answered || anim) return;
+    const p = current, G = trackGeom(p), dur = 900 * G.T;
+    const wait = $("trWait"); if (wait) wait.remove();
+    const old = $("trTrail").getAttribute("d");
+    if (old) $("trOld").innerHTML = `<path class="tr-trail old" d="${old}"/>`;
+    const TY = (t) => G.TY0 + (t / G.T) * (G.TY1 - G.TY0);
+    // time labels on the path at whole seconds
+    let labs = ""; for (let t = 0; t <= G.T; t++) labs += `<text class="tr-tlab" x="${G.X(xShow(p, t)) + 6}" y="${TY(t) + 4}">t=${t}</text>`;
+    // Always animate: the student starts it, it stops on its own, and the motion is the lesson.
+    // (Windows "Animation effects: off" used to skip straight to the end here.)
+    const pathTo = (tEnd) => { let d = ""; const N = Math.max(2, Math.round(240 * (tEnd / G.T))); for (let i = 0; i <= N; i++) { const t = (tEnd * i) / N; d += `${i ? "L" : "M"}${G.X(xShow(p, t)).toFixed(1)},${TY(t).toFixed(1)}`; } return d; };
+    $("trLabs").innerHTML = "";
+    const start = performance.now();
+    anim = true; setRunBtn();
+    const step = (now) => {
+      if (current !== p) { anim = null; return; }
+      const t = Math.min(G.T, ((now - start) / dur) * G.T);
+      frame(p, G, t, pathTo(t));
+      if (t < G.T) requestAnimationFrame(step);
+      else { $("trLabs").innerHTML = labs; anim = null; hasRun = true; setRunBtn(); }
+    };
+    requestAnimationFrame(step);
+  }
+
+  // =========================================================
+  // State
+  // =========================================================
+  let current = null, answered = false, problemCount = 0, stage = "answer", firstRight = null, firstNote = "";
+  const stats = { correct: 0, attempted: 0, streak: 0 };
+  const levels = () => checked("level").map(Number);
+
+  function newProblem() {
+    let p = null;
+    for (let i = 0; i < 20 && !p; i++) { try { p = PM.makeProblem(checked("src"), levels()); } catch (e) { p = null; } }
+    current = p;
+    answered = false; stage = "answer"; firstRight = null; firstNote = ""; chartState = null; anim = null;
+    problemCount++;
+    $("probNum").textContent = problemCount;
+    hideFeedback();
+    $("hintBox").hidden = true;
+    $("hintBtn").hidden = false;
+    if (!p) { $("given").innerHTML = ""; $("graphBox").innerHTML = ""; $("lineBox").innerHTML = ""; $("chartBox").innerHTML = ""; $("motion").hidden = true; $("prompt").textContent = "No problems with these settings"; $("instructions").textContent = "Velocity tables don't have Level 2 questions. Check another level or another kind of given."; $("answerArea").innerHTML = ""; return; }
+    drawLeft();
+    draw();
+  }
+
+  // the given: words, formulas, graph or table
+  function drawLeft() {
+    drawGiven();
+    $("lineBox").innerHTML = "";
+    drawChartHelper();
+    drawTrack();
+  }
+  function drawGiven() {
+    const p = current, U = p.U, help = $("helpDer").checked;
+    let g = "", pic = "";
+    const units = `x in ${U.word}, t in seconds`;
+    if (p.src === "x") {
+      const Mo = p.M;
+      g = `<p class="ctx">A particle moves along the x-axis. Its position is given by</p><div class="formulas"><div class="expr">${M_(`x(t) = ${pTex(Mo.x)}`)}</div>`;
+      if (help) g += `<div class="expr helped">${M_(`v(t) = x'(t) = ${pTex(Mo.v)}${Mo.kind === "quad" ? "" : ` = ${Mo.vFact}`}`)}</div><div class="expr helped">${M_(`a(t) = v'(t) = ${pTex(Mo.a)}${Mo.kind === "quad" ? "" : ` = ${Mo.aFact}`}`)}</div>`;
+      g += `</div><p class="note">for ${M_(`0 \\le t \\le ${Mo.T}`, false)} (${units}).${help ? " The derivatives are done for you." : ""}</p>`;
+    } else if (p.src === "v") {
+      const Mo = p.M, lin = Mo.kind === "lin";
+      g = `<p class="ctx">A particle moves along the x-axis. Its velocity is given by</p><div class="formulas"><div class="expr">${M_(`v(t) = ${pTex(Mo.v)}${lin ? "" : ` = ${Mo.vFact}`}`)}</div>`;
+      if (help) g += `<div class="expr helped">${M_(`a(t) = v'(t) = ${pTex(Mo.a)}${lin ? "" : ` = ${Mo.aFact}`}`)}</div>`;
+      if (p.level === 4) g += `<div class="expr">${M_(`x(0) = ${Mo.x0}`)}</div>`;
+      g += `</div><p class="note">for ${M_(`0 \\le t \\le ${Mo.T}`, false)} (${units}).${help ? " The derivative is done for you." : ""}</p>`;
+    } else if (p.src === "graph") {
+      g = `<p class="ctx">A particle moves along the x-axis. The graph of its velocity v(t), made of straight segments, is shown for ${M_(`0 \\le t \\le ${p.M.T}`, false)}.${p.level === 4 ? ` The particle starts at ${M_(`x(0) = ${p.M.x0}`, false)}.` : ""}</p><p class="note">(${units})</p>`;
+      pic = graphSVG(p.M);
+    } else {
+      const D = p.D;
+      g = `<p class="ctx">A particle moves along the x-axis. Its velocity v(t) is differentiable (so also continuous). Selected values are shown.</p><p class="note">(${units})</p>`;
+      pic = `<div class="table-wrap"><table class="vtable"><tr><th>t (seconds)</th>${D.times.map((t) => `<td>${t}</td>`).join("")}</tr><tr><th>v(t) (${uTxt(U.v)})</th>${D.vals.map((v) => `<td>${mn(v)}</td>`).join("")}</tr></table></div>`;
+    }
+    $("given").innerHTML = g;
+    $("graphBox").innerHTML = pic;
+  }
+
+  const isMark = (p) => p.mk === "seg" || p.mk === "pt" || p.mk === "tseg";
+  function draw() {
+    const p = current;
+    $("answerArea").innerHTML = "";
+    $("checkBtn").hidden = true;
+    $("nextBtn").textContent = "Skip and show answer";
+    if (stage === "reason") return drawReason();
+    $("prompt").textContent = p.ask;
+    if (isMark(p)) {
+      $("instructions").textContent = p.mk === "pt" ? (p.single ? "Mark the time on the time line, then press Check." : "Mark the times on the time line (or choose \"There are none\"), then press Check.") : "Mark the intervals on the time line, then press Check.";
+      drawTimeLine(p);
+      $("checkBtn").hidden = false;
+      return;
+    }
+    $("instructions").textContent = "Type the answer.";
+    $("answerArea").innerHTML = `<div class="type-lead"><input class="type-input" id="typeIn" inputmode="text" autocomplete="off" spellcheck="false" aria-label="Your answer"><span class="unit-lab">${uTxt(p.unit || "")}</span></div><p class="type-help">A whole number, a fraction like <code>-7/3</code>, or a decimal to three places like <code>-2.333</code>.</p>`;
+    $("checkBtn").hidden = false;
+    $("typeIn").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); checkTyped(); } });
+    setTimeout(() => { const el = $("typeIn"); if (el && window.matchMedia("(min-width: 901px)").matches) el.focus({ preventScroll: true }); }, 0);
+  }
+
+  // ----- checking -----
+  function checkMarks() {
+    const p = current, kind = p.mk === "pt" ? "pt" : "seg";
+    const sel = [...(kind === "seg" ? marked.segs : marked.pts)];
+    if (!sel.length && !(kind === "pt" && marked.none)) { showFeedback(false, kind === "seg" ? "Mark at least one interval first." : p.single ? "Mark a time first." : "Mark at least one time, or choose \"There are none\"."); return; }
+    const ok = sameSet(sel, p.right);
+    let note = "";
+    if (!ok) {
+      const trap = (p.traps || []).find(([set]) => sameSet(sel, [...new Set(set)]));
+      if (trap) note = NOTES[trap[1]] || "";
+      else if (p.q === "dir" && sel.some((t) => PM.facts(p.M).touch.includes(t))) note = NOTES.touchNoTurn;
+      else if (p.q === "ivt" && sel.some((i) => !p.right.includes(i))) note = NOTES.markIvtAll;
+      else if ((p.q === "up" || p.q === "down") && p.src === "graph" && sel.some((i) => PM.facts(p.M).as[i] === 0)) note = "Where the graph of v is flat, a(t) = 0, so the speed isn't changing: neither speeding up nor slowing down.";
+      else note = "The green marks show the right answer; dashed green ones are ones you missed.";
+    }
+    showLineResult(p);
+    $("checkBtn").hidden = true;
+    answerGiven(ok, note);
+  }
+  function checkTyped() {
+    if (answered) return;
+    const p = current, raw = $("typeIn").value, J = PM.judge(raw, p.right);
+    if (J.status === "unreadable") { showFeedback(false, "I can't read that. Type a number like 4, -7/3, or 2.333."); return; }
+    if (J.status === "short") { showFeedback(false, "Close: give three decimal places (or the exact fraction). This try doesn't count."); return; }
+    const ok = J.status === "right";
+    let note = "";
+    if (!ok) { const trap = (p.traps || []).find(([t]) => PM.judge(raw, t).status === "right"); if (trap) note = NOTES[trap[1]] || ""; }
+    $("typeIn").disabled = true;
+    finish(ok, false, note);
+  }
+
+  // ----- the reason (AP justification) step -----
+  function answerGiven(ok, note) {
+    const p = current;
+    const needReason = $("justify").checked && REASONS[p.q] && p.right.length;
+    if (needReason) {
+      firstRight = ok; firstNote = note;
+      showFeedback(ok, ok && !note ? "Right! Now give the reason." : `${ok ? "Right!" : "Not quite."} ${note}`, true);
+      stage = "reason";
+      $("checkBtn").hidden = true;
+      $("answerArea").innerHTML = ""; drawReason();
+      return;
+    }
+    finish(ok, false, note);
+  }
+  function drawReason() {
+    const p = current, R0 = REASONS[p.q];
+    $("prompt").textContent = "Now justify it.";
+    const where = p.mk === "pt" ? `at t = ${p.right.join(", ")}` : "on those intervals";
+    $("instructions").textContent = `Which reason is correct ${where}? Finish the sentence: "…because …"`;
+    const opts = [{ label: R0.right, right: true }, ...R0.wrong.map(([label, why]) => ({ label, right: false, why }))];
+    const box = document.createElement("div");
+    box.className = "choices wide";
+    shuffle(opts).forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice words"; b.dataset.right = String(o.right);
+      b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span>because ${o.label}`;
+      b.addEventListener("click", () => {
+        if (answered) return;
+        markChoices(box, b);
+        const n = [firstNote, o.right ? "" : NOTES[o.why] || ""].filter(Boolean).join(" ");
+        finish(firstRight && o.right, false, !firstRight && o.right ? `Your reason was right. ${n}` : firstRight && !o.right ? `Your answer was right, but not the reason. ${n}` : n);
+      });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+  function markChoices(box, chosen) {
+    box.querySelectorAll(".choice").forEach((x) => {
+      x.disabled = true;
+      if (x.dataset.right === "true") x.classList.add("is-right");
+      else if (x === chosen) x.classList.add("is-wrong");
+      else x.classList.add("is-dim");
+    });
+  }
+
+  // =========================================================
+  // Worked steps and hints
+  // =========================================================
+  const segText = (p, set) => {
+    if (!set.length) return "\\text{none}";
+    const edges = p.mk === "tseg" ? p.D.times : PM.range(0, p.M.T);
+    const runs = []; let start = null, prev = null;
+    set.slice().sort((a, b) => a - b).forEach((s) => { if (start === null) start = s; else if (s !== prev + 1 || p.mk === "tseg") { runs.push([start, prev + 1]); start = s; } prev = s; });
+    runs.push([start, prev + 1]);
+    return runs.map(([a, b]) => `(${edges[a]}, ${edges[b]})`).join(" \\cup ");
+  };
+  const ptText = (set) => (set.length ? `t = ${set.slice().sort((a, b) => a - b).join(",\\ ")}` : "\\text{none}");
+  const m = (t) => M_(t, false);
+  const vName = (p) => (p.src === "graph" ? "the graph of v" : "v(t)");
+
+  function worked(p) {
+    const L = [], Mo = p.M, U = p.U;
+    const derive = () => {
+      if (p.src === "x") L.push(`${m(`v(t) = x'(t) = ${pTex(Mo.v)}${Mo.kind === "quad" ? "" : ` = ${Mo.vFact}`}`)} and ${m(`a(t) = v'(t) = ${pTex(Mo.a)}`)}.`);
+      if (p.src === "v") L.push(`${m(`a(t) = v'(t) = ${pTex(Mo.a)}`)}.`);
+      if (p.src === "graph" && p.chart === "va") L.push("On the graph, a(t) is the slope of each segment: + going up, − going down, 0 where it's flat.");
+    };
+    const chartLine = () => { if (p.chart && p.src !== "table") L.push(`The sign chart:${chartSVG(chartData(p), true)}`); };
+    switch (p.q) {
+      case "right": case "left":
+        derive(); chartLine();
+        L.push(`The particle moves ${p.q} where ${m(p.q === "right" ? "v(t) > 0" : "v(t) < 0")}: ${m(segText(p, p.right))}.`); break;
+      case "rest": case "dir": {
+        derive();
+        const F = PM.facts(Mo);
+        L.push(`${m("v(t) = 0")} at ${m(ptText(F.zeros))}, so the particle is at rest then.`);
+        chartLine();
+        if (p.q === "dir") L.push(F.turns.length ? `v changes sign at ${m(ptText(F.turns))}, so the particle changes direction there.` : "v never changes sign, so the particle never changes direction.");
+        if (F.touch.length) L.push(`At ${m(ptText(F.touch))}, v only touches 0 and keeps its sign: the particle stops for an instant but keeps going the same way.`);
+        break;
+      }
+      case "up": case "down":
+        derive(); chartLine();
+        L.push(`Speeding up: v and a have the same sign. Slowing down: opposite signs. So the particle is ${p.q === "up" ? "speeding up" : "slowing down"} on ${m(segText(p, p.right))}.`); break;
+      case "avgv":
+        L.push(`Average velocity ${m(`= \\frac{x(${p.B}) - x(${p.A})}{${p.B} - ${p.A}}`)}.`);
+        L.push(`${m(`x(${p.B}) = ${qtex(Mo.xQ(Q(p.B)))}`)} and ${m(`x(${p.A}) = ${qtex(Mo.xQ(Q(p.A)))}`)}, so the average velocity is ${m(`\\frac{${qtex(sub(Mo.xQ(Q(p.B)), Mo.xQ(Q(p.A))))}}{${p.B - p.A}} = ${qShow(p.right)}`)} ${uTxt(U.v)}.`); break;
+      case "vat":
+        derive(); L.push(`${m(`v(${p.C}) = ${qtex(p.right)}`)} ${uTxt(U.v)}.`); break;
+      case "aat":
+        derive();
+        if (p.src === "graph") L.push(`At t = ${f3(p.C)} the particle is on the segment from t = ${Math.floor(p.C)} to t = ${Math.floor(p.C) + 1}. Its slope is ${m(`\\frac{${Mo.vs[Math.floor(p.C) + 1]} - (${Mo.vs[Math.floor(p.C)]})}{1} = ${qtex(p.right)}`)}, so a(${f3(p.C)}) = ${mn(qtex(p.right))} ${uTxt(U.a)}.`);
+        else L.push(`${m(`a(${p.C}) = ${qtex(p.right)}`)} ${uTxt(U.a)}.`);
+        break;
+      case "avga": {
+        const vb = p.src === "table" ? p.D.vals[p.D.times.indexOf(p.B)] : val(Mo.vQ(Q(p.B))), va = p.src === "table" ? p.D.vals[p.D.times.indexOf(p.A)] : val(Mo.vQ(Q(p.A)));
+        if (p.src !== "table" && p.src !== "graph") derive();
+        L.push(`Average acceleration ${m(`= \\frac{v(${p.B}) - v(${p.A})}{${p.B} - ${p.A}} = \\frac{${vb} - (${va})}{${p.B - p.A}} = ${qShow(p.right)}`)} ${uTxt(U.a)}.`);
+        L.push("That's the slope of the secant line on the velocity graph.");
+        break;
+      }
+      case "speed": {
+        const v = Mo.vQ(Q(p.C));
+        if (p.src !== "graph") derive();
+        L.push(`${m(`v(${p.C}) = ${qtex(v)}`)}, so the speed is ${m(`|v(${p.C})| = ${qtex(p.right)}`)} ${uTxt(U.v)}.${v.n < 0 ? " The particle is moving left, but speed is never negative." : ""}`); break;
+      }
+      case "pos": {
+        const d = Mo.intQ(Q(0), Q(p.B));
+        L.push(`${m(`x(${p.B}) = x(0) + \\int_0^{${p.B}} v(t)\\,dt`)}.`);
+        L.push(p.src === "graph" ? `The signed area under the graph from 0 to ${p.B} is ${m(qtex(d))} (above the axis counts +, below counts −).` : `${m(`\\int_0^{${p.B}} v(t)\\,dt = ${qtex(d)}`)}.`);
+        L.push(`${m(`x(${p.B}) = ${Mo.x0} + ${d.n < 0 ? `\\left(${qtex(d)}\\right)` : qtex(d)} = ${qShow(p.right)}`)} ${U.x}.`); break;
+      }
+      case "disp":
+        L.push(`Displacement ${m(`= \\int_{${p.A}}^{${p.B}} v(t)\\,dt`)}${p.src === "graph" ? ", the signed area under the graph" : ""}.`);
+        L.push(`${m(`\\int_{${p.A}}^{${p.B}} v(t)\\,dt = ${qShow(p.right)}`)} ${U.x}. Backward motion (below the axis) cancels some of the forward motion.`); break;
+      case "dist": {
+        const { cuts } = PM.distQ(Mo, p.A, p.B);
+        L.push(`Total distance ${m(`= \\int_{${p.A}}^{${p.B}} |v(t)|\\,dt`)}. Split it where v changes sign${cuts.length > 2 ? `: at ${m(ptText(cuts.slice(1, -1)))}` : ""}.`);
+        const parts = cuts.slice(0, -1).map((a, i) => { const q = Mo.intQ(Q(a), Q(cuts[i + 1])); return `\\left|${qtex(q)}\\right|`; });
+        if (p.src === "x") L.push(`Using positions: each piece is ${m("|x(\\text{end}) - x(\\text{start})|")}, with ${cuts.map((t) => m(`x(${t}) = ${qtex(Mo.xQ(Q(t)))}`)).join(", ")}.`);
+        L.push(`${m(`${parts.join(" + ")} = ${qShow(p.right)}`)} ${U.x}.`); break;
+      }
+      case "farright": case "farleft": {
+        derive();
+        const E = p.E;
+        L.push(`Candidates: t = 0, t = ${Mo.T}, and every time v changes sign. Find x at each${p.src === "x" ? "" : ` with ${m("x(t) = x(0) + \\int_0^t v(s)\\,ds")}`}:<ul>${E.cands.map((c) => `<li>${m(`x(${c.t}) = ${qShow(c.x)}`)}</li>`).join("")}</ul>`);
+        L.push(`The ${p.q === "farright" ? "largest" : "smallest"} is at ${m(`t = ${p.right[0]}`)}.`); break;
+      }
+      case "ivt": {
+        const D = p.D;
+        L.push(`v changes sign on ${m(segText(p, p.right))}. Since v is continuous, the Intermediate Value Theorem says ${m("v(t) = 0")} somewhere in each of those intervals.`);
+        L.push("On the other intervals v keeps the same sign at both ends, so the table can't promise a stop there.");
+        void D; break;
+      }
+      case "mvt":
+        L.push(`v has the same value at both ends of ${m(segText(p, p.right))}. So the average acceleration there is 0, and since v is differentiable, the Mean Value Theorem says ${m("a(t) = v'(t) = 0")} somewhere inside.`); break;
+      case "riemann": {
+        const D = p.D, n = D.times.length, terms = [];
+        for (let i = 0; i < n - 1; i++) {
+          const w = D.times[i + 1] - D.times[i];
+          terms.push(p.kind === "left" ? `${w}(${D.vals[i]})` : p.kind === "right" ? `${w}(${D.vals[i + 1]})` : `${w}\\cdot\\frac{${D.vals[i]} + (${D.vals[i + 1]})}{2}`);
+        }
+        L.push(`Each interval's width is its own: ${D.times.slice(0, -1).map((t, i) => D.times[i + 1] - t).join(", ")}. ${p.kind === "left" ? "Use the left end's velocity." : p.kind === "right" ? "Use the right end's velocity." : "Use the average of the two ends' velocities."}`);
+        L.push(`${m(`${terms.join(" + ")} = ${qShow(p.right)}`)} ${U.x}.`); break;
+      }
+    }
+    return L;
+  }
+  function hint(p) {
+    const H = {
+      right: "Moving right means v(t) > 0. Find where v is zero, then test the sign of v on each piece.",
+      left: "Moving left means v(t) < 0. Find where v is zero, then test the sign of v on each piece.",
+      rest: "At rest means v(t) = 0. Find every time that happens.",
+      dir: "The particle turns around where v(t) changes sign, not just where it's 0.",
+      up: "Speeding up means v and a have the same sign. Make a sign chart with a row for v and a row for a.",
+      down: "Slowing down means v and a have opposite signs. Make a sign chart with a row for v and a row for a.",
+      avgv: "Average velocity = (x(b) − x(a)) / (b − a): change in position over change in time.",
+      vat: "Velocity is the derivative of position: v(t) = x′(t). Plug in the time.",
+      aat: p.src === "graph" ? "Acceleration is the slope of the velocity graph at that time." : "Acceleration is the derivative of velocity: a(t) = v′(t). Plug in the time.",
+      avga: "Average acceleration = (v(b) − v(a)) / (b − a): change in velocity over change in time.",
+      speed: "Speed is the absolute value of velocity: |v(t)|.",
+      pos: "Start where the particle starts and add the change: x(b) = x(0) + ∫ v(t) dt from 0 to b.",
+      disp: "Displacement is ∫ v(t) dt: forward and backward motion cancel.",
+      dist: "Total distance is ∫ |v(t)| dt. Split the interval where v changes sign and add the sizes of the pieces.",
+      farright: "Candidates test: check x at t = 0, at the end, and at every time v changes sign.",
+      farleft: "Candidates test: check x at t = 0, at the end, and at every time v changes sign.",
+      ivt: "v is continuous. If v changes sign between two table times, it must pass through 0 (IVT).",
+      mvt: "a(t) is the slope of v. If v is the same at both ends of an interval, the average slope is 0, so the MVT gives a(t) = 0 somewhere.",
+      riemann: "Multiply each interval's velocity by that interval's width (they aren't all the same), then add.",
+    };
+    return H[p.q];
+  }
+  const workedHTML = (p) => `<details class="worked" open><summary>Worked steps</summary><ol>${worked(p).map((l) => `<li>${l}</li>`).join("")}</ol></details>`;
+  function answerTex(p) {
+    if (p.mk === "pt") return m(ptText(p.right));
+    if (isMark(p)) return m(segText(p, p.right));
+    return `${m(qShow(p.right))} ${uTxt(p.unit || "")}`;
+  }
+
+  function finish(ok, skipped = false, note = "") {
+    answered = true; stage = "done";
+    stats.attempted++;
+    if (ok) { stats.correct++; stats.streak++; } else stats.streak = 0;
+    updateScore();
+    const p = current;
+    const opener = ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite.";
+    let h = `${opener} <span class="answer-line">Answer: ${answerTex(p)}</span>`;
+    if (note) h += `<span class="mistake-note">${note}</span>`;
+    if (REASONS[p.q] && p.right.length) h += `<span class="mistake-note" style="font-weight:400">Reason: because ${REASONS[p.q].right}.</span>`;
+    h += workedHTML(p);
+    showFeedback(ok, h, true);
+    if (ok) $("feedback").querySelector(".worked").open = false;
+    $("checkBtn").hidden = true;
+    $("hintBtn").hidden = true;
+    $("chartBox").innerHTML = "";
+    $("nextBtn").textContent = "Next problem";
+    $("nextBtn").focus({ preventScroll: true });
+    setRunBtn();
+  }
+  function skip() {
+    const p = current;
+    if (stage === "answer" && isMark(p) && $("lineBox").querySelector(".nline")) showLineResult(p);
+    const box = $("answerArea").querySelector(".choices");
+    if (box) markChoices(box, null);
+    const ti = $("typeIn"); if (ti) ti.disabled = true;
+    finish(false, true);
+  }
+  function showFeedback(good, h, isHTML) {
+    const box = $("feedback");
+    box.hidden = false;
+    box.className = "feedback " + (good ? "good" : "bad");
+    if (isHTML) box.innerHTML = h; else box.textContent = h;
+  }
+  function hideFeedback() { $("feedback").hidden = true; $("feedback").textContent = ""; }
+  function updateScore() {
+    $("sCorrect").textContent = stats.correct;
+    $("sAttempted").textContent = stats.attempted;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.attempted ? Math.round((100 * stats.correct) / stats.attempted) + "%" : "–";
+  }
+
+  // ----- reference card -----
+  $("refGrid").innerHTML = `
+    <div><h3>The chain</h3><ul>
+      <li>${m("v(t) = x'(t)")}, ${m("a(t) = v'(t) = x''(t)")}</li>
+      <li>Speed ${m("= |v(t)|")}, never negative.</li></ul></div>
+    <div><h3>Reading the motion</h3><ul>
+      <li>${m("v > 0")}: moving right. ${m("v < 0")}: moving left.</li>
+      <li>At rest: ${m("v = 0")}. Changes direction: v changes sign.</li></ul></div>
+    <div><h3>Speeding up or slowing down</h3><ul>
+      <li>v and a same sign: speeding up.</li>
+      <li>v and a opposite signs: slowing down.</li></ul></div>
+    <div><h3>Average rates</h3><ul>
+      <li>Average velocity ${m("= \\frac{x(b) - x(a)}{b - a}")}</li>
+      <li>Average acceleration ${m("= \\frac{v(b) - v(a)}{b - a}")}</li></ul></div>
+    <div><h3>Accumulation (Unit 8)</h3><ul>
+      <li>Position: ${m("x(b) = x(a) + \\int_a^b v(t)\\,dt")}</li>
+      <li>Displacement ${m("= \\int_a^b v(t)\\,dt")}. Total distance ${m("= \\int_a^b |v(t)|\\,dt")}.</li></ul></div>
+    <div><h3>Tables (theorems)</h3><ul>
+      <li>IVT: v changes sign, so ${m("v(t) = 0")} somewhere in between.</li>
+      <li>MVT: v equal at both ends, so ${m("a(t) = 0")} somewhere in between.</li></ul></div>
+    <div style="grid-column: 1 / -1"><h3>Justifications (AP style)</h3><ul>
+      <li>"The particle changes direction at t = 3 because v(t) changes sign there."</li>
+      <li>"The particle is speeding up on (1, 2) because v(t) and a(t) have the same sign there."</li></ul></div>`;
+
+  // ----- settings -----
+  function describeSettings() {
+    const names = { x: "x(t)", v: "v(t)", graph: "graph", table: "table" };
+    $("settingsNow").textContent = `· ${checked("src").map((s) => names[s]).join(", ")} · Levels ${checked("level").join(", ")}`;
+  }
+  function guard(box, name) {
+    if (!checked(name).length) { box.checked = true; showFeedback(false, name === "src" ? "Keep at least one kind of given checked." : "Keep at least one level checked."); return false; }
+    if (!PM.possible(checked("src"), levels())) { box.checked = !box.checked; showFeedback(false, "That would leave no problems: velocity tables don't have Level 2 questions."); return false; }
+    return true;
+  }
+  document.querySelectorAll('input[name="src"], input[name="level"]').forEach((box) => box.addEventListener("change", () => { if (guard(box, box.name)) { describeSettings(); newProblem(); } }));
+  $("helpDer").addEventListener("change", () => { if (current) drawGiven(); });
+  $("chartHelp").addEventListener("change", () => drawChartHelper());
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { correct: 0, attempted: 0, streak: 0 }); updateScore(); });
+  $("checkBtn").addEventListener("click", () => { if (answered || stage !== "answer") return; if (isMark(current)) checkMarks(); else checkTyped(); });
+  $("hintBtn").addEventListener("click", () => { $("hintBox").innerHTML = `<strong>Hint:</strong> ${hint(current)}`; $("hintBox").hidden = false; $("hintBtn").hidden = true; });
+  $("nextBtn").addEventListener("click", () => (answered ? newProblem() : skip()));
+  $("runBtn").addEventListener("click", run);
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea") || e.ctrlKey || e.metaKey || e.altKey || answered) return;
+    if (!/^[1-6]$/.test(e.key)) return;
+    const b = document.querySelectorAll("#answerArea .choices .choice:not(:disabled)")[e.key - 1];
+    if (b) b.click();
+  });
+
+  describeSettings();
+  updateScore();
+  newProblem();
+})();
+</script>
+</body>
+</html>

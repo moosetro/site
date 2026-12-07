@@ -120,6 +120,7 @@ const SITE = {
       { section: "Calculus", id: "definite-integrals", title: "Definite Integrals", about: "The Fundamental Theorem, changing bounds in u-substitution, initial value problems, properties, and signed area from a graph." },
       { section: "Calculus", id: "f-fprime-graphs", title: "Reading f, f′, and f″ from Graphs", about: "What the graph of f′ says about f: increasing, extrema, concavity, inflection points, with sign charts and AP-style reasons." },
       { section: "Calculus", id: "series-tests", title: "Series Tests Practice", about: "Converge or diverge? Choose from the nth term, geometric, p-series, integral, comparison, alternating, and ratio tests, with absolute vs. conditional convergence." },
+      { section: "Calculus", id: "particle-motion", title: "Particle Motion Practice", about: "Straight-line motion from a position formula, velocity formula, graph, or table: direction, speeding up or slowing down, rates, and (after Unit 8) distance and position." },
       { section: "Statistics", id: "density-curves", title: "Density Curve Explorer", about: "Shape a normal or skewed curve, shade a region, and see probability as area." },
     ] },
 };
