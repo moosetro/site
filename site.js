@@ -114,6 +114,7 @@ const SITE = {
       { section: "Algebra", id: "exponents", title: "Exponent Properties Practice", about: "Simplify with the exponent rules, and switch between radicals and fractional exponents." },
       { section: "Precalculus", id: "unit-circle", title: "Unit Circle Practice", about: "Exact values of sine, cosine, tangent, and the reciprocal functions, in radians or degrees." },
       { section: "Precalculus", id: "limits-graphs", title: "Limits from Graphs", about: "One-sided and two-sided limits from graphs and tables, including holes, jumps, and asymptotes." },
+      { section: "Precalculus", id: "polynomial-functions", title: "Polynomial Functions Practice", about: "Zeros and multiplicity, end behavior, degree, intercepts, and turning points. Write polynomials from their zeros and match them to graphs." },
       { section: "Precalculus", id: "rational-functions", title: "Rational Functions Practice", about: "Holes, vertical and horizontal asymptotes, and intercepts, with limit notation at the asymptotes and the ends. Match equations to graphs." },
       { section: "Calculus", id: "limits-equations", title: "Limits from Equations", about: "Plug in, factor, conjugates, piecewise, limits at infinity, trig limits, and L'Hôpital's Rule, with worked steps." },
       { section: "Calculus", id: "derivatives", title: "Derivative Rules Practice", about: "Product, quotient, chain, inverse trig, and implicit differentiation, with hints and worked steps." },

@@ -1,0 +1,1219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polynomial Functions Practice | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Particle Motion Practice: only what this page needs.
+   Everything else comes from ../tools.css. */
+
+/* Math written like on paper */
+.mx { font-family: var(--font-body); }
+.mx sup { font-size: 0.68em; line-height: 0; vertical-align: 0.7em; margin-left: 0.03em; }
+.mx sup sup { vertical-align: 0.55em; }
+.mx sub { font-size: 0.68em; line-height: 0; }
+.mx .frac { font-size: 0.92em; margin: 0 0.12em; }
+.mx .frac .frac { font-size: 1em; }
+.mx .rad { vertical-align: baseline; }
+.mx .rad > span:last-child { padding: 0 0.12em; }
+
+.given { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.6rem; text-align: center; padding: 0.5rem 0 0.25rem; }
+/* the problem: room above and below for exponents, and only ever a sideways scroll (for very long ones) */
+.given .expr { font-size: clamp(1.25rem, 2.8vw, 1.75rem); overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.6em 0.3em; }
+.katex { font-size: 1.12em; }
+.choice .katex, .hint-box .katex, .feedback .katex, .done-steps .katex, .step-q .katex { font-size: 1.05em; }
+.choice { overflow-x: auto; overflow-y: hidden; }
+.given .ask { font-family: var(--font-heading); font-weight: 600; font-size: 1.15rem; margin: 0; }
+.given .note { font-size: 0.9rem; color: var(--muted); margin: 0; max-width: 40ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+.tag { font-family: var(--font-heading); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; padding: 0.12rem 0.6rem; border-radius: 999px; background: var(--highlight); color: var(--ink); }
+.hint-box { margin: 0.5rem 0 0; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--highlight); border-left: 5px solid var(--accent); text-align: left; max-width: none; line-height: 1.55; }
+.hint-box[hidden] { display: none; }
+.hint-box .mx { font-size: 1.1em; }
+
+.prompt { font-size: clamp(1.35rem, 2.6vw, 1.75rem); }
+.choice { font-size: 1.15rem; padding: 0.7rem 0.6rem; line-height: 1.4; }
+.choice .mx { overflow-x: auto; max-width: 100%; }
+.choice.rule-pick { font-family: var(--font-heading); font-weight: 600; font-size: 1rem; }
+.choices.wide { grid-template-columns: 1fr; }
+
+/* The graph: shaded signed area */
+.plot { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
+.p-grid { stroke: var(--border); stroke-width: 1; }
+.p-axis { stroke: var(--muted); stroke-width: 2; }
+.p-num { font-family: var(--font-body); font-size: 13px; fill: var(--muted); }
+.p-curve { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.p-pos { fill: var(--sage); opacity: 0.45; }
+.p-neg { fill: var(--accent); opacity: 0.35; }
+.p-bound { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 5; opacity: 0.7; }
+.p-blabel { font-family: var(--font-body); font-size: 14px; font-weight: 700; fill: var(--ink); }
+.p-name { font-family: var(--font-heading); font-weight: 700; font-size: 16px; fill: var(--ink); }
+.p-dot { fill: var(--ink); }
+.p-num, .p-blabel, .p-name { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.legend { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; font-size: 0.88rem; color: var(--muted); margin: 0.3rem 0 0; }
+.legend span::before { content: ""; display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; margin-right: 0.35em; vertical-align: -0.1em; }
+.legend .lp::before { background: var(--sage); opacity: 0.6; }
+.legend .ln::before { background: var(--accent); opacity: 0.5; }
+.givens { display: grid; gap: 0.35rem; justify-items: center; }
+.given .expr.small { font-size: clamp(1.05rem, 2.2vw, 1.3rem); padding: 0.2em 0.3em; }
+.graph-box { width: 100%; }
+
+/* The plan so far (choosing u and du first) */
+.plan { list-style: none; margin: 0.25rem 0 0; padding: 0; width: 100%; }
+.plan li { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.45rem 0.75rem; margin-top: 0.4rem; border-radius: var(--radius); background: var(--good-bg); color: var(--good-ink); line-height: 1.5; text-align: left; }
+.plan li::before { content: "✓"; font-weight: 700; }
+.sub-opts { margin: 0 0 0.3rem 1.6rem; }
+.sub-opts label { font-size: 0.95rem; padding: 0.2rem 0; }
+.choice .katex-html, .answer-line .katex-html, .type-lead .katex-html, .given .expr .katex-html, .step-q .katex-html, .done-steps .katex-html { white-space: nowrap; }
+.worked .muted { opacity: 0.75; font-size: 0.92em; }
+.plus-c { font-family: var(--font-body); font-size: 1.2rem; white-space: nowrap; }
+
+/* Name the rules: chips */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  font: inherit; font-size: 1rem; cursor: pointer; min-height: 44px; padding: 0.35rem 0.95rem; border-radius: 999px;
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink);
+}
+.chip:hover:not(:disabled) { border-color: var(--accent); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--highlight); box-shadow: inset 0 0 0 2px var(--accent); }
+.chip:disabled { cursor: default; }
+.chip.is-right { border-color: var(--good-line); background: var(--good-bg); color: var(--good-ink); box-shadow: none; }
+.chip.is-wrong { border-color: var(--bad-line); background: var(--bad-bg); color: var(--bad-ink); box-shadow: none; }
+.chip.is-missed { border-style: dashed; border-color: var(--good-line); color: var(--good-ink); }
+.chip.is-dim { opacity: 0.5; }
+
+/* Step by step */
+.done-steps { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.4rem; }
+.done-steps li { padding: 0.5rem 0.75rem; border-radius: 8px; background: var(--bg); border-left: 4px solid var(--good-line); }
+.done-steps li.missed { border-left-color: var(--bad-line); }
+.done-steps .q { display: block; font-size: 0.9rem; color: var(--muted); }
+.step-label { font-family: var(--font-heading); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.3rem; }
+.step-q { font-weight: 700; margin: 0 0 0.6rem; max-width: none; }
+
+/* Type the answer */
+.type-input {
+  width: 100%; min-height: 52px; padding: 0.6rem 0.9rem; border-radius: var(--radius);
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.2rem;
+}
+.type-input:focus { outline: none; border-color: var(--accent); }
+.type-lead { display: flex; align-items: center; gap: 0.6rem; font-size: 1.3rem; }
+.type-lead .type-input { flex: 1; }
+.preview { min-height: 2.4em; margin: 0.6rem 0 0; font-size: 1.2rem; color: var(--muted); max-width: none; overflow-x: auto; overflow-y: hidden; padding: 0.3em 0; }
+.type-help { color: var(--muted); font-size: 0.92rem; margin: 0.4rem 0 0; max-width: none; }
+.type-help code { font-family: var(--font-body); font-weight: 700; color: var(--ink); background: var(--highlight); border-radius: 4px; padding: 0 0.3em; }
+
+/* Worked steps and notes in the feedback box */
+.feedback .answer-line { font-size: 1.1em; }
+.mistake-note { display: block; margin-top: 0.5rem; font-weight: 700; }
+.worked { margin-top: 0.6rem; }
+.worked summary { cursor: pointer; font-weight: 700; }
+.worked ol, .worked ul { margin: 0.4rem 0 0; padding-left: 1.3rem; }
+.worked li { margin: 0.25rem 0; line-height: 1.7; }
+.worked ul { list-style: circle; }
+
+/* Reference card */
+.ref { margin-bottom: 1rem; }
+.ref-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1.5rem; }
+.ref-grid h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0.75rem 0 0.3rem; }
+.ref-grid ul { list-style: none; margin: 0; padding: 0; }
+.ref-grid li { padding: 0.45rem 0; line-height: 1.6; }
+.ref-grid .mx { font-size: 1.05em; }
+
+/* Settings */
+.settings .wide { grid-column: span 2; }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+.settings .note { font-size: 0.85rem; color: var(--muted); margin: 0.2rem 0 0; }
+
+
+/* The function, written both ways */
+.forms { display: grid; gap: 0.1rem; justify-items: center; }
+.forms .expr { padding: 0.35em 0.3em; }
+.forms .lbl { font-family: var(--font-heading); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0.2rem 0 0; }
+
+/* Graphs */
+.rg { width: 100%; height: auto; display: block; margin: 0 auto; }
+.rg .g-grid { stroke: var(--border); stroke-width: 1; }
+.rg .g-axis { stroke: var(--muted); stroke-width: 2; }
+.rg .g-num { font-family: var(--font-body); font-size: 13px; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.rg .g-curve { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.rg .g-asym { stroke: var(--accent); stroke-width: 2.2; stroke-dasharray: 8 6; fill: none; }
+.rg .g-hole { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; }
+.rg .g-int { fill: var(--ink); }
+.rg .g-lab { font-family: var(--font-body); font-size: 14px; font-weight: 700; fill: var(--accent); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.rg.small .g-num { font-size: 24px; stroke-width: 6px; }
+.rg.small .g-curve { stroke-width: 5; }
+.rg.small .g-asym { stroke-width: 3.5; stroke-dasharray: 12 9; }
+.rg.small .g-hole { stroke-width: 4; }
+.worked .wm { display: block; overflow-x: auto; overflow-y: hidden; padding: 0.35em 0; }
+.graph-wrap { margin-top: 0.8rem; border-top: 1px solid var(--border); padding-top: 0.7rem; }
+.graph-wrap .lbl { font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; margin: 0 0 0.3rem; }
+.graph-wrap .rg { max-width: 480px; }
+.g-legend { display: flex; gap: 0.4rem 1.1rem; justify-content: center; flex-wrap: wrap; font-size: 0.88rem; color: var(--muted); margin: 0.35rem 0 0; }
+.g-legend svg { vertical-align: -0.2em; margin-right: 0.3em; }
+.waiting { text-align: center; color: var(--muted); font-size: 0.92rem; margin: 0.9rem 0 0; }
+
+/* Match the graph: four graph buttons */
+.choices.graphs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choice.graph { flex-direction: column; padding: 0.35rem; min-height: 0; }
+.choice.graph .key { align-self: flex-start; margin: 0 0 0.1rem 0.2rem; font-size: 0.85rem; }
+.choice.graph .rg { max-width: 260px; }
+.choice.graph:hover:not(:disabled) { transform: none; }
+
+/* Limit cards: one row per limit, pick infinity or negative infinity (or does not exist) */
+.limcard { display: grid; gap: 0.6rem; }
+.limrow { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; padding: 0.5rem 0.75rem; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border); }
+.limrow .lim-q { font-size: 1.15rem; }
+.limrow .lim-q .katex { font-size: 1.1em; }
+.limrow .opts { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.limrow.ok { border-color: var(--good-line); background: var(--good-bg); }
+.limrow.bad { border-color: var(--bad-line); background: var(--bad-bg); }
+.limrow .fix { width: 100%; font-size: 0.92rem; color: var(--good-ink); margin: 0; }
+.chip.small { min-height: 42px; padding: 0.25rem 0.85rem; }
+.pair-in { display: grid; gap: 0.5rem; }
+.pair-in .type-lead { font-size: 1.15rem; }
+.pair-in .type-lead .katex { white-space: nowrap; }
+.feedback .answer-line { display: inline-block; max-width: 100%; overflow-x: auto; overflow-y: hidden; vertical-align: top; }
+.worked li { overflow-wrap: anywhere; }
+.worked li .katex { white-space: nowrap; }
+.given-list { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.35rem; justify-items: center; font-size: 1.15rem; }
+.given-head { font-family: var(--font-heading); font-weight: 700; font-size: 1.05rem; margin: 0.2rem 0 0; text-align: center; }
+.rg .g-pt { fill: var(--accent); }
+.choice .stack { display: grid; gap: 0.25rem; justify-items: center; }
+
+@media (max-width: 900px) {
+  .problem-card { order: 0; }   /* the problem comes first */
+  .ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .settings .wide { grid-column: auto; }
+  .two-col, .ref-grid { grid-template-columns: 1fr; }
+  .choices { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Polynomial Functions Practice</h1>
+      <p>Zeros and multiplicity, end behavior, degree, intercepts, and turning points. Write polynomials from their zeros, and match them to graphs.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> correct</li>
+      <li><strong id="sAttempted">0</strong> tried</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> accuracy</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body">
+      <fieldset class="wide">
+        <legend>Features to find</legend>
+        <div class="two-col">
+          <label><input type="checkbox" name="feat" value="zeros" checked> Zeros</label>
+          <label><input type="checkbox" name="feat" value="deglead" checked> Degree and leading coefficient</label>
+          <label><input type="checkbox" name="feat" value="yint" checked> y-intercept</label>
+          <label><input type="checkbox" name="feat" value="turns" checked> Most turning points</label>
+        </div>
+        <label><input type="checkbox" name="feat" value="mult" checked> Multiplicity: crosses, bounces, or crosses and flattens</label>
+        <label><input type="checkbox" name="feat" value="end" checked> End behavior with limit notation (x → −∞ and x → ∞)</label>
+      </fieldset>
+      <fieldset class="wide">
+        <legend>How the polynomial is written</legend>
+        <label><input type="radio" name="form" value="1" checked> 1. Both forms: multiplied out and factored</label>
+        <label><input type="radio" name="form" value="2"> 2. Factored form only</label>
+        <label><input type="radio" name="form" value="3"> 3. Multiplied out only: simple factoring (trinomials, difference of squares, grouping)</label>
+        <label><input type="radio" name="form" value="4"> 4. Multiplied out only: harder factoring (common factors first, leading coefficient not 1)</label>
+      </fieldset>
+      <fieldset>
+        <legend>Question types</legend>
+        <label><input type="checkbox" name="qt" value="find" checked> Find the features</label>
+        <label><input type="checkbox" name="qt" value="write" checked> Write the polynomial</label>
+        <label><input type="checkbox" name="qt" value="match" checked> Match the equation to its graph</label>
+      </fieldset>
+      <fieldset>
+        <legend>Write the polynomial from</legend>
+        <label><input type="checkbox" name="given" value="zp" checked> Zeros and a point</label>
+        <label><input type="checkbox" name="given" value="zl" checked> Zeros and the leading coefficient</label>
+        <label><input type="checkbox" name="given" value="graph" checked> A graph with a marked point</label>
+      </fieldset>
+      <fieldset>
+        <legend>How to answer</legend>
+        <label><input type="radio" name="mode" value="pick" checked> Pick from choices</label>
+        <label><input type="radio" name="mode" value="type"> Type the answer</label>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <details class="settings ref" id="ref">
+    <summary>Rules reference card<span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body" style="display:block">
+      <div class="ref-grid" id="refGrid"></div>
+    </div>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="card picture-card" aria-label="Problem">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <div class="given" id="given"></div>
+      <p class="hint-box" id="hintBox" hidden></p>
+      <div id="graphBox"></div>
+    </section>
+
+    <section class="card problem-card" aria-label="Your answer">
+      <p class="eyebrow">Your answer</p>
+      <h2 class="prompt" id="prompt"></h2>
+      <p class="instructions" id="instructions"></p>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn" hidden>Check</button>
+        <button type="button" class="btn btn-outline" id="hintBtn">Hint</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Skip and show answer</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+// Polynomial Functions Practice: the math engine.
+// Builds polynomials from their factors, so every answer is exact.
+// A polynomial S has: k (a whole number in front) and fs, a list of factors { a, b, m }
+// meaning (a x + b)^m with a > 0.
+const PF = (() => {
+  "use strict";
+  // ---------- exact fractions ----------
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+  const R = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } if (n === 0) return [0, 1]; const g = gcd(n, d) || 1; return [n / g, d / g]; };
+  const add = (x, y) => R(x[0] * y[1] + y[0] * x[1], x[1] * y[1]);
+  const sub = (x, y) => R(x[0] * y[1] - y[0] * x[1], x[1] * y[1]);
+  const mul = (x, y) => R(x[0] * y[0], x[1] * y[1]);
+  const div = (x, y) => R(x[0] * y[1], x[1] * y[0]);
+  const neg = (x) => [-x[0], x[1]];
+  const eq = (x, y) => x[0] === y[0] && x[1] === y[1];
+  const val = (x) => x[0] / x[1];
+  const sgn = (x) => Math.sign(x[0]);
+  const isInt = (x) => x[1] === 1;
+  const ZERO = [0, 1], ONE = [1, 1];
+  const rTex = (x) => (x[1] === 1 ? String(x[0]) : `${x[0] < 0 ? "-" : ""}\\frac{${Math.abs(x[0])}}{${x[1]}}`);
+  const rTxt = (x) => (x[1] === 1 ? String(x[0]) : `${x[0]}/${x[1]}`);
+  // three decimal places, trailing zeros kept (Roger's rule: exactly three places)
+  const dec3 = (x) => val(x).toFixed(3);
+
+  // ---------- random ----------
+  let rnd = Math.random;
+  const setRandom = (f) => { rnd = f; };
+  const ri = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+  const chance = (p) => rnd() < p;
+  function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // ---------- polynomials (integer coefficients, lowest power first) ----------
+  const pmul = (p, q) => { const r = Array(p.length + q.length - 1).fill(0); p.forEach((a, i) => q.forEach((b, j) => { r[i + j] += a * b; })); return r; };
+  const fPoly = (f) => { if (f.q !== undefined) return [f.q, 0, 1]; let p = [1]; for (let i = 0; i < f.m; i++) p = pmul(p, [f.b, f.a]); return p; };
+  const prod = (k, fs) => fs.reduce((p, f) => pmul(p, fPoly(f)), [k]);
+  const deg = (fs) => fs.reduce((s, f) => s + (f.q !== undefined ? 2 : f.m), 0);
+  function pTex(p) {
+    let s = "";
+    for (let i = p.length - 1; i >= 0; i--) {
+      const c = p[i]; if (!c) continue;
+      const a = Math.abs(c), xs = i === 0 ? "" : i === 1 ? "x" : `x^{${i}}`;
+      const body = i === 0 ? String(a) : a === 1 ? xs : `${a}${xs}`;
+      s += s ? (c < 0 ? ` - ${body}` : ` + ${body}`) : (c < 0 ? `-${body}` : body);
+    }
+    return s || "0";
+  }
+  // value of a polynomial at a fraction
+  const pAt = (p, x) => p.reduceRight((acc, c) => add(mul(acc, x), [c, 1]), ZERO);
+
+  // ---------- factors ----------
+  const root = (f) => R(-f.b, f.a);
+  const same = (f, g) => f.q === undefined && g.q === undefined && f.a === g.a && f.b === g.b;
+  function fTex(f, alone) {
+    if (f.q !== undefined) return alone ? `x^{2} + ${f.q}` : `(x^{2} + ${f.q})`;
+    const lin = f.b === 0 ? (f.a === 1 ? "x" : `${f.a}x`) : `${f.a === 1 ? "" : f.a}x ${f.b < 0 ? "-" : "+"} ${Math.abs(f.b)}`;
+    const plain = f.b === 0 && f.a === 1;
+    if (f.m === 1) return plain || alone ? lin : `(${lin})`;
+    return plain ? `x^{${f.m}}` : `(${lin})^{${f.m}}`;
+  }
+  // one side, factored: 3(x - 2)(x + 1)
+  function sideTex(k, fs, cancel = []) {
+    fs = fs.slice().sort((f, g) => (f.b === 0 && f.a === 1 ? 0 : 1) - (g.b === 0 && g.a === 1 ? 0 : 1));
+    const parts = fs.map((f) => (cancel.some((g) => same(f, g)) ? `\\cancel{${fTex(f, false)}}` : fTex(f, fs.length === 1 && k === 1)));
+    const kk = k === 1 ? "" : k === -1 ? "-" : String(k);
+    if (!parts.length) return String(k);
+    if (fs.length === 1 && k === 1 && !cancel.length) return fTex(fs[0], true);
+    return kk + parts.join("");
+  }
+
+  // ---------- the facts about one polynomial ----------
+  // S = { k, fs: [{ a, b, m }], form }: p(x) = k (a1 x + b1)^m1 (a2 x + b2)^m2 ...
+  const how = (m) => (m % 2 === 0 ? "bounce" : m === 1 ? "cross" : "flat");
+  function facts(S) {
+    const poly = prod(S.k, S.fs), n = deg(S.fs), lead = poly[poly.length - 1];
+    const zeros = S.fs.map((f) => ({ x: root(f), m: f.m, f, how: how(f.m) })).sort((p, q) => val(p.x) - val(q.x));
+    const s = Math.sign(lead);
+    return { poly, n, lead, zeros, yint: poly[0], lim: [{ inf: s * (n % 2 ? -1 : 1) }, { inf: s }], turns: n - 1 };
+  }
+  const pnum = (F, x) => F.poly.reduceRight((a, c) => a * x + c, 0);
+  const polyText = (S) => sideTex(S.k, S.fs);
+
+  // ---------- making a polynomial ----------
+  // opts: { form: 1-4, need }  form 1 both, 2 factored only, 3 original (simple factoring), 4 original (harder)
+  function make(opts) {
+    for (let tries = 0; tries < 3000; tries++) {
+      const S = opts.need === "write" ? buildWrite(opts) : opts.form === 3 ? buildSimple() : opts.form === 4 ? buildHard() : buildFree(opts);
+      if (S && ok(S, opts)) { S.form = opts.form; return S; }
+    }
+    return null;
+  }
+  function roots(n, intOnly, fracOK) {
+    const used = new Set(), out = [];
+    let fracLeft = fracOK ? 1 : 0;
+    for (let k = 0; k < 200 && out.length < n; k++) {
+      let a = 1, b;
+      if (!intOnly && fracLeft && chance(0.35)) { a = pick([2, 3]); b = pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 7, -7]); if (gcd(a, b) !== 1 || Math.abs(b / a) > 3.5) continue; }
+      else b = pick([-4, -3, -2, -1, 0, 1, 2, 3, 4, -1, 1, -2, 2, -3, 3, 5, -5]);
+      const key = `${-b}/${a}`; if (used.has(key)) continue;
+      used.add(key); if (a !== 1) fracLeft--; out.push({ a, b });
+    }
+    return out.length === n ? out : null;
+  }
+  // levels 1 and 2: any mix of zeros and multiplicities, degree 2 to 5
+  function buildFree(opts) {
+    const n = pick([2, 3, 3, 4, 4, 4, 5, 5]);
+    const ms = []; let left = n;
+    while (left > 0) {
+      let m = 1; const r = rnd();
+      if (left >= 3 && r < 0.15) m = 3; else if (left >= 2 && r < 0.42) m = 2;
+      ms.push(m); left -= m;
+    }
+    if (opts.need === "mult" && ms.every((m) => m === 1) && chance(0.75)) return null;
+    if (ms.length > 4) return null;
+    const rs = roots(ms.length, false, true); if (!rs) return null;
+    return { k: pick([1, 1, 1, 1, -1, -1, 2, -2, 3, -3, 4]), fs: rs.map((r, i) => ({ ...r, m: ms[i] })) };
+  }
+  // level 3: original form, simple factoring: a trinomial (x^2 + bx + c), a difference of squares,
+  // a perfect square, factoring by grouping (x^3 + px^2 - q^2 x - pq^2), or x^4 - (p^2 + q^2)x^2 + p^2q^2
+  function buildSimple() {
+    const kind = pick(["tri", "tri", "dos", "sq", "group", "group", "biq"]);
+    const r = () => pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]);
+    if (kind === "tri") { const p = r(), q = r(); if (p === q || p === -q) return null; return { k: 1, fs: [{ a: 1, b: -p, m: 1 }, { a: 1, b: -q, m: 1 }] }; }
+    if (kind === "dos") { const p = Math.abs(r()); return { k: 1, fs: [{ a: 1, b: -p, m: 1 }, { a: 1, b: p, m: 1 }] }; }
+    if (kind === "sq") return { k: 1, fs: [{ a: 1, b: -r(), m: 2 }] };
+    if (kind === "group") { const p = r(), q = Math.abs(r()); if (q === Math.abs(p)) return null; return { k: 1, fs: [{ a: 1, b: p, m: 1 }, { a: 1, b: -q, m: 1 }, { a: 1, b: q, m: 1 }] }; }
+    const p = pick([1, 2, 3]), q = pick([1, 2, 3]); if (p === q) return null;
+    return { k: 1, fs: [{ a: 1, b: -p, m: 1 }, { a: 1, b: p, m: 1 }, { a: 1, b: -q, m: 1 }, { a: 1, b: q, m: 1 }] };
+  }
+  // level 4: pull out a common factor first (a number, a negative, x, or x^2), then a quadratic
+  // (which may have a leading coefficient other than 1), or a grouping cubic times a number
+  function buildHard() {
+    const k = pick([2, 3, 4, 5, -1, -2, -3, 1, 1]);
+    const j = pick([0, 1, 1, 2]);
+    const fs = [];
+    if (j) fs.push({ a: 1, b: 0, m: j });
+    const kind = pick(["tri", "tri", "nonmonic", "nonmonic", "dos", "sq", j ? "tri" : "group"]);
+    const r = () => pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]);
+    if (kind === "tri") { const p = r(), q = r(); if (p === q) return null; fs.push({ a: 1, b: -p, m: 1 }, { a: 1, b: -q, m: 1 }); }
+    else if (kind === "nonmonic") { const a = pick([2, 3]), b = pick([-5, -3, -1, 1, 3, 5, -2, 2, 4, -4]); if (gcd(a, b) !== 1) return null; const q = r(); if (Math.abs(b / a - -q) < 1e-9) return null; fs.push({ a, b, m: 1 }, { a: 1, b: -q, m: 1 }); }
+    else if (kind === "dos") { const p = Math.abs(r()); fs.push({ a: 1, b: -p, m: 1 }, { a: 1, b: p, m: 1 }); }
+    else if (kind === "sq") fs.push({ a: 1, b: -r(), m: 2 });
+    else { const p = r(), q = Math.abs(r()); if (q === Math.abs(p)) return null; fs.push({ a: 1, b: p, m: 1 }, { a: 1, b: -q, m: 1 }, { a: 1, b: q, m: 1 }); }
+    const hard = k !== 1 || j > 0 || fs.some((f) => f.a !== 1);
+    if (!hard) return null;
+    return { k, fs };
+  }
+  // writing a polynomial from its zeros: whole-number zeros, multiplicities 1-3, degree 2-4
+  function buildWrite(opts) {
+    const n = pick([2, 3, 3, 4, 4]); const ms = []; let left = n;
+    while (left > 0) { let m = 1; const r = rnd(); if (left >= 3 && r < 0.12) m = 3; else if (left >= 2 && r < 0.4) m = 2; ms.push(m); left -= m; }
+    const rs = roots(ms.length, true, false); if (!rs) return null;
+    return { k: pick([1, -1, 2, -2, 3, -3, 1, -1]), fs: rs.map((r, i) => ({ ...r, m: ms[i] })), write: true };
+  }
+  function ok(S, opts) {
+    const F = facts(S);
+    if (F.n < 2 || F.n > 5) return false;
+    // distinct zeros
+    const keys = F.zeros.map((z) => rTxt(z.x)); if (new Set(keys).size !== keys.length) return false;
+    if (F.poly.some((c) => Math.abs(c) > 400)) return false;
+    if ((opts.form === 1 || opts.form >= 3) && F.poly.some((c) => Math.abs(c) > 150)) return false;
+    // a readable graph: no hump between neighboring zeros is tiny next to the biggest one
+    const xs = F.zeros.map((z) => val(z.x)).sort((a, b) => a - b);
+    const humps = [];
+    for (let i = 0; i + 1 < xs.length; i++) { let h = 0; for (let j = 1; j < 60; j++) h = Math.max(h, Math.abs(pnum(F, xs[i] + ((xs[i + 1] - xs[i]) * j) / 60))); humps.push(h); }
+    const big = Math.max(0, ...humps, Math.abs(F.yint));
+    if (big > 120 || (humps.length && Math.max(...humps) < 1.5)) return false;
+    if (humps.some((h) => h < 0.1 * big)) return false;
+    if (opts.need === "mult" && !F.zeros.some((z) => z.m > 1) && chance(0.6)) return false;
+    return true;
+  }
+  // a point to give for "write the polynomial": the y-intercept if it isn't 0, else a nearby whole-number x
+  function givenPoint(S) {
+    const F = facts(S);
+    if (F.yint !== 0 && Math.abs(F.yint) <= 60) return [0, F.yint];
+    const zs = new Set(F.zeros.map((z) => val(z.x)));
+    for (const x of shuffle([-3, -2, -1, 1, 2, 3, 4, -4])) { if (zs.has(x)) continue; const y = Math.round(pnum(F, x)); if (Math.abs(y) <= 60 && y !== 0) return [x, y]; }
+    return null;
+  }
+
+  // ---------- wrong graphs for "match the graph" ----------
+  function variants(S) {
+    const out = [], F = facts(S);
+    const clone = () => ({ k: S.k, fs: S.fs.map((f) => ({ ...f })), form: S.form });
+    const rs = new Set(S.fs.map((f) => rTxt(root(f))));
+    { const V = clone(); V.k = -V.k; out.push({ S: V, trap: "neg" }); }
+    S.fs.forEach((f, i) => { if (f.m > 2) return; const V = clone(); V.fs[i].m = f.m === 1 ? 2 : 1; out.push({ S: V, trap: "multChange" }); });
+    S.fs.forEach((f, i) => { if (f.b === 0) return; const nb = { ...f, b: -f.b }; if (rs.has(rTxt(root(nb)))) return; const V = clone(); V.fs[i] = nb; out.push({ S: V, trap: "moveZero" }); });
+    S.fs.forEach((f, i) => { if (f.m !== 1 || S.fs.length < 2) return; const V = clone(); V.fs.splice(i, 1); out.push({ S: V, trap: "endChange" }); });
+    for (const r of shuffle([0, 1, -1, 2, -2, 3, -3])) { if (rs.has(String(r))) continue; const V = clone(); V.fs.push({ a: 1, b: -r, m: 1 }); out.push({ S: V, trap: "endChange" }); break; }
+    return out;
+  }
+
+  // ---------- writing the polynomial ----------
+  function texForms(S) {
+    const F = facts(S);
+    const orig = pTex(F.poly), fact = sideTex(S.k, S.fs);
+    return { orig, fact, same: orig.replace(/[()]/g, "") === fact.replace(/[()]/g, "") };
+  }
+  // ---------- answers as text ----------
+  const ptTex = (x, y) => `(${rTex(x)},\\ ${rTex(y)})`;
+  const infTex = (s) => (s > 0 ? "\\infty" : "-\\infty");
+  const limVal = (L) => (L.inf !== undefined ? infTex(L.inf) : rTex(L.v));
+  const lineTex = (m, b) => { const mm = val(m) === 1 ? "x" : val(m) === -1 ? "-x" : `${rTex(m)}x`; return val(b) === 0 ? `y = ${mm}` : `y = ${mm} ${sgn(b) < 0 ? "-" : "+"} ${rTex([Math.abs(b[0]), b[1]])}`; };
+
+  // ---------- reading typed answers ----------
+  // A number: whole, fraction, decimal, or infinity
+  function readNum(s) {
+    s = String(s).trim().replace(/[−–—]/g, "-").replace(/\s+/g, "").replace(/^\+/, "");
+    if (/^-?(inf|infinity|∞|oo)$/i.test(s)) return { inf: s[0] === "-" ? -1 : 1 };
+    let m = s.match(/^(-?)\(?(-?\d+)\)?\/\(?(-?\d+)\)?$/);
+    if (m) { const den = +m[3]; if (!den) return null; const r = R((m[1] ? -1 : 1) * +m[2], den); return { exact: r }; }
+    m = s.match(/^-?\d+$/); if (m) return { exact: [+s, 1] };
+    m = s.match(/^(-?)(\d*)\.(\d+)$/);
+    if (m) { const places = m[3].length; const v = parseFloat(s); if (Number.isNaN(v)) return null;
+      // a terminating decimal is exact too
+      const den = 10 ** places; return { dec: v, places, exact: R(Math.round(v * den), den) }; }
+    return null;
+  }
+  // compare a read number with the exact answer: "right", "short" (too few decimals), or "wrong"
+  function judgeNum(r, x) {
+    if (!r || r.inf !== undefined) return "wrong";
+    if (eq(r.exact, x)) return "right";
+    if (r.dec === undefined) return "wrong";
+    const v = val(x);
+    if (r.places >= 3) {
+      if (Math.abs(r.dec - v) <= 0.0005 + 1e-9) return "right";
+      const t = Math.trunc(v * 1000) / 1000; if (Math.abs(r.dec - t) < 1e-9) return "right";
+      return "wrong";
+    }
+    const f = 10 ** r.places;
+    return Math.abs(Math.round(v * f) / f - r.dec) < 1e-9 || Math.abs(Math.trunc(v * f) / f - r.dec) < 1e-9 ? "short" : "wrong";
+  }
+  const isNone = (s) => /^\s*(none|no|dne|nothing|n\/a|\{\s*\}|ø|∅)\s*\.?\s*$/i.test(s);
+  // a list of numbers: "x = 3, x = -2" or "3, -2" or "3 and -2"
+  function readList(s) {
+    if (isNone(s)) return [];
+    const parts = String(s).replace(/[−–—]/g, "-").replace(/\band\b|;|\bor\b/gi, ",").split(",").map((p) => p.replace(/^\s*x\s*=\s*/i, "").trim()).filter(Boolean);
+    if (!parts.length) return null;
+    const out = parts.map(readNum);
+    return out.some((x) => !x || x.inf !== undefined) ? null : out;
+  }
+  // a list of points: "(2, 1/3), (-1, 4)"
+  function readPoints(s) {
+    if (isNone(s)) return [];
+    const t = String(s).replace(/[−–—]/g, "-");
+    const pts = [...t.matchAll(/\(\s*([^,()]+?)\s*,\s*([^()]+?)\s*\)/g)].map((m) => [readNum(m[1]), readNum(m[2])]);
+    const leftover = t.replace(/\(\s*[^,()]+?\s*,\s*[^()]+?\s*\)/g, "").replace(/[,\s]|and/gi, "");
+    if (!pts.length || leftover) return null;
+    return pts.some(([a, b]) => !a || !b || a.inf !== undefined || b.inf !== undefined) ? null : pts;
+  }
+  // match a typed list against the right values (order doesn't matter)
+  function judgeSet(read, right) {
+    if (read === null) return "unreadable";
+    if (read.length !== right.length) return "wrong";
+    const left = right.slice(); let short = false;
+    for (const r of read) {
+      const i = left.findIndex((x) => { const j = judgeNum(r, x); if (j === "short") short = true; return j === "right"; });
+      if (i < 0) return short ? "short" : "wrong";
+      left.splice(i, 1);
+    }
+    return "right";
+  }
+  function judgePts(read, right) {
+    if (read === null) return "unreadable";
+    if (read.length !== right.length) return "wrong";
+    const left = right.slice(); let short = false;
+    for (const [a, b] of read) {
+      const i = left.findIndex(([x, y]) => { const j1 = judgeNum(a, x), j2 = judgeNum(b, y); if ((j1 === "short" || j2 === "short") && j1 !== "wrong" && j2 !== "wrong") short = true; return j1 === "right" && j2 === "right"; });
+      if (i < 0) return short ? "short" : "wrong";
+      left.splice(i, 1);
+    }
+    return "right";
+  }
+  // "y = 2", "2", "y = 2x - 1", "none"
+  function readLine(s) {
+    if (isNone(s)) return { kind: "none" };
+    let t = String(s).replace(/[−–—]/g, "-").replace(/\s+/g, "").replace(/^y=/i, "");
+    if (!t) return null;
+    if (!/x/i.test(t)) { const r = readNum(t); return r && r.inf === undefined ? { kind: "ha", y: r } : null; }
+    const terms = t.match(/[+-]?[^+-]+/g);
+    if (!terms || terms.join("") !== t) return null;
+    let mm = null, bb = { exact: ZERO };
+    for (const term of terms) {
+      if (/x$/i.test(term)) {
+        if (mm) return null;
+        const c = term.replace(/\*?x$/i, "");
+        mm = c === "" || c === "+" ? { exact: ONE } : c === "-" ? { exact: [-1, 1] } : readNum(c);
+      } else { if (bb.dec !== undefined || !eq(bb.exact, ZERO)) return null; bb = readNum(term); }
+    }
+    if (!mm || !bb || mm.inf !== undefined || bb.inf !== undefined) return null;
+    return { kind: "slant", m: mm, b: bb };
+  }
+
+  // ---------- reading a typed polynomial: factored or multiplied out ----------
+  // Returns a function of x, or null if it can't be read.
+  function readExpr(s) {
+    let t = String(s).trim().replace(/[−–—]/g, "-").replace(/[·×]/g, "*").replace(/²/g, "^2").replace(/³/g, "^3").replace(/⁴/g, "^4").replace(/⁵/g, "^5");
+    t = t.replace(/^\s*(?:[a-z]\s*\(\s*x\s*\)|y)\s*=\s*/i, "").replace(/\s+/g, "").replace(/X/g, "x");
+    if (!t || /[^0-9x+\-*/^().]/.test(t)) return null;
+    const tok = t.match(/\d+\.?\d*|\.\d+|[x+\-*/^()]/g);
+    if (!tok || tok.join("") !== t) return null;
+    let i = 0;
+    const peek = () => tok[i], next = () => tok[i++];
+    function expr() { let f = term(); while (peek() === "+" || peek() === "-") { const op = next(), g = term(), h = f; f = op === "+" ? (x) => h(x) + g(x) : (x) => h(x) - g(x); } return f; }
+    function term() {
+      let f = unary();
+      for (;;) {
+        const p = peek();
+        if (p === "*" || p === "/") { next(); const g = unary(), h = f; f = p === "*" ? (x) => h(x) * g(x) : (x) => h(x) / g(x); }
+        else if (p === "x" || p === "(" || (p !== undefined && /^[\d.]/.test(p))) { const g = power(), h = f; f = (x) => h(x) * g(x); }
+        else return f;
+      }
+    }
+    function unary() { if (peek() === "-") { next(); const g = unary(); return (x) => -g(x); } if (peek() === "+") { next(); return unary(); } return power(); }
+    function power() { const b = primary(); if (peek() === "^") { next(); const e = unary(); return (x) => Math.pow(b(x), e(x)); } return b; }
+    function primary() {
+      const p = next();
+      if (p === undefined) throw 0;
+      if (p === "x") return (x) => x;
+      if (p === "(") { const f = expr(); if (next() !== ")") throw 0; return f; }
+      if (/^[\d.]/.test(p)) { const v = parseFloat(p); return () => v; }
+      throw 0;
+    }
+    try { const f = expr(); if (i !== tok.length) return null; return f; } catch (e) { return null; }
+  }
+  // does a typed polynomial equal this one? (checked at several x-values)
+  function sameFn(f, poly) {
+    if (!f) return false;
+    for (const x of [-3.7, -2.3, -1.1, 0.4, 1.7, 2.9, 3.3, 0.05]) {
+      const want = poly.reduceRight((a, c) => a * x + c, 0), got = f(x);
+      if (!Number.isFinite(got) || Math.abs(got - want) > 1e-6 * Math.max(1, Math.abs(want))) return false;
+    }
+    return true;
+  }
+
+  return { R, add, sub, mul, div, neg, eq, val, sgn, rTex, rTxt, dec3, ZERO, ONE, setRandom, pick, chance, shuffle,
+    prod, pTex, pAt, fTex, sideTex, root, same, deg, facts, pnum, polyText, make, givenPoint, variants, texForms, how,
+    ptTex, infTex, limVal, readNum, judgeNum, readList, readPoints, judgeSet, judgePts, isNone, readExpr, sameFn };
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const { R, val, rTex, eq, ZERO } = PF;
+  const $ = (id) => document.getElementById(id);
+  const M_ = (t, big = true) => katex.renderToString((big ? "\\displaystyle " : "") + t, { throwOnError: false });
+  const m = (t) => M_(t, false);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((b) => b.value);
+  const radio = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  const mn = (s) => String(s).replace(/-/g, "−");
+
+  const stats = { correct: 0, attempted: 0, streak: 0 };
+  let current = null, answered = false, probCount = 0;
+
+  // =========================================================
+  // Mistake notes and hints
+  // =========================================================
+  const NOTES = {
+    signFlip: "Watch the sign: (x − 3) = 0 gives x = 3, and (x + 3) = 0 gives x = −3.",
+    aRoot: "For a factor like (2x − 3), solve 2x − 3 = 0: x = 3/2, not 3.",
+    missX: "Don't lose the common factor: x = 0 makes the factor x equal 0, so 0 is a zero too.",
+    missZero: "Set every factor equal to 0. Each one gives a zero.",
+    multCount: "The multiplicity is the exponent on that zero's factor.",
+    evenBounce: "Even multiplicity: the graph touches the x-axis and bounces back.",
+    oddCross: "Odd multiplicity: the graph crosses the x-axis.",
+    flat: "Multiplicity 3 (or any odd number above 1): the graph crosses but flattens out as it goes through, like an S.",
+    oddEnds: "Odd degree: the two ends go opposite ways.",
+    evenEnds: "Even degree: both ends go the same way.",
+    endSign: "Check the sign of the leading coefficient: positive means the right end goes up (∞).",
+    degFactors: "The degree is the sum of the exponents, not the number of factors. (x − 1)² counts twice.",
+    degMaxExp: "Add up all the exponents for the degree, not just the biggest one.",
+    leadK: "The leading coefficient includes every factor's x-coefficient: (2x + 1) brings a 2.",
+    leadSign: "Keep the sign: a negative in front makes the leading coefficient negative.",
+    zerosForYint: "The y-intercept is p(0). Plug in 0; don't multiply the zeros themselves.",
+    yintSign: "Check the signs when you plug in 0: (0 − 3) is −3.",
+    leadForYint: "The y-intercept is the constant term (p(0)), not the leading coefficient.",
+    swapPoint: "The y-intercept sits on the y-axis, so it's the point (0, p(0)).",
+    turnsDeg: "A polynomial of degree n has at most n − 1 turning points, one less than the degree.",
+    turnsZeros: "Count from the degree: at most n − 1 turning points.",
+    writeSign: "A zero at x = 3 gives the factor (x − 3), not (x + 3).",
+    writeMult: "Use each zero's multiplicity as the exponent on its factor.",
+    writeNoA: "Don't forget the leading coefficient a: use the point (or the given leading coefficient) to find it.",
+    writeASign: "Check the sign of a: plug the point in again.",
+    neg: "That graph is flipped upside down. Check where the right end goes, or the y-intercept.",
+    multChange: "That graph crosses where f bounces (or bounces where f crosses). Check the multiplicities.",
+    moveZero: "That graph has a zero in the wrong place. Remember (x − 3) = 0 gives x = 3.",
+    endChange: "That graph has a different degree, so its ends behave differently.",
+    scale: "That graph has a different y-intercept. Check p(0).",
+  };
+  const HINTS = {
+    zeros: "Factor completely, then set each factor equal to 0.",
+    mult: "The multiplicity is the exponent on the factor. Odd: crosses (3 or more: flattens as it crosses). Even: bounces.",
+    end: "Look at the degree (even or odd) and the sign of the leading coefficient. Positive leading coefficient: the right end goes up.",
+    deglead: "Degree: add the exponents of the x-factors. Leading coefficient: the number in front times each factor's x-coefficient (raised to its exponent).",
+    yint: "Find p(0): plug in 0. Write it as (0, p(0)).",
+    turns: "A polynomial of degree n has at most n − 1 turning points.",
+    write: "Each zero c gives a factor (x − c), raised to its multiplicity. Put a in front, then use the point to solve for a.",
+    writeGraph: "Read the zeros. Crosses: multiplicity 1. Bounces: 2. Crosses and flattens: 3. Then use the marked point to find a.",
+    match: "Check the zeros first (crossing or bouncing), then where the ends go.",
+  };
+
+  // =========================================================
+  // Writing answers
+  // =========================================================
+  const xsTex = (list) => (list.length ? list.map((x) => `x = ${rTex(x)}`).join(",\\ ") : "\\text{none}");
+  const ptsTex = (list) => list.map(([x, y]) => PF.ptTex(x, y)).join(",\\ ");
+  const endLimTex = (s) => `\\lim\\limits_{x \\to ${s < 0 ? "-" : ""}\\infty} p(x)`;
+  const pairTex = (pr) => [`${endLimTex(-1)} = ${PF.limVal(pr[0])}`, `${endLimTex(1)} = ${PF.limVal(pr[1])}`];
+  const HOW = { cross: "crosses", bounce: "bounces", flat: "crosses and flattens" };
+  const polyTex = (k, fs) => `p(x) = ${PF.sideTex(k, fs)}`;
+  const nonInt = (x) => x[1] !== 1;
+  function approxNote(nums) { const bad = nums.filter(nonInt); return bad.length ? ` <span class="muted">(${bad.map((x) => `${mn(PF.rTxt(x))} ≈ ${mn(PF.dec3(x))}`).join(", ")})</span>` : ""; }
+
+  // =========================================================
+  // Making a problem
+  // =========================================================
+  function pool() {
+    const qt = checked("qt"), feats = qt.includes("find") ? checked("feat") : [];
+    const out = [...feats];
+    const extra = Math.max(1, Math.round(feats.length / 3));
+    if (qt.includes("write")) for (let i = 0; i < extra; i++) out.push("write");
+    if (qt.includes("match")) for (let i = 0; i < extra; i++) out.push("match");
+    return out;
+  }
+  function newProblem() {
+    const o = { form: +radio("form"), mode: radio("mode"), givens: checked("given") };
+    const q = pick(pool());
+    let S = PF.make({ form: o.form, need: q });
+    for (let i = 0; !S && i < 5; i++) S = PF.make({ form: 1, need: q });
+    current = buildProblem(q, S, o);
+    if (!current) return newProblem();
+    answered = false; probCount++;
+    $("probNum").textContent = probCount;
+    $("hintBox").hidden = true; $("hintBtn").hidden = false;
+    hideFeedback();
+    drawGiven(); draw();
+  }
+  function chooser(right, traps, fillers, key) {
+    const seen = new Set([key(right)]), out = [{ v: right, right: true }];
+    for (const t of shuffle(traps)) { if (out.length >= 4) break; const k = key(t.v); if (seen.has(k)) continue; seen.add(k); out.push({ v: t.v, trap: t.trap }); }
+    for (let i = 0; i < 80 && out.length < 4; i++) { const v = fillers(); if (!v) continue; const k = key(v); if (seen.has(k)) continue; seen.add(k); out.push({ v }); }
+    return shuffle(out);
+  }
+  const xKey = (list) => list.map((x) => PF.rTxt(x)).sort().join(";") || "none";
+  const ptKey = (list) => list.map(([x, y]) => PF.rTxt(x) + "," + PF.rTxt(y)).join(";");
+  const pairKey = (pr) => pr.map((L) => "i" + L.inf).join("|");
+  const polyKey = (v) => PF.prod(v.k, v.fs).join(",");
+  const negR = (x) => [-x[0], x[1]];
+
+  function buildProblem(q, S, o) {
+    const F = PF.facts(S);
+    const p = { q, S, F, form: o.form, mode: o.mode, traps: [] };
+    if (q === "zeros") {
+      p.ask = "Find the zeros."; p.kind = "xs"; p.right = F.zeros.map((z) => z.x);
+      if (p.right.some((x) => x[0] !== 0)) p.traps.push({ v: p.right.map(negR), trap: "signFlip" });
+      const fr = F.zeros.find((z) => z.f.a !== 1);
+      if (fr) p.traps.push({ v: p.right.map((x) => (eq(x, fr.x) ? R(-fr.f.b) : x)), trap: "aRoot" });
+      const z0 = F.zeros.find((z) => z.x[0] === 0);
+      if (z0) p.traps.push({ v: p.right.filter((x) => x[0] !== 0), trap: "missX" });
+      if (p.right.length > 1) p.traps.push({ v: p.right.slice(1), trap: "missZero" });
+      p.fill = () => [...p.right, R(pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5]))];
+      p.key = xKey; p.tex = xsTex;
+    } else if (q === "mult") {
+      const big = F.zeros.filter((z) => z.m > 1);
+      const z = big.length && Math.random() < 0.65 ? pick(big) : pick(F.zeros);
+      p.z = z; p.kind = "multcard"; p.right = [z.m, z.how];
+      p.ask = `Describe the zero x = ${mn(PF.rTxt(z.x))}.`;
+    } else if (q === "end") {
+      p.ask = "Find the end behavior."; p.kind = "pair"; p.right = F.lim;
+      const odd = F.n % 2 === 1;
+      for (const a of [-1, 1]) for (const b of [-1, 1]) p.traps.push({ v: [{ inf: a }, { inf: b }], trap: (a === b) === odd ? (odd ? "oddEnds" : "evenEnds") : "endSign" });
+      p.fill = () => null; p.key = pairKey;
+    } else if (q === "deglead") {
+      p.ask = "Find the degree and the leading coefficient."; p.kind = "deglead"; p.right = { n: F.n, L: F.lead };
+      const nf = S.fs.length + (S.fs.some((f) => f.b === 0 && f.m > 1) ? 0 : 0), maxE = Math.max(...S.fs.map((f) => f.m));
+      if (nf !== F.n) p.traps.push({ v: { n: nf, L: F.lead }, trap: "degFactors" });
+      if (maxE !== F.n) p.traps.push({ v: { n: maxE, L: F.lead }, trap: "degMaxExp" });
+      if (S.k !== F.lead) p.traps.push({ v: { n: F.n, L: S.k }, trap: "leadK" });
+      p.traps.push({ v: { n: F.n, L: -F.lead }, trap: "leadSign" });
+      p.fill = () => ({ n: F.n + pick([-1, 1, 2]), L: F.lead });
+      p.key = (v) => `${v.n}|${v.L}`; p.tex = (v) => `\\text{degree } ${v.n},\\ \\text{leading coefficient } ${v.L}`;
+    } else if (q === "yint") {
+      p.ask = "Find the y-intercept."; p.kind = "ypoint"; p.right = [[ZERO, R(F.yint)]];
+      const wrong = S.fs.reduce((acc, f) => PF.mul(acc, R(Math.pow(-f.b, f.m), Math.pow(f.a, f.m))), R(S.k));
+      if (!eq(wrong, R(F.yint))) p.traps.push({ v: [[ZERO, wrong]], trap: "zerosForYint" });
+      if (F.yint) { p.traps.push({ v: [[ZERO, R(-F.yint)]], trap: "yintSign" }, { v: [[R(F.yint), ZERO]], trap: "swapPoint" }); }
+      if (F.lead !== F.yint) p.traps.push({ v: [[ZERO, R(F.lead)]], trap: "leadForYint" });
+      p.fill = () => [[ZERO, R(F.yint + pick([-6, -3, -2, 2, 3, 6]))]];
+      p.key = ptKey; p.tex = ptsTex;
+    } else if (q === "turns") {
+      p.ask = "What's the most turning points the graph can have?"; p.kind = "num"; p.right = F.n - 1;
+      p.traps.push({ v: F.n, trap: "turnsDeg" }, { v: F.n + 1, trap: "turnsDeg" });
+      if (F.zeros.length !== F.n - 1) p.traps.push({ v: F.zeros.length, trap: "turnsZeros" });
+      p.fill = () => pick([0, 1, 2, 3, 4, 5, 6].filter((v) => v !== F.n - 1));
+      p.key = (v) => String(v); p.tex = (v) => String(v);
+    } else if (q === "write") {
+      const gs = o.givens.length ? o.givens : ["zp"];
+      p.given = pick(gs);
+      if (p.given !== "zl") { p.point = PF.givenPoint(S); if (!p.point) return null; }
+      p.ask = "Write the polynomial."; p.kind = "expr"; p.right = { k: S.k, fs: S.fs };
+      p.traps.push({ v: { k: S.k, fs: S.fs.map((f) => ({ ...f, b: -f.b })) }, trap: "writeSign" });
+      if (S.fs.some((f) => f.m > 1)) p.traps.push({ v: { k: S.k, fs: S.fs.map((f) => ({ ...f, m: 1 })) }, trap: "writeMult" });
+      if (S.k !== 1) p.traps.push({ v: { k: 1, fs: S.fs }, trap: "writeNoA" });
+      p.traps.push({ v: { k: -S.k, fs: S.fs }, trap: "writeASign" });
+      p.fill = () => ({ k: S.k * pick([2, 3, -2]), fs: S.fs });
+      p.key = polyKey; p.tex = (v) => polyTex(v.k, v.fs);
+      if (p.given === "graph") p.win = winFor(F, p.point);
+    } else if (q === "match") {
+      p.ask = "Which graph is p?"; p.kind = "graphs";
+      p.win = winFor(F);
+      const sig = (FF) => { const pts = []; for (let i = 0; i <= 16; i++) { const x = p.win.x0 + 0.37 + (i * (p.win.x1 - p.win.x0 - 0.74)) / 16; pts.push(Math.max(-1e4, Math.min(1e4, PF.pnum(FF, x))).toFixed(2)); } return pts.join(","); };
+      const seen = new Set([sig(F)]), opts = [{ F, right: true }];
+      const cands = shuffle(PF.variants(S));
+      const order = [...cands.filter((c, i) => cands.findIndex((d) => d.trap === c.trap) === i), ...cands];
+      for (const c of order) { if (opts.length >= 4) break; const FF = PF.facts(c.S); if (FF.n < 1) continue; const k = sig(FF); if (seen.has(k)) continue; seen.add(k); opts.push({ F: FF, trap: c.trap }); }
+      for (const kk of [2, 3, -2]) { if (opts.length >= 4) break; const FF = PF.facts({ k: S.k * kk, fs: S.fs }); const k = sig(FF); if (seen.has(k)) continue; seen.add(k); opts.push({ F: FF, trap: "scale" }); }
+      p.options = shuffle(opts);
+    }
+    if (p.key) p.choices = chooser(p.right, p.traps, p.fill, p.key);
+    return p;
+  }
+
+  // =========================================================
+  // Drawing the problem
+  // =========================================================
+  function drawGiven() {
+    const p = current;
+    if (p.q === "write") {
+      let h = "";
+      if (p.given === "graph") {
+        h = `<p class="given-head">The graph of p</p>${graphSVG(p.F, p.win, { zeros: true, point: p.point, label: "Graph of p with its zeros and a marked point" })}<p class="note">Use the smallest degree that fits.</p>`;
+      } else {
+        h = `<p class="given-head">Zeros</p><ul class="given-list">${p.F.zeros.map((z) => `<li>${m(`x = ${rTex(z.x)}`)}, multiplicity ${z.m}</li>`).join("")}</ul>`;
+        h += p.given === "zp" ? `<p class="given-head">Passes through</p><ul class="given-list"><li>${m(PF.ptTex(R(p.point[0]), R(p.point[1])))}</li></ul>` : `<p class="given-head">Leading coefficient</p><ul class="given-list"><li>${m(`a = ${p.S.k}`)}</li></ul>`;
+      }
+      $("given").innerHTML = h;
+      $("graphBox").innerHTML = p.given === "graph" ? "" : '<p class="waiting">The graph shows up here after you answer.</p>';
+      return;
+    }
+    const T = PF.texForms(p.S);
+    let h = '<div class="forms">';
+    if (p.form === 1 && !T.same) h += `<div class="expr">${M_(`p(x) = ${T.orig}`)}</div><div class="expr">${M_(`= ${T.fact}`)}</div>`;
+    else if (p.form === 2) h += `<div class="expr">${M_(`p(x) = ${T.fact}`)}</div>`;
+    else h += `<div class="expr">${M_(`p(x) = ${T.orig}`)}</div>`;
+    $("given").innerHTML = h + "</div>";
+    $("graphBox").innerHTML = p.q === "match" ? "" : '<p class="waiting">The graph shows up here after you answer.</p>';
+  }
+  function draw() {
+    const p = current;
+    $("answerArea").innerHTML = "";
+    $("checkBtn").hidden = true;
+    $("nextBtn").textContent = "Skip and show answer";
+    $("prompt").textContent = p.ask;
+    if (p.kind === "multcard") return drawMultCard();
+    if (p.kind === "graphs") return drawGraphChoices();
+    if (p.mode === "pick") return drawChoices();
+    return drawTyping();
+  }
+  function choiceLabel(p, v) {
+    if (p.kind === "pair") return `<span class="stack">${pairTex(v).map((t) => M_(t)).join("")}</span>`;
+    return M_(p.tex(v));
+  }
+  function drawChoices() {
+    const p = current;
+    $("instructions").textContent = "Choose the answer.";
+    const box = document.createElement("div");
+    box.className = "choices" + (["pair", "expr", "deglead"].includes(p.kind) ? " wide" : "");
+    p.choices.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice"; b.dataset.right = String(!!c.right);
+      b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span>${choiceLabel(p, c.v)}`;
+      b.addEventListener("click", () => { if (answered) return; markChoices(box, b); finish(!!c.right, false, c.right ? "" : NOTES[c.trap] || ""); });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+  function markChoices(box, chosen) {
+    box.querySelectorAll(".choice").forEach((x) => {
+      x.disabled = true;
+      if (x.dataset.right === "true") x.classList.add("is-right");
+      else if (x === chosen) x.classList.add("is-wrong");
+      else x.classList.add("is-dim");
+    });
+  }
+
+  // ----- typing -----
+  const HELP = {
+    xs: "Type the zeros, like <code>-2, 0, 3/2</code> (or <code>x = -2, x = 0</code>). Each zero once.",
+    ypoint: "Type the point, like <code>(0, -12)</code>.",
+    num: "Type a whole number.",
+    expr: "Type the polynomial, factored or multiplied out, like <code>-2(x+1)^2(x-3)</code>. Use <code>^</code> for exponents.",
+  };
+  const inputHTML = (id, lead, label) => `<label class="type-lead">${lead}<input class="type-input" id="${id}" autocomplete="off" spellcheck="false" aria-label="${label}"></label>`;
+  function drawTyping() {
+    const p = current;
+    $("instructions").textContent = p.kind === "expr" ? "Type the answer." : "Type the answer. Fractions or three decimal places both work.";
+    if (p.kind === "pair") $("answerArea").innerHTML = `<div class="pair-in">${[-1, 1].map((s, i) => inputHTML("typeIn" + i, M_(endLimTex(s) + " ="), `Limit as x goes to ${s < 0 ? "negative " : ""}infinity`)).join("")}</div><p class="type-help">Type <code>inf</code> for ∞ and <code>-inf</code> for −∞.</p>`;
+    else if (p.kind === "deglead") $("answerArea").innerHTML = `<div class="pair-in">${inputHTML("typeIn0", "Degree", "Degree")}${inputHTML("typeIn1", "Leading coefficient", "Leading coefficient")}</div>`;
+    else $("answerArea").innerHTML = `<div class="type-lead">${p.kind === "expr" ? M_("p(x) =") : ""}<input class="type-input" id="typeIn0" autocomplete="off" spellcheck="false" aria-label="Your answer"></div><p class="type-help">${HELP[p.kind]}</p>`;
+    $("checkBtn").hidden = false;
+    $("answerArea").querySelectorAll("input").forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); checkTyped(); } }));
+    setTimeout(() => { const el = $("typeIn0"); if (el && window.matchMedia("(min-width: 901px)").matches) el.focus({ preventScroll: true }); }, 0);
+  }
+  function judgeTyped(p, raw, v) {
+    if (p.kind === "xs") {
+      const xs = PF.readList(raw); if (xs === null) return "unreadable";
+      const uniq = []; xs.forEach((r) => { if (!uniq.some((u) => Math.abs((u.dec ?? val(u.exact)) - (r.dec ?? val(r.exact))) < 1e-9)) uniq.push(r); });
+      return PF.judgeSet(uniq, v);
+    }
+    if (p.kind === "ypoint") {
+      let pts = PF.readPoints(raw);
+      if (pts === null) { const r = PF.readNum(raw); if (r && r.inf === undefined) pts = [[{ exact: ZERO }, r]]; }
+      return PF.judgePts(pts, v);
+    }
+    if (p.kind === "num") { const r = PF.readNum(raw); if (!r || r.inf !== undefined) return "unreadable"; return eq(r.exact, R(v)) ? "right" : "wrong"; }
+    if (p.kind === "pair") {
+      const js = raw.map((s, i) => { const r = PF.readNum(s); if (!r) return "unreadable"; return r.inf === v[i].inf ? "right" : "wrong"; });
+      return js.includes("unreadable") ? "unreadable" : js.every((j) => j === "right") ? "right" : "wrong";
+    }
+    if (p.kind === "deglead") {
+      const a = PF.readNum(raw[0]), b = PF.readNum(raw[1]);
+      if (!a || !b || a.inf !== undefined || b.inf !== undefined) return "unreadable";
+      return eq(a.exact, R(v.n)) && eq(b.exact, R(v.L)) ? "right" : "wrong";
+    }
+    if (p.kind === "expr") { const f = PF.readExpr(raw); if (!f) return "unreadable"; return PF.sameFn(f, PF.prod(v.k, v.fs)) ? "right" : "wrong"; }
+    return "unreadable";
+  }
+  function checkTyped() {
+    if (answered) return;
+    const p = current;
+    const raw = ["pair", "deglead"].includes(p.kind) ? [$("typeIn0").value, $("typeIn1").value] : $("typeIn0").value;
+    if ((Array.isArray(raw) ? raw : [raw]).some((s) => !s.trim())) { showFeedback(false, "Type an answer first."); return; }
+    const J = judgeTyped(p, raw, p.right);
+    if (J === "unreadable") { showFeedback(false, "I can't read that. Check the example under the box."); return; }
+    if (J === "short") { showFeedback(false, "Close: give three decimal places (or the exact fraction). This try doesn't count."); return; }
+    const ok = J === "right";
+    let note = "";
+    if (!ok) { const t = p.traps.find((t) => t.trap && judgeTyped(p, raw, t.v) === "right"); if (t) note = NOTES[t.trap]; }
+    $("answerArea").querySelectorAll("input").forEach((el) => { el.disabled = true; });
+    finish(ok, false, note);
+  }
+
+  // ----- multiplicity card -----
+  function drawMultCard() {
+    const p = current;
+    $("instructions").textContent = "Choose the multiplicity and what the graph does there. Then press Check.";
+    p.sel = [null, null];
+    const rows = [["Multiplicity", [[1, "1"], [2, "2"], [3, "3"]]], [`At ${m(`x = ${rTex(p.z.x)}`)} the graph`, [["cross", "crosses"], ["bounce", "bounces"], ["flat", "crosses and flattens"]]]];
+    const box = document.createElement("div"); box.className = "limcard";
+    rows.forEach(([name, opts], i) => {
+      const row = document.createElement("div"); row.className = "limrow";
+      row.innerHTML = `<span class="lim-q">${name}</span><span class="opts"></span>`;
+      opts.forEach(([v, t]) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "chip small"; b.textContent = t; b.setAttribute("aria-pressed", "false"); b.dataset.v = v;
+        b.addEventListener("click", () => { if (answered) return; p.sel[i] = v; row.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+        row.querySelector(".opts").appendChild(b);
+      });
+      box.appendChild(row);
+    });
+    $("answerArea").appendChild(box);
+    $("checkBtn").hidden = false;
+  }
+  function checkMultCard() {
+    const p = current, s = p.sel;
+    if (s.some((x) => x === null)) { showFeedback(false, "Choose an answer in both rows first."); return; }
+    const rows = $("answerArea").querySelectorAll(".limrow");
+    const okRow = [s[0] === p.right[0], s[1] === p.right[1]];
+    rows.forEach((row, i) => {
+      row.classList.add(okRow[i] ? "ok" : "bad");
+      row.querySelectorAll(".chip").forEach((b) => { b.disabled = true; });
+      if (!okRow[i]) { const f = document.createElement("p"); f.className = "fix"; f.textContent = `Answer: ${i === 0 ? p.right[0] : HOW[p.right[1]]}`; row.appendChild(f); }
+    });
+    const notes = [];
+    if (!okRow[0]) notes.push(NOTES.multCount);
+    if (!okRow[1]) notes.push(p.right[1] === "bounce" ? NOTES.evenBounce : p.right[1] === "flat" ? NOTES.flat : NOTES.oddCross);
+    finish(okRow[0] && okRow[1], false, notes.join(" "));
+  }
+
+  // ----- match the graph -----
+  function drawGraphChoices() {
+    const p = current;
+    $("instructions").textContent = "Choose the graph of p.";
+    const box = document.createElement("div"); box.className = "choices graphs";
+    p.options.forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice graph"; b.dataset.right = String(!!o.right);
+      b.innerHTML = `<span class="key">Graph ${"ABCD"[i]}</span>${graphSVG(o.F, p.win, { small: true, label: `Graph ${"ABCD"[i]}` })}`;
+      b.addEventListener("click", () => { if (answered) return; markChoices(box, b); finish(!!o.right, false, o.right ? "" : NOTES[o.trap] || ""); });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+
+  // =========================================================
+  // Graphs
+  // =========================================================
+  function niceStep(span) { for (const s of [1, 2, 5, 10, 20, 25, 50, 100, 200]) if (span / s <= 12) return s; return 500; }
+  function winFor(F, point) {
+    const zx = F.zeros.map((z) => val(z.x));
+    const xs = [0, ...zx]; if (point) xs.push(point[0]);
+    let x0 = Math.floor(Math.min(...xs)) - 2, x1 = Math.ceil(Math.max(...xs)) + 2;
+    while (x1 - x0 < 8) { x0--; if (x1 - x0 < 8) x1++; }
+    // the y-range: what the graph does between (and just past) its zeros, plus the y-intercept and the point
+    // between the outer zeros (and out to the y-axis), plus a little past each end
+    const zlo = Math.min(...zx, 0), zhi = Math.max(...zx, 0), gap = Math.max(0.5, (zhi - zlo) * 0.12);
+    let ymin = 0, ymax = 0;
+    for (let i = 0; i <= 300; i++) { const y = PF.pnum(F, zlo + ((zhi - zlo) * i) / 300); ymin = Math.min(ymin, y); ymax = Math.max(ymax, y); }
+    // a short way past each end, so the ends clearly head up or down
+    for (const x of [zlo - gap, zhi + gap]) { const y = PF.pnum(F, x); ymin = Math.min(ymin, y); ymax = Math.max(ymax, y); }
+    if (point) { ymin = Math.min(ymin, point[1]); ymax = Math.max(ymax, point[1]); }
+    const span = Math.max(ymax - ymin, 4), pad = span * 0.22;
+    const step = niceStep(span + 2 * pad);
+    let y0 = Math.floor((ymin - pad) / step) * step, y1 = Math.ceil((ymax + pad) / step) * step;
+    if (y0 === 0) y0 = -step; if (y1 === 0) y1 = step;
+    return { x0, x1, y0, y1, stepY: step };
+  }
+  let clipN = 0;
+  function graphSVG(F, w, o = {}) {
+    const W = 480, H = 360, sx = W / (w.x1 - w.x0), sy = H / (w.y1 - w.y0);
+    const X = (x) => ((x - w.x0) * sx).toFixed(1), Y = (y) => (H - (y - w.y0) * sy).toFixed(1);
+    const id = "pgclip" + ++clipN;
+    let s = `<svg class="rg${o.small ? " small" : ""}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label || "Graph of p"}"><defs><clipPath id="${id}"><rect width="${W}" height="${H}"/></clipPath></defs>`;
+    const stepX = w.x1 - w.x0 > 16 ? 2 : 1, stepY = w.stepY;
+    for (let x = Math.ceil(w.x0 / stepX) * stepX; x <= w.x1; x += stepX) s += `<line class="g-grid" x1="${X(x)}" x2="${X(x)}" y1="0" y2="${H}"/>`;
+    for (let y = Math.ceil(w.y0 / stepY) * stepY; y <= w.y1; y += stepY) s += `<line class="g-grid" y1="${Y(y)}" y2="${Y(y)}" x1="0" x2="${W}"/>`;
+    s += `<line class="g-axis" x1="${X(0)}" x2="${X(0)}" y1="0" y2="${H}"/><line class="g-axis" y1="${Y(0)}" y2="${Y(0)}" x1="0" x2="${W}"/>`;
+    const everyX = o.small ? 2 * stepX * (w.x1 - w.x0 > 10 ? 2 : 1) : 2 * stepX, everyY = o.small ? 4 * stepY : 2 * stepY;
+    const yLab = Math.min(Math.max(+Y(0) + 15 + (o.small ? 10 : 0), 14), H - 4), xLab = Math.min(Math.max(+X(0) - 6, o.small ? 50 : 30), W - 4);
+    for (let x = Math.ceil(w.x0 / everyX) * everyX; x < w.x1; x += everyX) if (x !== 0 && x > w.x0) s += `<text class="g-num" x="${X(x)}" y="${yLab}" text-anchor="middle">${mn(x)}</text>`;
+    for (let y = Math.ceil(w.y0 / everyY) * everyY; y < w.y1; y += everyY) if (y !== 0 && y > w.y0) s += `<text class="g-num" x="${xLab}" y="${+Y(y) + 4}" text-anchor="end">${mn(y)}</text>`;
+    s += `<g clip-path="url(#${id})">`;
+    const N = 700, hi = w.y1 + 3 * (w.y1 - w.y0), lo = w.y0 - 3 * (w.y1 - w.y0);
+    let d = "";
+    for (let i = 0; i <= N; i++) { const x = w.x0 + (i * (w.x1 - w.x0)) / N, y = Math.max(lo, Math.min(hi, PF.pnum(F, x))); d += `${i ? "L" : "M"}${X(x)} ${Y(y)}`; }
+    s += `<path class="g-curve" d="${d}"/>`;
+    if (o.zeros || o.ints) F.zeros.forEach((z) => { s += `<circle class="g-int" cx="${X(val(z.x))}" cy="${Y(0)}" r="5.5"/>`; });
+    if (o.ints) s += `<circle class="g-int" cx="${X(0)}" cy="${Y(F.yint)}" r="5.5"/>`;
+    if (o.point) {
+      const [px, py] = o.point;
+      s += `<circle class="g-pt" cx="${X(px)}" cy="${Y(py)}" r="7"/>`;
+      const right = +X(px) < W - 110;
+      s += `<text class="g-lab" x="${+X(px) + (right ? 12 : -12)}" y="${+Y(py) + (py >= 0 ? -10 : 22)}" text-anchor="${right ? "start" : "end"}">(${mn(px)}, ${mn(py)})</text>`;
+    }
+    s += "</g></svg>";
+    return s;
+  }
+  function showGraph(p) {
+    if (p.q === "match" || (p.q === "write" && p.given === "graph")) return;
+    const w = winFor(p.F, p.q === "write" ? p.point : null);
+    const leg = `<p class="g-legend"><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="currentColor"/></svg>zeros and y-intercept</span></p>`;
+    $("graphBox").innerHTML = `<div class="graph-wrap"><p class="lbl">The graph of p</p>${graphSVG(p.F, w, { ints: true, point: p.q === "write" && p.point ? p.point : null })}${leg}</div>`;
+  }
+
+  // =========================================================
+  // Worked steps
+  // =========================================================
+  const blk = (t) => `<span class="wm">${M_(t)}</span>`;
+  function factorStep(p, L) {
+    const T = PF.texForms(p.S);
+    if (p.form >= 3 && !T.same) L.push(`Factor completely${p.form === 4 ? " (pull out the common factor first)" : ""}:${blk(`p(x) = ${T.orig} = ${T.fact}`)}`);
+  }
+  function worked(p) {
+    const { S, F } = p, L = [];
+    switch (p.q) {
+      case "zeros":
+        factorStep(p, L);
+        F.zeros.forEach((z) => L.push(`${m(`${PF.fTex({ ...z.f, m: 1 }, true)} = 0`)} gives ${m(`x = ${rTex(z.x)}`)}.`));
+        break;
+      case "mult": {
+        factorStep(p, L);
+        const z = p.z;
+        L.push(`The factor for ${m(`x = ${rTex(z.x)}`)} is ${m(PF.fTex(z.f, false))}, so the multiplicity is ${z.m}.`);
+        L.push(z.how === "bounce" ? "Even multiplicity: the graph touches the x-axis and bounces." : z.how === "flat" ? "Odd multiplicity bigger than 1: the graph crosses, flattening out as it goes through." : "Multiplicity 1: the graph crosses straight through.");
+        break;
+      }
+      case "end": case "deglead": case "turns": {
+        factorStep(p, L);
+        const exps = S.fs.map((f) => f.m);
+        L.push(`Degree: add the exponents: ${m(`${exps.join(" + ")} = ${F.n}`)}.`);
+        if (p.q !== "turns") {
+          const parts = [String(S.k), ...S.fs.filter((f) => f.a !== 1).map((f) => (f.m === 1 ? String(f.a) : `${f.a}^{${f.m}}`))];
+          L.push(`Leading coefficient: ${parts.length > 1 ? m(`${parts.map((x) => (x.startsWith("-") ? `(${x})` : x)).join(" \\cdot ")} = ${F.lead}`) : m(String(F.lead))}${parts.length > 1 ? " (the number in front times each x-coefficient)" : ""}.`);
+        }
+        if (p.q === "end") {
+          L.push(`Degree ${F.n} is ${F.n % 2 ? "odd: the ends go opposite ways" : "even: both ends go the same way"}. The leading coefficient is ${F.lead > 0 ? "positive: the right end goes up" : "negative: the right end goes down"}.`);
+          L.push(`${m(pairTex(F.lim)[0])}`, `${m(pairTex(F.lim)[1])}`);
+        }
+        if (p.q === "turns") L.push(`Degree ${F.n}, so at most ${m(`${F.n} - 1 = ${F.n - 1}`)} turning points.`);
+        break;
+      }
+      case "yint": {
+        factorStep(p, L);
+        const parts = S.fs.map((f) => { const v = f.b; const t = v < 0 ? `(${v})` : String(v); return f.m === 1 ? t : `${t}^{${f.m}}`; });
+        L.push(`Plug in 0: each factor ${m("(ax + b)")} becomes ${m("b")}.`);
+        L.push(m(`p(0) = ${S.k === 1 ? "" : S.k === -1 ? "-" : `${S.k} \\cdot `}${parts.join(" \\cdot ")} = ${F.yint}`));
+        L.push(`The y-intercept is ${m(PF.ptTex(ZERO, R(F.yint)))}.`);
+        break;
+      }
+      case "write": {
+        if (p.given === "graph") L.push(`Read the zeros from the graph: ${F.zeros.map((z) => `${m(`x = ${rTex(z.x)}`)} (${HOW[z.how]}, so multiplicity ${z.m})`).join("; ")}.`);
+        L.push(`Each zero ${m("c")} gives a factor ${m("(x - c)")}, raised to its multiplicity:${blk(polyTex("a", S.fs).replace("p(x) = a", "p(x) = a"))}`);
+        if (p.given === "zl") L.push(`The leading coefficient is ${m(`a = ${S.k}`)}.`);
+        else {
+          const [px, py] = p.point;
+          const one = PF.prod(1, S.fs), v = one.reduceRight((acc, c) => acc * px + c, 0);
+          L.push(`Plug in the point ${m(PF.ptTex(R(px), R(py)))}: ${m(`${py} = a \\cdot ${v < 0 ? `(${v})` : v}`)}, so ${m(`a = ${S.k}`)}.`);
+        }
+        L.push(blk(polyTex(S.k, S.fs)));
+        break;
+      }
+      case "match": {
+        L.push(`Zeros: ${F.zeros.map((z) => `${m(`x = ${rTex(z.x)}`)} (${HOW[z.how]})`).join(", ")}.`);
+        L.push(`Degree ${F.n} (${F.n % 2 ? "odd" : "even"}), leading coefficient ${F.lead} (${F.lead > 0 ? "positive" : "negative"}): ${m(`${endLimTex(-1)} = ${PF.infTex(F.lim[0].inf)}`)}, ${m(`${endLimTex(1)} = ${PF.infTex(F.lim[1].inf)}`)}.`);
+        L.push(`y-intercept ${m(PF.ptTex(ZERO, R(F.yint)))}. Only graph ${"ABCD"[p.options.findIndex((o) => o.right)]} has all of these.`);
+        break;
+      }
+    }
+    return `<details class="worked"><summary>Worked steps</summary><ol>${L.map((x) => `<li>${x}</li>`).join("")}</ol></details>`;
+  }
+  function answerHTML(p) {
+    switch (p.q) {
+      case "zeros": return m(xsTex(p.right)) + approxNote(p.right);
+      case "mult": return `multiplicity ${p.right[0]}; the graph ${HOW[p.right[1]]}`;
+      case "end": return pairTex(p.right).map((t) => m(t)).join(",&ensp;");
+      case "deglead": return `degree ${p.right.n}, leading coefficient ${mn(p.right.L)}`;
+      case "yint": return m(ptsTex(p.right));
+      case "turns": return `${p.right}`;
+      case "write": return m(polyTex(p.right.k, p.right.fs));
+      case "match": return `Graph ${"ABCD"[p.options.findIndex((o) => o.right)]}`;
+    }
+    return "";
+  }
+  function finish(ok, skipped = false, note = "") {
+    answered = true;
+    stats.attempted++;
+    if (ok) { stats.correct++; stats.streak++; } else stats.streak = 0;
+    updateScore();
+    const p = current;
+    let h = `${ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite."} <span class="answer-line">${skipped ? "" : "Answer: "}${answerHTML(p)}</span>`;
+    if (note) h += `<span class="mistake-note">${note}</span>`;
+    h += worked(p);
+    showFeedback(ok, h, true);
+    $("feedback").querySelector(".worked").open = !ok;
+    $("checkBtn").hidden = true;
+    $("hintBtn").hidden = true;
+    $("nextBtn").textContent = "Next problem";
+    $("nextBtn").focus({ preventScroll: true });
+    showGraph(p);
+  }
+  function skip() {
+    const box = $("answerArea").querySelector(".choices");
+    if (box) markChoices(box, null);
+    $("answerArea").querySelectorAll("input, .chip").forEach((el) => { el.disabled = true; });
+    finish(false, true);
+  }
+  function showFeedback(good, h, isHTML) {
+    const box = $("feedback");
+    box.hidden = false;
+    box.className = "feedback " + (good ? "good" : "bad");
+    if (isHTML) box.innerHTML = h; else box.textContent = h;
+  }
+  function hideFeedback() { $("feedback").hidden = true; $("feedback").textContent = ""; }
+  function updateScore() {
+    $("sCorrect").textContent = stats.correct;
+    $("sAttempted").textContent = stats.attempted;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.attempted ? Math.round((100 * stats.correct) / stats.attempted) + "%" : "–";
+  }
+
+  // ----- reference card -----
+  $("refGrid").innerHTML = `
+    <div><h3>Zeros</h3><ul>
+      <li>Factor completely, then set each factor equal to 0.</li>
+      <li>${m("(2x - 3) = 0")} gives ${m("x = \\frac{3}{2}")}.</li></ul></div>
+    <div><h3>Multiplicity</h3><ul>
+      <li>The exponent on the zero's factor.</li>
+      <li>1: crosses. 2: bounces. 3: crosses and flattens.</li></ul></div>
+    <div><h3>Degree and leading coefficient</h3><ul>
+      <li>Degree: add the exponents.</li>
+      <li>Leading coefficient: the number in front times each factor's x-coefficient.</li></ul></div>
+    <div><h3>End behavior</h3><ul>
+      <li>Even degree: ends go the same way. Odd: opposite ways.</li>
+      <li>Positive leading coefficient: the right end goes up.</li></ul></div>
+    <div><h3>Intercepts and turns</h3><ul>
+      <li>y-intercept: ${m("(0, p(0))")}.</li>
+      <li>Degree ${m("n")}: at most ${m("n - 1")} turning points.</li></ul></div>
+    <div><h3>Writing it from zeros</h3><ul>
+      <li>${m("p(x) = a(x - c_1)^{m_1}(x - c_2)^{m_2}\\cdots")}</li>
+      <li>Plug in the given point to find ${m("a")}.</li></ul></div>
+    <div style="grid-column: 1 / -1"><h3>End behavior with limits</h3><ul>
+      <li>${m("\\displaystyle\\lim_{x \\to -\\infty} p(x) = -\\infty")} and ${m("\\displaystyle\\lim_{x \\to \\infty} p(x) = \\infty")}</li></ul></div>`;
+
+  // ----- settings -----
+  function describeSettings() {
+    const formName = ["", "both forms", "factored", "multiplied out, simple", "multiplied out, harder"][+radio("form")];
+    const qt = checked("qt"), n = qt.includes("find") ? checked("feat").length : 0;
+    $("settingsNow").textContent = `· ${formName} · ${n} feature${n === 1 ? "" : "s"}${qt.includes("write") ? " + writing" : ""}${qt.includes("match") ? " + graphs" : ""}`;
+  }
+  function guard(box) {
+    if (!checked("qt").length) { box.checked = true; showFeedback(false, "Keep at least one question type checked."); return false; }
+    if (!pool().length) { box.checked = true; showFeedback(false, "Keep at least one feature checked (or turn on another question type)."); return false; }
+    if (!checked("given").length) { box.checked = true; showFeedback(false, "Keep at least one way to write the polynomial checked."); return false; }
+    return true;
+  }
+  document.querySelectorAll('input[name="qt"], input[name="feat"], input[name="form"], input[name="given"]').forEach((box) => box.addEventListener("change", () => { if (guard(box)) { describeSettings(); newProblem(); } }));
+  document.querySelectorAll('input[name="mode"]').forEach((box) => box.addEventListener("change", () => { if (current && !answered) { current.mode = radio("mode"); hideFeedback(); draw(); } }));
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { correct: 0, attempted: 0, streak: 0 }); updateScore(); });
+  $("checkBtn").addEventListener("click", () => { if (answered) return; if (current.kind === "multcard") checkMultCard(); else checkTyped(); });
+  $("hintBtn").addEventListener("click", () => { const q = current.q === "write" && current.given === "graph" ? "writeGraph" : current.q; $("hintBox").innerHTML = `<strong>Hint:</strong> ${HINTS[q]}`; $("hintBox").hidden = false; $("hintBtn").hidden = true; });
+  $("nextBtn").addEventListener("click", () => (answered ? newProblem() : skip()));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea") || e.ctrlKey || e.metaKey || e.altKey || answered) return;
+    if (!/^[1-4]$/.test(e.key)) return;
+    const b = document.querySelectorAll("#answerArea .choices .choice:not(:disabled)")[e.key - 1];
+    if (b) b.click();
+  });
+
+  describeSettings();
+  updateScore();
+  newProblem();
+})();
+</script>
+</body>
+</html>
