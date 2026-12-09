@@ -1,0 +1,1365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rational Functions Practice | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Particle Motion Practice: only what this page needs.
+   Everything else comes from ../tools.css. */
+
+/* Math written like on paper */
+.mx { font-family: var(--font-body); }
+.mx sup { font-size: 0.68em; line-height: 0; vertical-align: 0.7em; margin-left: 0.03em; }
+.mx sup sup { vertical-align: 0.55em; }
+.mx sub { font-size: 0.68em; line-height: 0; }
+.mx .frac { font-size: 0.92em; margin: 0 0.12em; }
+.mx .frac .frac { font-size: 1em; }
+.mx .rad { vertical-align: baseline; }
+.mx .rad > span:last-child { padding: 0 0.12em; }
+
+.given { flex: none; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 0.6rem; text-align: center; padding: 0.5rem 0 0.25rem; }
+/* the problem: room above and below for exponents, and only ever a sideways scroll (for very long ones) */
+.given .expr { font-size: clamp(1.25rem, 2.8vw, 1.75rem); overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.6em 0.3em; }
+.katex { font-size: 1.12em; }
+.choice .katex, .hint-box .katex, .feedback .katex, .done-steps .katex, .step-q .katex { font-size: 1.05em; }
+.choice { overflow-x: auto; overflow-y: hidden; }
+.given .ask { font-family: var(--font-heading); font-weight: 600; font-size: 1.15rem; margin: 0; }
+.given .note { font-size: 0.9rem; color: var(--muted); margin: 0; max-width: 40ch; }
+.tags { display: flex; flex-wrap: wrap; gap: 0.35rem; justify-content: center; }
+.tag { font-family: var(--font-heading); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.05em; padding: 0.12rem 0.6rem; border-radius: 999px; background: var(--highlight); color: var(--ink); }
+.hint-box { margin: 0.5rem 0 0; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--highlight); border-left: 5px solid var(--accent); text-align: left; max-width: none; line-height: 1.55; }
+.hint-box[hidden] { display: none; }
+.hint-box .mx { font-size: 1.1em; }
+
+.prompt { font-size: clamp(1.35rem, 2.6vw, 1.75rem); }
+.choice { font-size: 1.15rem; padding: 0.7rem 0.6rem; line-height: 1.4; }
+.choice .mx { overflow-x: auto; max-width: 100%; }
+.choice.rule-pick { font-family: var(--font-heading); font-weight: 600; font-size: 1rem; }
+.choices.wide { grid-template-columns: 1fr; }
+
+/* The graph: shaded signed area */
+.plot { width: 100%; max-width: 480px; height: auto; display: block; margin: 0 auto; }
+.p-grid { stroke: var(--border); stroke-width: 1; }
+.p-axis { stroke: var(--muted); stroke-width: 2; }
+.p-num { font-family: var(--font-body); font-size: 13px; fill: var(--muted); }
+.p-curve { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.p-pos { fill: var(--sage); opacity: 0.45; }
+.p-neg { fill: var(--accent); opacity: 0.35; }
+.p-bound { stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 5 5; opacity: 0.7; }
+.p-blabel { font-family: var(--font-body); font-size: 14px; font-weight: 700; fill: var(--ink); }
+.p-name { font-family: var(--font-heading); font-weight: 700; font-size: 16px; fill: var(--ink); }
+.p-dot { fill: var(--ink); }
+.p-num, .p-blabel, .p-name { paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.legend { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; font-size: 0.88rem; color: var(--muted); margin: 0.3rem 0 0; }
+.legend span::before { content: ""; display: inline-block; width: 0.9em; height: 0.9em; border-radius: 3px; margin-right: 0.35em; vertical-align: -0.1em; }
+.legend .lp::before { background: var(--sage); opacity: 0.6; }
+.legend .ln::before { background: var(--accent); opacity: 0.5; }
+.givens { display: grid; gap: 0.35rem; justify-items: center; }
+.given .expr.small { font-size: clamp(1.05rem, 2.2vw, 1.3rem); padding: 0.2em 0.3em; }
+.graph-box { width: 100%; }
+
+/* The plan so far (choosing u and du first) */
+.plan { list-style: none; margin: 0.25rem 0 0; padding: 0; width: 100%; }
+.plan li { display: flex; gap: 0.6rem; align-items: baseline; padding: 0.45rem 0.75rem; margin-top: 0.4rem; border-radius: var(--radius); background: var(--good-bg); color: var(--good-ink); line-height: 1.5; text-align: left; }
+.plan li::before { content: "✓"; font-weight: 700; }
+.sub-opts { margin: 0 0 0.3rem 1.6rem; }
+.sub-opts label { font-size: 0.95rem; padding: 0.2rem 0; }
+.choice .katex-html, .answer-line .katex-html, .type-lead .katex-html, .given .expr .katex-html, .step-q .katex-html, .done-steps .katex-html { white-space: nowrap; }
+.worked .muted { opacity: 0.75; font-size: 0.92em; }
+.plus-c { font-family: var(--font-body); font-size: 1.2rem; white-space: nowrap; }
+
+/* Name the rules: chips */
+.chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.chip {
+  font: inherit; font-size: 1rem; cursor: pointer; min-height: 44px; padding: 0.35rem 0.95rem; border-radius: 999px;
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink);
+}
+.chip:hover:not(:disabled) { border-color: var(--accent); }
+.chip[aria-pressed="true"] { border-color: var(--accent); background: var(--highlight); box-shadow: inset 0 0 0 2px var(--accent); }
+.chip:disabled { cursor: default; }
+.chip.is-right { border-color: var(--good-line); background: var(--good-bg); color: var(--good-ink); box-shadow: none; }
+.chip.is-wrong { border-color: var(--bad-line); background: var(--bad-bg); color: var(--bad-ink); box-shadow: none; }
+.chip.is-missed { border-style: dashed; border-color: var(--good-line); color: var(--good-ink); }
+.chip.is-dim { opacity: 0.5; }
+
+/* Step by step */
+.done-steps { list-style: none; margin: 0 0 1rem; padding: 0; display: grid; gap: 0.4rem; }
+.done-steps li { padding: 0.5rem 0.75rem; border-radius: 8px; background: var(--bg); border-left: 4px solid var(--good-line); }
+.done-steps li.missed { border-left-color: var(--bad-line); }
+.done-steps .q { display: block; font-size: 0.9rem; color: var(--muted); }
+.step-label { font-family: var(--font-heading); font-size: 0.8rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0 0 0.3rem; }
+.step-q { font-weight: 700; margin: 0 0 0.6rem; max-width: none; }
+
+/* Type the answer */
+.type-input {
+  width: 100%; min-height: 52px; padding: 0.6rem 0.9rem; border-radius: var(--radius);
+  border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.2rem;
+}
+.type-input:focus { outline: none; border-color: var(--accent); }
+.type-lead { display: flex; align-items: center; gap: 0.6rem; font-size: 1.3rem; }
+.type-lead .type-input { flex: 1; }
+.preview { min-height: 2.4em; margin: 0.6rem 0 0; font-size: 1.2rem; color: var(--muted); max-width: none; overflow-x: auto; overflow-y: hidden; padding: 0.3em 0; }
+.type-help { color: var(--muted); font-size: 0.92rem; margin: 0.4rem 0 0; max-width: none; }
+.type-help code { font-family: var(--font-body); font-weight: 700; color: var(--ink); background: var(--highlight); border-radius: 4px; padding: 0 0.3em; }
+
+/* Worked steps and notes in the feedback box */
+.feedback .answer-line { font-size: 1.1em; }
+.mistake-note { display: block; margin-top: 0.5rem; font-weight: 700; }
+.worked { margin-top: 0.6rem; }
+.worked summary { cursor: pointer; font-weight: 700; }
+.worked ol, .worked ul { margin: 0.4rem 0 0; padding-left: 1.3rem; }
+.worked li { margin: 0.25rem 0; line-height: 1.7; }
+.worked ul { list-style: circle; }
+
+/* Reference card */
+.ref { margin-bottom: 1rem; }
+.ref-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1.5rem; }
+.ref-grid h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0.75rem 0 0.3rem; }
+.ref-grid ul { list-style: none; margin: 0; padding: 0; }
+.ref-grid li { padding: 0.45rem 0; line-height: 1.6; }
+.ref-grid .mx { font-size: 1.05em; }
+
+/* Settings */
+.settings .wide { grid-column: span 2; }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; }
+.settings .note { font-size: 0.85rem; color: var(--muted); margin: 0.2rem 0 0; }
+
+
+/* The function, written both ways */
+.forms { display: grid; gap: 0.1rem; justify-items: center; }
+.forms .expr { padding: 0.35em 0.3em; }
+.forms .lbl { font-family: var(--font-heading); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin: 0.2rem 0 0; }
+
+/* Graphs */
+.rg { width: 100%; height: auto; display: block; margin: 0 auto; }
+.rg .g-grid { stroke: var(--border); stroke-width: 1; }
+.rg .g-axis { stroke: var(--muted); stroke-width: 2; }
+.rg .g-num { font-family: var(--font-body); font-size: 13px; fill: var(--muted); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.rg .g-curve { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.rg .g-asym { stroke: var(--accent); stroke-width: 2.2; stroke-dasharray: 8 6; fill: none; }
+.rg .g-hole { fill: var(--surface); stroke: var(--ink); stroke-width: 2.5; }
+.rg .g-int { fill: var(--ink); }
+.rg .g-lab { font-family: var(--font-body); font-size: 14px; font-weight: 700; fill: var(--accent); paint-order: stroke; stroke: var(--surface); stroke-width: 4px; stroke-linejoin: round; }
+.rg.small .g-num { font-size: 24px; stroke-width: 6px; }
+.rg.small .g-curve { stroke-width: 5; }
+.rg.small .g-asym { stroke-width: 3.5; stroke-dasharray: 12 9; }
+.rg.small .g-hole { stroke-width: 4; }
+.worked .wm { display: block; overflow-x: auto; overflow-y: hidden; padding: 0.35em 0; }
+.graph-wrap { margin-top: 0.8rem; border-top: 1px solid var(--border); padding-top: 0.7rem; }
+.graph-wrap .lbl { font-family: var(--font-heading); font-weight: 700; font-size: 0.95rem; margin: 0 0 0.3rem; }
+.graph-wrap .rg { max-width: 480px; }
+.g-legend { display: flex; gap: 0.4rem 1.1rem; justify-content: center; flex-wrap: wrap; font-size: 0.88rem; color: var(--muted); margin: 0.35rem 0 0; }
+.g-legend svg { vertical-align: -0.2em; margin-right: 0.3em; }
+.waiting { text-align: center; color: var(--muted); font-size: 0.92rem; margin: 0.9rem 0 0; }
+
+/* Match the graph: four graph buttons */
+.choices.graphs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.choice.graph { flex-direction: column; padding: 0.35rem; min-height: 0; }
+.choice.graph .key { align-self: flex-start; margin: 0 0 0.1rem 0.2rem; font-size: 0.85rem; }
+.choice.graph .rg { max-width: 260px; }
+.choice.graph:hover:not(:disabled) { transform: none; }
+
+/* Limit cards: one row per limit, pick infinity or negative infinity (or does not exist) */
+.limcard { display: grid; gap: 0.6rem; }
+.limrow { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap; padding: 0.5rem 0.75rem; border-radius: var(--radius); background: var(--bg); border: 1px solid var(--border); }
+.limrow .lim-q { font-size: 1.15rem; }
+.limrow .lim-q .katex { font-size: 1.1em; }
+.limrow .opts { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.limrow.ok { border-color: var(--good-line); background: var(--good-bg); }
+.limrow.bad { border-color: var(--bad-line); background: var(--bad-bg); }
+.limrow .fix { width: 100%; font-size: 0.92rem; color: var(--good-ink); margin: 0; }
+.chip.small { min-height: 42px; padding: 0.25rem 0.85rem; }
+.pair-in { display: grid; gap: 0.5rem; }
+.pair-in .type-lead { font-size: 1.15rem; }
+.pair-in .type-lead .katex { white-space: nowrap; }
+.choice .stack { display: grid; gap: 0.25rem; justify-items: center; }
+
+@media (max-width: 900px) {
+  .problem-card { order: 0; }   /* the problem comes first */
+  .ref-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .settings .wide { grid-column: auto; }
+  .two-col, .ref-grid { grid-template-columns: 1fr; }
+  .choices { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Rational Functions Practice</h1>
+      <p>Holes, asymptotes, and intercepts, plus limit notation at the asymptotes and at the ends.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> correct</li>
+      <li><strong id="sAttempted">0</strong> tried</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> accuracy</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body">
+      <fieldset class="wide">
+        <legend>Features to find</legend>
+        <div class="two-col">
+          <label><input type="checkbox" name="feat" value="hole" checked> Holes</label>
+          <label><input type="checkbox" name="feat" value="va" checked> Vertical asymptotes</label>
+          <label><input type="checkbox" name="feat" value="ha" checked> Horizontal asymptote</label>
+          <label><input type="checkbox" name="feat" value="xint" checked> x-intercepts</label>
+          <label><input type="checkbox" name="feat" value="yint" checked> y-intercept</label>
+        </div>
+        <label><input type="checkbox" name="feat" value="valim" checked> Limit notation at vertical asymptotes (one-sided limits)</label>
+        <label><input type="checkbox" name="feat" value="end" checked> Limit notation for end behavior (x → −∞ and x → ∞)</label>
+      </fieldset>
+      <fieldset class="wide">
+        <legend>How the function is written</legend>
+        <label><input type="radio" name="form" value="1" checked> 1. Both forms: original and factored</label>
+        <label><input type="radio" name="form" value="2"> 2. Factored form only</label>
+        <label><input type="radio" name="form" value="3"> 3. Original form only: simple factoring</label>
+        <label><input type="radio" name="form" value="4"> 4. Original form only: harder factoring (common factors, leading coefficient not 1)</label>
+      </fieldset>
+      <fieldset>
+        <legend>Question types</legend>
+        <label><input type="checkbox" name="qt" value="find" checked> Find the features</label>
+        <label><input type="checkbox" name="qt" value="match" checked> Match the equation to its graph</label>
+      </fieldset>
+      <fieldset>
+        <legend>Asymptotes per function</legend>
+        <label><input type="checkbox" name="count" value="1" checked> 1</label>
+        <label><input type="checkbox" name="count" value="2" checked> 2</label>
+        <label><input type="checkbox" name="count" value="3" checked> 3</label>
+        <p class="note">Counts vertical plus horizontal (or slant).</p>
+      </fieldset>
+      <fieldset>
+        <legend>Extra</legend>
+        <label><input type="checkbox" id="slant"> Include slant asymptotes (Topic 1.11)</label>
+      </fieldset>
+      <fieldset>
+        <legend>How to answer</legend>
+        <label><input type="radio" name="mode" value="pick" checked> Pick from choices</label>
+        <label><input type="radio" name="mode" value="type"> Type the answer</label>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <details class="settings ref" id="ref">
+    <summary>Rules reference card<span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body" style="display:block">
+      <div class="ref-grid" id="refGrid"></div>
+    </div>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="card picture-card" aria-label="Problem">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <div class="given" id="given"></div>
+      <p class="hint-box" id="hintBox" hidden></p>
+      <div id="graphBox"></div>
+    </section>
+
+    <section class="card problem-card" aria-label="Your answer">
+      <p class="eyebrow">Your answer</p>
+      <h2 class="prompt" id="prompt"></h2>
+      <p class="instructions" id="instructions"></p>
+      <div id="answerArea"></div>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn" hidden>Check</button>
+        <button type="button" class="btn btn-outline" id="hintBtn">Hint</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Skip and show answer</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+// Rational Functions Practice: the math engine.
+// Builds rational functions from their factors, so every answer is exact.
+// A function S has: kt (number on top), kb (number on the bottom, > 0),
+// top and bot: lists of factors. A factor is { a, b, m } meaning (a x + b)^m with a > 0,
+// or { q: c } meaning (x^2 + c) with c > 0 (bottom only; no real zeros).
+// A factor that appears on both top and bottom (m = 1 each) cancels: a hole.
+const RF = (() => {
+  "use strict";
+  // ---------- exact fractions ----------
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+  const R = (n, d = 1) => { if (d < 0) { n = -n; d = -d; } if (n === 0) return [0, 1]; const g = gcd(n, d) || 1; return [n / g, d / g]; };
+  const add = (x, y) => R(x[0] * y[1] + y[0] * x[1], x[1] * y[1]);
+  const sub = (x, y) => R(x[0] * y[1] - y[0] * x[1], x[1] * y[1]);
+  const mul = (x, y) => R(x[0] * y[0], x[1] * y[1]);
+  const div = (x, y) => R(x[0] * y[1], x[1] * y[0]);
+  const neg = (x) => [-x[0], x[1]];
+  const eq = (x, y) => x[0] === y[0] && x[1] === y[1];
+  const val = (x) => x[0] / x[1];
+  const sgn = (x) => Math.sign(x[0]);
+  const isInt = (x) => x[1] === 1;
+  const ZERO = [0, 1], ONE = [1, 1];
+  const rTex = (x) => (x[1] === 1 ? String(x[0]) : `${x[0] < 0 ? "-" : ""}\\frac{${Math.abs(x[0])}}{${x[1]}}`);
+  const rTxt = (x) => (x[1] === 1 ? String(x[0]) : `${x[0]}/${x[1]}`);
+  // three decimal places, trailing zeros kept (Roger's rule: exactly three places)
+  const dec3 = (x) => val(x).toFixed(3);
+
+  // ---------- random ----------
+  let rnd = Math.random;
+  const setRandom = (f) => { rnd = f; };
+  const ri = (lo, hi) => lo + Math.floor(rnd() * (hi - lo + 1));
+  const pick = (arr) => arr[Math.floor(rnd() * arr.length)];
+  const chance = (p) => rnd() < p;
+  function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+  // ---------- polynomials (integer coefficients, lowest power first) ----------
+  const pmul = (p, q) => { const r = Array(p.length + q.length - 1).fill(0); p.forEach((a, i) => q.forEach((b, j) => { r[i + j] += a * b; })); return r; };
+  const fPoly = (f) => { if (f.q !== undefined) return [f.q, 0, 1]; let p = [1]; for (let i = 0; i < f.m; i++) p = pmul(p, [f.b, f.a]); return p; };
+  const prod = (k, fs) => fs.reduce((p, f) => pmul(p, fPoly(f)), [k]);
+  const deg = (fs) => fs.reduce((s, f) => s + (f.q !== undefined ? 2 : f.m), 0);
+  function pTex(p) {
+    let s = "";
+    for (let i = p.length - 1; i >= 0; i--) {
+      const c = p[i]; if (!c) continue;
+      const a = Math.abs(c), xs = i === 0 ? "" : i === 1 ? "x" : `x^{${i}}`;
+      const body = i === 0 ? String(a) : a === 1 ? xs : `${a}${xs}`;
+      s += s ? (c < 0 ? ` - ${body}` : ` + ${body}`) : (c < 0 ? `-${body}` : body);
+    }
+    return s || "0";
+  }
+  // value of a polynomial at a fraction
+  const pAt = (p, x) => p.reduceRight((acc, c) => add(mul(acc, x), [c, 1]), ZERO);
+
+  // ---------- factors ----------
+  const root = (f) => R(-f.b, f.a);
+  const same = (f, g) => f.q === undefined && g.q === undefined && f.a === g.a && f.b === g.b;
+  function fTex(f, alone) {
+    if (f.q !== undefined) return alone ? `x^{2} + ${f.q}` : `(x^{2} + ${f.q})`;
+    const lin = f.b === 0 ? (f.a === 1 ? "x" : `${f.a}x`) : `${f.a === 1 ? "" : f.a}x ${f.b < 0 ? "-" : "+"} ${Math.abs(f.b)}`;
+    const plain = f.b === 0 && f.a === 1;
+    if (f.m === 1) return plain || alone ? lin : `(${lin})`;
+    return plain ? `x^{${f.m}}` : `(${lin})^{${f.m}}`;
+  }
+  // one side, factored: 3(x - 2)(x + 1)
+  function sideTex(k, fs, cancel = []) {
+    fs = fs.slice().sort((f, g) => (f.b === 0 && f.a === 1 ? 0 : 1) - (g.b === 0 && g.a === 1 ? 0 : 1));
+    const parts = fs.map((f) => (cancel.some((g) => same(f, g)) ? `\\cancel{${fTex(f, false)}}` : fTex(f, fs.length === 1 && k === 1)));
+    const kk = k === 1 ? "" : k === -1 ? "-" : String(k);
+    if (!parts.length) return String(k);
+    if (fs.length === 1 && k === 1 && !cancel.length) return fTex(fs[0], true);
+    return kk + parts.join("");
+  }
+
+  // ---------- the facts about one function ----------
+  function facts(S) {
+    const holesF = S.top.filter((f) => S.bot.some((g) => same(f, g)));
+    const topS = S.top.filter((f) => !holesF.some((g) => same(f, g)));
+    const botS = S.bot.filter((f) => !holesF.some((g) => same(f, g)));
+    const n = deg(S.top), d = deg(S.bot);
+    const topPoly = prod(S.kt, S.top), botPoly = prod(S.kb, S.bot);
+    const topSP = prod(S.kt, topS), botSP = prod(S.kb, botS);
+    const at = (x) => { const b = pAt(botSP, x); return b[0] === 0 ? null : div(pAt(topSP, x), b); };
+    const lead = R(topPoly[topPoly.length - 1], botPoly[botPoly.length - 1]);
+    const holes = holesF.map((f) => ({ x: root(f), y: at(root(f)), f })).sort((p, q) => val(p.x) - val(q.x));
+    const vas = botS.filter((f) => f.q === undefined).map((f) => ({ x: root(f), m: f.m, f })).sort((p, q) => val(p.x) - val(q.x));
+    const xints = topS.map((f) => ({ x: root(f), m: f.m, f })).sort((p, q) => val(p.x) - val(q.x));
+    const zeroBad = holes.some((h) => h.x[0] === 0) || vas.some((v) => v.x[0] === 0);
+    const yint = zeroBad ? null : at(ZERO);
+    let end;   // horizontal asymptote / slant / none
+    if (n < d) end = { kind: "ha", y: ZERO };
+    else if (n === d) end = { kind: "ha", y: lead };
+    else if (n === d + 1) {
+      // divide the simplified top by the simplified bottom: quotient m x + b
+      const q = divide(topSP, botSP);
+      end = { kind: "slant", m: q[1], b: q[0] };
+    } else end = { kind: "none" };
+    // one-sided limits at each vertical asymptote: the sign just left and right
+    vas.forEach((v) => {
+      const others = botS.filter((g) => !same(g, v.f));
+      const s = sgn(pAt(topSP, v.x)) * sgn(pAt(prod(S.kb, others), v.x));
+      v.left = s * (v.m % 2 ? -1 : 1);
+      v.right = s;
+      v.two = v.left === v.right ? v.left : 0;   // 0 = does not exist
+    });
+    // end behavior limits (x -> -inf, x -> +inf): a fraction, or +1/-1 for +inf/-inf
+    let lim;
+    if (n <= d) lim = [{ v: end.y }, { v: end.y }];
+    else { const s = sgn(lead); lim = [{ inf: s * ((n - d) % 2 ? -1 : 1) }, { inf: s }]; }
+    return { n, d, holes, vas, xints, yint, end, lead, lim, topS, botS, topPoly, botPoly, topSP, botSP, at, holesF, zeroBad };
+  }
+  // long division with fractions; returns quotient coefficients (lowest first)
+  function divide(num, den) {
+    let r = num.map((c) => [c, 1]); const D = den.map((c) => [c, 1]);
+    const q = Array(Math.max(1, num.length - den.length + 1)).fill(ZERO);
+    for (let i = num.length - den.length; i >= 0; i--) {
+      const c = div(r[i + den.length - 1], D[D.length - 1]); q[i] = c;
+      D.forEach((dc, j) => { r[i + j] = sub(r[i + j], mul(c, dc)); });
+    }
+    return q;
+  }
+  // the end line as the student sees it: with slant asymptotes off, a slant line counts as "none"
+  const endFor = (F, slantOn) => (F.end.kind === "slant" && !slantOn ? { kind: "none", slantHidden: true } : F.end);
+  // value as a decimal number (for drawing)
+  function fnum(F, x) {
+    let t = F.topSP.reduceRight((a, c) => a * x + c, 0), b = F.botSP.reduceRight((a, c) => a * x + c, 0);
+    return t / b;
+  }
+
+  // ---------- making a function ----------
+  // opts: { form: 1-4, counts: [1,2,3], slant: bool, need: question id }
+  // form 1 both forms, 2 factored only, 3 original only (simple factoring), 4 original only (harder factoring)
+  const END_TYPES = (slant) => (slant ? ["ha0", "haL", "none", "slant"] : ["ha0", "haL", "none"]);
+  function combos(opts) {
+    const out = [];
+    for (const T of opts.counts) for (const e of END_TYPES(opts.slant)) {
+      const V = T - (e === "none" ? 0 : 1);
+      if (V < 0 || V > 3) continue;
+      if (V === 0 && (e === "none" || e === "slant")) continue;
+      if ((opts.need === "valim") && V === 0) continue;
+      out.push({ T, V, e });
+    }
+    return out;
+  }
+  function make(opts) {
+    const cs = combos(opts);
+    if (!cs.length) return null;
+    for (let tries = 0; tries < 4000; tries++) {
+      // the end type weights: slant gets a fair share when it's on
+      // fewer "no vertical asymptote" functions; more "no horizontal asymptote" ones
+      const w = cs.map((x) => (x.V === 0 ? 0.25 : 1) * (x.e === "none" ? 1.8 : 1));
+      let r = rnd() * w.reduce((a, b) => a + b, 0), c = cs[cs.length - 1];
+      for (let i = 0; i < cs.length; i++) { r -= w[i]; if (r < 0) { c = cs[i]; break; } }
+      if (opts.slant && opts.need === "ha" && chance(0.35)) { const sc = cs.filter((x) => x.e === "slant"); if (sc.length) c = pick(sc); }
+      const S = build(c, opts);
+      if (S && ok(S, c, opts)) { S.combo = c; return S; }
+    }
+    return null;
+  }
+  function build(c, opts) {
+    const L = opts.form, simple = L === 3, maxDeg = L === 3 || L === 4 ? 2 : 3;
+    // holes
+    let H = pick([0, 1, 1, 1, 2]);
+    if (opts.need === "hole") H = chance(0.85) ? pick([1, 1, 2]) : 0;
+    if (opts.need === "match") H = pick([0, 1, 1]);
+    // vertical asymptote factors (one may be squared)
+    const vaM = [];
+    for (let i = 0; i < c.V; i++) vaM.push(1);
+    if (c.V >= 1 && chance(0.2)) vaM[0] = 2;
+    const quad = c.V === 0;
+    const d = H + vaM.reduce((a, b) => a + b, 0) + (quad ? 2 : 0);
+    let n;
+    if (c.e === "ha0") { if (d - 1 < H) return null; n = ri(H, d - 1); }
+    else if (c.e === "haL") n = d;
+    else if (c.e === "slant") n = d + 1;
+    else n = opts.slant ? d + 2 : (chance(0.8) ? d + 1 : d + 2);
+    const X = n - H;
+    if (X < 0) return null;
+    // extra top factors (x-intercepts); one may be squared
+    const xM = [];
+    let left = X;
+    while (left > 0) { const m = left >= 2 && chance(0.18) ? 2 : 1; xM.push(m); left -= m; }
+    if (opts.need === "xint" && X === 0 && chance(0.85)) return null;
+    // degree limits for the "original form" levels
+    let deg3 = false;
+    if (n > maxDeg || d > maxDeg) {
+      if (L === 4 && Math.max(n, d) === 3) deg3 = true; else return null;
+    }
+    if (n > 3 || d > 3) return null;
+    // roots, all different
+    const used = new Set();
+    const fracOK = { top: !simple && chance(L === 4 ? 0.55 : 0.25), bot: !simple && chance(L === 4 ? 0.45 : 0.2) };
+    const slantBot = c.e === "slant";
+    const want0 = opts.need === "yint" ? chance(0.35) : chance(0.15);
+    let zeroPlaced = false;
+    function newFactor(side, m, monicOnly) {
+      for (let k = 0; k < 60; k++) {
+        let a = 1, b;
+        if (!monicOnly && fracOK[side] && chance(0.5)) {
+          a = pick([2, 2, 3]); b = pick([-5, -3, -1, 1, 3, 5, -2, 2, -4, 4, 7, -7]);
+          if (gcd(a, b) !== 1 || Math.abs(b / a) > 4) continue;
+          fracOK[side] = false;   // at most one fraction per side
+        } else {
+          b = (want0 && !zeroPlaced && chance(0.5)) ? 0 : pick([-6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, -1, 1, -2, 2, -3, 3]);
+        }
+        const key = `${-b}/${a}`;
+        if (used.has(key)) continue;
+        if (b === 0) zeroPlaced = true;
+        used.add(key);
+        return { a, b, m };
+      }
+      return null;
+    }
+    const holesF = [], vaF = [], xF = [];
+    for (let i = 0; i < H; i++) { const f = newFactor(chance(0.5) ? "top" : "bot", 1, false); if (!f) return null; holesF.push(f); }
+    for (const m of vaM) { const f = newFactor("bot", m, slantBot); if (!f) return null; vaF.push(f); }
+    for (const m of xM) { const f = newFactor("top", m, false); if (!f) return null; xF.push(f); }
+    const top = shuffle([...holesF.map((f) => ({ ...f })), ...xF]);
+    const bot = shuffle([...holesF.map((f) => ({ ...f })), ...vaF]);
+    if (quad) bot.push({ q: pick([1, 1, 4, 9, 2, 3]) });
+    // numbers in front
+    let kt = 1, kb = 1;
+    if (L === 1 || L === 2) { kt = pick([1, 1, 1, 1, 2, 3, -1, -2, 4]); if (chance(0.12) && !slantBot) kb = pick([2, 3]); }
+    if (L === 4) {
+      if (chance(0.5)) kt = pick([2, 3, 4, 5, -2, -3]);
+      if (!slantBot && chance(0.3)) kb = pick([2, 3]);
+    }
+    if (gcd(kt, kb) !== 1) kb = 1;
+    if (slantBot) kb = 1;
+    const S = { kt, kb, top, bot, form: L };
+    // level 3: no common factor of x to pull out first (that's level 4)
+    if (L === 3 && [top, bot].some((fs) => deg(fs) >= 2 && fs.some((f) => f.q === undefined && f.b === 0))) return null;
+    // level 3: everything monic, no numbers in front (already); level 4 needs something harder to factor
+    if (L === 4) {
+      const hard = kt !== 1 || kb !== 1 || [...top, ...bot].some((f) => f.q === undefined && f.a !== 1) ||
+        [top, bot].some((fs) => deg(fs) >= 2 && fs.some((f) => f.q === undefined && f.b === 0));
+      if (!hard) return null;
+      if (deg3) {
+        // a cubic side must start with a common factor of x, then a quadratic that factors simply
+        for (const fs of [top, bot]) {
+          if (deg(fs) !== 3) continue;
+          if (!fs.some((f) => f.b === 0 && f.a === 1 && f.m === 1)) return null;
+          if (fs.some((f) => f.q !== undefined || f.a !== 1)) return null;
+        }
+      }
+      // at most one non-monic factor per side keeps the factoring reasonable
+      for (const fs of [top, bot]) if (fs.filter((f) => f.q === undefined && f.a !== 1).length > 1) return null;
+    }
+    return S;
+  }
+  function ok(S, c, opts) {
+    const F = facts(S);
+    const small = (x, lim, den) => x && Math.abs(val(x)) <= lim && x[1] <= den;
+    if (F.holes.some((h) => !small(h.y, 8, 12))) return false;
+    if (F.yint && !small(F.yint, 8, 12)) return false;
+    if (F.end.kind === "ha" && !small(F.end.y, 6, 6)) return false;
+    if (F.end.kind === "slant") {
+      if (!isInt(F.end.m) || !isInt(F.end.b) || Math.abs(val(F.end.m)) > 4 || Math.abs(val(F.end.b)) > 8) return false;
+    }
+    if ([...F.topPoly, ...F.botPoly].some((k) => Math.abs(k) > 99)) return false;
+    // the counts must come out as planned
+    const T = F.vas.length + (endFor(F, opts.slant).kind === "none" ? 0 : 1);
+    if (!opts.counts.includes(T)) return false;
+    if (opts.need === "valim" && !F.vas.length) return false;
+    if (opts.need === "hole" && !F.holes.length && chance(0.7)) return false;
+    // a constant function in disguise is no good
+    if (F.topS.length === 0 && F.botS.filter((f) => f.q === undefined).length === 0 && !F.botS.length) return false;
+    // keep the graph readable: hole y-values and the y-intercept away from the asymptote lines a little
+    return true;
+  }
+
+  // ---------- wrong graphs for "match the graph" ----------
+  // Each one changes one thing a student might get wrong. Returns [{ S, trap }].
+  function variants(S) {
+    const out = [], F = facts(S);
+    const clone = () => ({ kt: S.kt, kb: S.kb, top: S.top.map((f) => ({ ...f })), bot: S.bot.map((f) => ({ ...f })), form: S.form });
+    const roots = new Set([...S.top, ...S.bot].filter((f) => f.q === undefined).map((f) => rTxt(root(f))));
+    { const V = clone(); V.kt = -V.kt; out.push({ S: V, trap: "neg" }); }
+    F.holes.forEach((h) => { const V = clone(); const i = V.top.findIndex((f) => same(f, h.f)); V.top.splice(i, 1); out.push({ S: V, trap: "holeToVA" }); });
+    F.vas.forEach((v) => { if (v.m !== 1) return; const V = clone(); V.top.push({ ...v.f }); out.push({ S: V, trap: "vaToHole" }); });
+    F.vas.forEach((v) => {
+      if (v.f.b === 0) return; const nb = { ...v.f, b: -v.f.b };
+      if (roots.has(rTxt(root(nb)))) return;
+      const V = clone(); const i = V.bot.findIndex((f) => same(f, v.f)); V.bot[i] = nb; out.push({ S: V, trap: "moveVA" });
+    });
+    F.xints.forEach((x) => {
+      if (x.f.b === 0) return; const nb = { ...x.f, b: -x.f.b };
+      if (roots.has(rTxt(root(nb)))) return;
+      const V = clone(); const i = V.top.findIndex((f) => same(f, x.f)); V.top[i] = nb; out.push({ S: V, trap: "moveX" });
+    });
+    // change the end behavior: one more or one fewer x-intercept factor
+    F.xints.forEach((x) => { if (x.m !== 1) return; const V = clone(); const i = V.top.findIndex((f) => same(f, x.f)); V.top.splice(i, 1); out.push({ S: V, trap: "endChange" }); });
+    for (const r of [0, 1, -1, 2, -2, 3, -3]) {
+      if (roots.has(String(r))) continue;
+      const V = clone(); V.top.push({ a: 1, b: -r, m: 1 }); out.push({ S: V, trap: "endChange" }); break;
+    }
+    return out;
+  }
+
+  // ---------- writing the function ----------
+  function texForms(S) {
+    const F = facts(S);
+    const orig = `\\dfrac{${pTex(F.topPoly)}}{${pTex(F.botPoly)}}`;
+    const fact = `\\dfrac{${sideTex(S.kt, S.top)}}{${sideTex(S.kb, S.bot)}}`;
+    return { orig, fact, same: orig.replace(/[()]/g, "") === fact.replace(/[()]/g, "") };
+  }
+  function cancelTex(S) {
+    const F = facts(S);
+    return `\\dfrac{${sideTex(S.kt, S.top, F.holesF)}}{${sideTex(S.kb, S.bot, F.holesF)}}`;
+  }
+  function simpTex(S) {
+    const F = facts(S);
+    const top = F.topS.length ? sideTex(S.kt, F.topS) : String(S.kt);
+    const bot = F.botS.length ? sideTex(S.kb, F.botS) : String(S.kb);
+    if (bot === "1") return top;
+    return `\\dfrac{${top}}{${bot}}`;
+  }
+
+  // ---------- answers as text ----------
+  const ptTex = (x, y) => `(${rTex(x)},\\ ${rTex(y)})`;
+  const infTex = (s) => (s > 0 ? "\\infty" : "-\\infty");
+  const limVal = (L) => (L.inf !== undefined ? infTex(L.inf) : rTex(L.v));
+  const lineTex = (m, b) => { const mm = val(m) === 1 ? "x" : val(m) === -1 ? "-x" : `${rTex(m)}x`; return val(b) === 0 ? `y = ${mm}` : `y = ${mm} ${sgn(b) < 0 ? "-" : "+"} ${rTex([Math.abs(b[0]), b[1]])}`; };
+
+  // ---------- reading typed answers ----------
+  // A number: whole, fraction, decimal, or infinity
+  function readNum(s) {
+    s = String(s).trim().replace(/[−–—]/g, "-").replace(/\s+/g, "").replace(/^\+/, "");
+    if (/^-?(inf|infinity|∞|oo)$/i.test(s)) return { inf: s[0] === "-" ? -1 : 1 };
+    let m = s.match(/^(-?)\(?(-?\d+)\)?\/\(?(-?\d+)\)?$/);
+    if (m) { const den = +m[3]; if (!den) return null; const r = R((m[1] ? -1 : 1) * +m[2], den); return { exact: r }; }
+    m = s.match(/^-?\d+$/); if (m) return { exact: [+s, 1] };
+    m = s.match(/^(-?)(\d*)\.(\d+)$/);
+    if (m) { const places = m[3].length; const v = parseFloat(s); if (Number.isNaN(v)) return null;
+      // a terminating decimal is exact too
+      const den = 10 ** places; return { dec: v, places, exact: R(Math.round(v * den), den) }; }
+    return null;
+  }
+  // compare a read number with the exact answer: "right", "short" (too few decimals), or "wrong"
+  function judgeNum(r, x) {
+    if (!r || r.inf !== undefined) return "wrong";
+    if (eq(r.exact, x)) return "right";
+    if (r.dec === undefined) return "wrong";
+    const v = val(x);
+    if (r.places >= 3) {
+      if (Math.abs(r.dec - v) <= 0.0005 + 1e-9) return "right";
+      const t = Math.trunc(v * 1000) / 1000; if (Math.abs(r.dec - t) < 1e-9) return "right";
+      return "wrong";
+    }
+    const f = 10 ** r.places;
+    return Math.abs(Math.round(v * f) / f - r.dec) < 1e-9 || Math.abs(Math.trunc(v * f) / f - r.dec) < 1e-9 ? "short" : "wrong";
+  }
+  const isNone = (s) => /^\s*(none|no|dne|nothing|n\/a|\{\s*\}|ø|∅)\s*\.?\s*$/i.test(s);
+  // a list of numbers: "x = 3, x = -2" or "3, -2" or "3 and -2"
+  function readList(s) {
+    if (isNone(s)) return [];
+    const parts = String(s).replace(/[−–—]/g, "-").replace(/\band\b|;|\bor\b/gi, ",").split(",").map((p) => p.replace(/^\s*x\s*=\s*/i, "").trim()).filter(Boolean);
+    if (!parts.length) return null;
+    const out = parts.map(readNum);
+    return out.some((x) => !x || x.inf !== undefined) ? null : out;
+  }
+  // a list of points: "(2, 1/3), (-1, 4)"
+  function readPoints(s) {
+    if (isNone(s)) return [];
+    const t = String(s).replace(/[−–—]/g, "-");
+    const pts = [...t.matchAll(/\(\s*([^,()]+?)\s*,\s*([^()]+?)\s*\)/g)].map((m) => [readNum(m[1]), readNum(m[2])]);
+    const leftover = t.replace(/\(\s*[^,()]+?\s*,\s*[^()]+?\s*\)/g, "").replace(/[,\s]|and/gi, "");
+    if (!pts.length || leftover) return null;
+    return pts.some(([a, b]) => !a || !b || a.inf !== undefined || b.inf !== undefined) ? null : pts;
+  }
+  // match a typed list against the right values (order doesn't matter)
+  function judgeSet(read, right) {
+    if (read === null) return "unreadable";
+    if (read.length !== right.length) return "wrong";
+    const left = right.slice(); let short = false;
+    for (const r of read) {
+      const i = left.findIndex((x) => { const j = judgeNum(r, x); if (j === "short") short = true; return j === "right"; });
+      if (i < 0) return short ? "short" : "wrong";
+      left.splice(i, 1);
+    }
+    return "right";
+  }
+  function judgePts(read, right) {
+    if (read === null) return "unreadable";
+    if (read.length !== right.length) return "wrong";
+    const left = right.slice(); let short = false;
+    for (const [a, b] of read) {
+      const i = left.findIndex(([x, y]) => { const j1 = judgeNum(a, x), j2 = judgeNum(b, y); if ((j1 === "short" || j2 === "short") && j1 !== "wrong" && j2 !== "wrong") short = true; return j1 === "right" && j2 === "right"; });
+      if (i < 0) return short ? "short" : "wrong";
+      left.splice(i, 1);
+    }
+    return "right";
+  }
+  // "y = 2", "2", "y = 2x - 1", "none"
+  function readLine(s) {
+    if (isNone(s)) return { kind: "none" };
+    let t = String(s).replace(/[−–—]/g, "-").replace(/\s+/g, "").replace(/^y=/i, "");
+    if (!t) return null;
+    if (!/x/i.test(t)) { const r = readNum(t); return r && r.inf === undefined ? { kind: "ha", y: r } : null; }
+    const terms = t.match(/[+-]?[^+-]+/g);
+    if (!terms || terms.join("") !== t) return null;
+    let mm = null, bb = { exact: ZERO };
+    for (const term of terms) {
+      if (/x$/i.test(term)) {
+        if (mm) return null;
+        const c = term.replace(/\*?x$/i, "");
+        mm = c === "" || c === "+" ? { exact: ONE } : c === "-" ? { exact: [-1, 1] } : readNum(c);
+      } else { if (bb.dec !== undefined || !eq(bb.exact, ZERO)) return null; bb = readNum(term); }
+    }
+    if (!mm || !bb || mm.inf !== undefined || bb.inf !== undefined) return null;
+    return { kind: "slant", m: mm, b: bb };
+  }
+
+  return { R, add, sub, mul, div, neg, eq, val, sgn, rTex, rTxt, dec3, ZERO, ONE, setRandom, ri, pick, chance, shuffle,
+    pmul, prod, pTex, pAt, fTex, sideTex, facts, fnum, make, combos, texForms, cancelTex, simpTex, root, same, deg,
+    endFor, variants, ptTex, infTex, limVal, lineTex, readNum, judgeNum, readList, readPoints, judgeSet, judgePts, readLine, isNone, divide };
+})();
+</script>
+<script>
+(() => {
+  "use strict";
+  const { R, val, sgn, rTex, eq, ZERO } = RF;
+  const $ = (id) => document.getElementById(id);
+  const M_ = (t, big = true) => katex.renderToString((big ? "\\displaystyle " : "") + t, { throwOnError: false });
+  const m = (t) => M_(t, false);
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  function shuffle(arr) { const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+  const checked = (name) => [...document.querySelectorAll(`input[name="${name}"]:checked`)].map((b) => b.value);
+  const radio = (name) => document.querySelector(`input[name="${name}"]:checked`).value;
+  const mn = (s) => String(s).replace(/-/g, "−");
+
+  const stats = { correct: 0, attempted: 0, streak: 0 };
+  let current = null, answered = false, probCount = 0;
+
+  // =========================================================
+  // Mistake notes
+  // =========================================================
+  const NOTES = {
+    missHole: "A factor that cancels from the top and bottom still leaves a hole in the graph.",
+    holeY0: "A hole isn't on the x-axis. Its y-value comes from plugging its x into the simplified function.",
+    vaAsHole: "That factor is only on the bottom, so it doesn't cancel. It makes a vertical asymptote, not a hole.",
+    xintAsHole: "Zeros of the top that don't cancel are x-intercepts, not holes.",
+    signFlip: "Watch the sign: (x − 3) = 0 gives x = 3, and (x + 3) = 0 gives x = −3.",
+    holeAsVA: "That factor cancels, so it makes a hole, not a vertical asymptote. Cancel first, then set the bottom equal to 0.",
+    topZeros: "Zeros of the top give x-intercepts. Vertical asymptotes come from the bottom.",
+    missVA: "Factor, cancel, then set what's left of the bottom equal to 0. Every zero that's left is a vertical asymptote.",
+    quadNoZero: "x² plus a positive number is never 0, so that factor gives no vertical asymptote.",
+    nLessD: "The bottom's degree is bigger (n < d), so the horizontal asymptote is y = 0.",
+    nEqD: "The degrees match (n = d), so the horizontal asymptote is y = (top's leading coefficient) ÷ (bottom's leading coefficient).",
+    nMoreD: "The top's degree is bigger (n > d), so there's no horizontal asymptote.",
+    flipRatio: "Upside down: it's the top's leading coefficient over the bottom's.",
+    constRatio: "Use the leading coefficients (the highest powers), not the constant terms.",
+    slantB: "Divide all the way. The whole quotient mx + b is the slant asymptote, including the b.",
+    slantNone: "When the top's degree is exactly one more than the bottom's, there's a slant asymptote. Divide to find it.",
+    slantSign: "Check the division again: the slant asymptote is the quotient.",
+    holeAsXint: "That factor cancels, so the graph has a hole there, not an x-intercept.",
+    bottomZeros: "Zeros of the bottom are where f is undefined. x-intercepts come from the top.",
+    missXint: "Set what's left of the top equal to 0. Every zero that's left is an x-intercept.",
+    holeAtZero: "x = 0 is a hole, so the graph never touches the y-axis: there's no y-intercept.",
+    vaAtZero: "x = 0 makes the bottom 0 (a vertical asymptote), so there's no y-intercept.",
+    leadForYint: "The y-intercept is f(0). Use the constant terms, not the leading coefficients.",
+    flipYint: "Upside down: f(0) is the top's value over the bottom's.",
+    yintExists: "x = 0 is in the domain, so there is a y-intercept. Find f(0).",
+    swapPoint: "The y-intercept sits on the y-axis, so it's the point (0, f(0)).",
+    evenPower: "A squared factor on the bottom is never negative, so the graph goes the same way on both sides.",
+    oddPower: "That factor isn't squared, so it changes sign across the asymptote and the two sides go opposite ways.",
+    flipSides: "Check the signs again with a test number on each side, like 0.01 less and 0.01 more.",
+    twoSided: "Two-sided: if both sides go to ∞, the limit is ∞ (same for −∞). If the sides disagree, it does not exist.",
+    endInf: "When n ≤ d, the graph levels off toward its horizontal asymptote, so both end limits are that number.",
+    oddEnds: "When n − d is odd, the two ends go opposite ways.",
+    evenEnds: "When n − d is even, both ends go the same way.",
+    endSign: "Check the sign of the leading coefficients: it decides where the right end goes.",
+    neg: "That graph is flipped upside down. Check a sign: the y-intercept or a test point.",
+    holeToVA: "That graph has a vertical asymptote where f has a hole. A factor that cancels makes a hole.",
+    vaToHole: "That graph has a hole where f has a vertical asymptote. Only factors that cancel make holes.",
+    moveVA: "That graph's vertical asymptote is in the wrong place. Remember (x − 3) = 0 gives x = 3.",
+    moveX: "That graph crosses the x-axis in the wrong place. Set what's left of the top equal to 0.",
+    endChange: "That graph has different end behavior. Compare the degrees of the top and bottom.",
+    scale: "That graph levels off at a different height. Check the horizontal asymptote.",
+  };
+  const HINTS = {
+    hole: "Factor the top and bottom. A factor on both cancels and leaves a hole. Plug its x into the simplified function to get the y.",
+    va: "Cancel the common factors first. Then set what's left of the bottom equal to 0.",
+    ha: "Compare the degrees, n on top and d on the bottom. n < d: y = 0. n = d: leading coefficient over leading coefficient. n > d: no horizontal asymptote.",
+    haSlant: "Compare the degrees, n on top and d on the bottom. n < d: y = 0. n = d: leading coefficient over leading coefficient. n = d + 1: divide; the quotient is the slant asymptote. n ≥ d + 2: none.",
+    xint: "Cancel first. Then set what's left of the top equal to 0. Write each as (x, 0).",
+    yint: "Find f(0). If x = 0 makes the original bottom 0, there's no y-intercept.",
+    valim: "Try a number just left of the asymptote and one just right (0.01 away). Find the signs of the top and the bottom. A number ÷ a tiny number is huge; the signs decide ∞ or −∞.",
+    end: "Compare the degrees. If n ≤ d, both ends level off at the horizontal asymptote. If n > d, f acts like its leading terms: (top's leading term) ÷ (bottom's leading term).",
+    match: "Find the holes and vertical asymptotes first. Then check the y-intercept or where the ends go.",
+  };
+
+  // =========================================================
+  // Writing answers
+  // =========================================================
+  const ptsTex = (list) => (list.length ? list.map(([x, y]) => RF.ptTex(x, y)).join(",\\ ") : "\\text{none}");
+  const xsTex = (list) => (list.length ? list.map((x) => `x = ${rTex(x)}`).join(",\\ ") : "\\text{none}");
+  const endTex = (e) => (e.kind === "ha" ? `y = ${rTex(e.y)}` : e.kind === "slant" ? RF.lineTex(e.m, e.b) : "\\text{none}");
+  const cTex = (c) => (c[1] === 1 ? rTex(c) : `\\left(${rTex(c)}\\right)`);
+  const vaLimTex = (c, side) => `\\lim\\limits_{x \\to ${cTex(c)}${side ? `^{${side}}` : ""}} f(x)`;
+  const endLimTex = (s) => `\\lim\\limits_{x \\to ${s < 0 ? "-" : ""}\\infty} f(x)`;
+  const pairTex = (pr) => [`${endLimTex(-1)} = ${RF.limVal(pr[0])}`, `${endLimTex(1)} = ${RF.limVal(pr[1])}`];
+  const nonInt = (x) => x[1] !== 1;
+  // Roger's rule: an exact answer that isn't whole also gets its three-place decimal
+  function approxNote(nums) { const bad = nums.filter(nonInt); return bad.length ? ` <span class="muted">(${bad.map((x) => `${mn(RF.rTxt(x))} ≈ ${mn(RF.dec3(x))}`).join(", ")})</span>` : ""; }
+
+  // =========================================================
+  // Making a problem
+  // =========================================================
+  function settings() { return { form: +radio("form"), counts: checked("count").map(Number), slant: $("slant").checked, mode: radio("mode") }; }
+  function pool() {
+    const qt = checked("qt"), feats = qt.includes("find") ? checked("feat") : [];
+    const out = [...feats];
+    if (qt.includes("match")) for (let i = 0; i < Math.max(1, Math.round(feats.length / 3)); i++) out.push("match");
+    return out;
+  }
+  function newProblem() {
+    const o = settings(), P = pool();
+    let q = null, S = null;
+    for (const cand of [pick(P), ...shuffle(P)]) { S = RF.make({ form: o.form, counts: o.counts, slant: o.slant, need: cand }); if (S) { q = cand; break; } }
+    if (!S) { q = pick(P); S = RF.make({ form: o.form, counts: [1, 2, 3], slant: o.slant, need: q }); }
+    if (!S) { q = "va"; S = RF.make({ form: 1, counts: [1, 2, 3], slant: o.slant, need: q }); }
+    current = buildProblem(q, S, o);
+    answered = false; probCount++;
+    $("probNum").textContent = probCount;
+    $("hintBox").hidden = true; $("hintBtn").hidden = false;
+    hideFeedback();
+    drawGiven(); draw();
+  }
+
+  // a set of answer choices: the right one first, then mistakes, then fillers; four in all
+  function chooser(right, traps, fillers, key) {
+    const seen = new Set([key(right)]), out = [{ v: right, right: true }];
+    for (const t of shuffle(traps)) { if (out.length >= 4) break; const k = key(t.v); if (seen.has(k)) continue; seen.add(k); out.push({ v: t.v, trap: t.trap }); }
+    for (let i = 0; i < 80 && out.length < 4; i++) { const v = fillers(); if (!v) continue; const k = key(v); if (seen.has(k)) continue; seen.add(k); out.push({ v }); }
+    return shuffle(out);
+  }
+  const ptKey = (list) => list.map(([x, y]) => RF.rTxt(x) + "," + RF.rTxt(y)).sort().join(";") || "none";
+  const xKey = (list) => list.map((x) => RF.rTxt(x)).sort().join(";") || "none";
+  const endKey = (e) => (e.kind === "ha" ? "y" + RF.rTxt(e.y) : e.kind === "slant" ? `s${RF.rTxt(e.m)},${RF.rTxt(e.b)}` : "none");
+  const pairKey = (pr) => pr.map((L) => (L.inf !== undefined ? "i" + L.inf : RF.rTxt(L.v))).join("|");
+  const nudge = (x) => RF.add(x, R(pick([-2, -1, 1, 2, 3])));
+  const negR = (x) => [-x[0], x[1]];
+
+  function buildProblem(q, S, o) {
+    const F = RF.facts(S), end = RF.endFor(F, o.slant);
+    const p = { q, S, F, end, slant: o.slant, form: o.form, mode: o.mode, traps: [] };
+    const valueWithout = (v) => { const others = F.botS.filter((g) => !RF.same(g, v.f)); const b = RF.pAt(RF.prod(S.kb, others), v.x); return b[0] ? RF.div(RF.pAt(F.topSP, v.x), b) : R(1); };
+    if (q === "hole") {
+      p.ask = "Find any holes."; p.right = F.holes.map((h) => [h.x, h.y]); p.kind = "points";
+      if (p.right.length) {
+        p.traps.push({ v: [], trap: "missHole" }, { v: p.right.map(([x]) => [x, ZERO]), trap: "holeY0" });
+        p.traps.push({ v: p.right.map(([x, y]) => [negR(x), y]), trap: x0(p.right) ? null : "signFlip" });
+      }
+      if (F.vas.length) p.traps.push({ v: F.vas.map((v) => [v.x, valueWithout(v)]), trap: "vaAsHole" });
+      if (F.xints.length) p.traps.push({ v: F.xints.map((x) => [x.x, ZERO]), trap: "xintAsHole" });
+      p.fill = () => (p.right.length ? p.right.map(([x, y]) => [x, nudge(y)]) : [[R(pick([-4, -3, -2, -1, 1, 2, 3, 4])), R(pick([-3, -1, 1, 2, 3]), pick([1, 2]))]]);
+      p.key = ptKey; p.tex = ptsTex;
+    } else if (q === "va") {
+      p.ask = "Find the vertical asymptotes."; p.right = F.vas.map((v) => v.x); p.kind = "xs";
+      if (F.holes.length) p.traps.push({ v: [...p.right, ...F.holes.map((h) => h.x)], trap: "holeAsVA" });
+      if (F.xints.length) p.traps.push({ v: F.xints.map((x) => x.x), trap: "topZeros" });
+      if (p.right.length && !x0(p.right.map((x) => [x]))) p.traps.push({ v: p.right.map(negR), trap: "signFlip" });
+      if (p.right.length) p.traps.push({ v: [], trap: "missVA" });
+      const qf = S.bot.find((f) => f.q !== undefined);
+      if (qf && [1, 4, 9].includes(qf.q)) p.traps.push({ v: [...p.right, R(-Math.sqrt(qf.q)), R(Math.sqrt(qf.q))], trap: "quadNoZero" });
+      p.fill = () => { const extra = R(pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])); return Math.random() < 0.5 && p.right.length > 1 ? p.right.slice(1) : [...p.right, extra]; };
+      p.key = xKey; p.tex = xsTex;
+    } else if (q === "ha") {
+      p.ask = o.slant ? "Find the horizontal or slant asymptote." : "Find the horizontal asymptote.";
+      p.right = end; p.kind = "line";
+      const lead = F.lead, n = F.n, d = F.d;
+      const H = (y) => ({ kind: "ha", y });
+      const cr = F.botPoly[0] ? R(F.topPoly[0], F.botPoly[0]) : null;
+      if (n < d) p.traps.push({ v: H(lead), trap: "nLessD" }, { v: { kind: "none" }, trap: "nLessD" });
+      else if (n === d) {
+        p.traps.push({ v: H(ZERO), trap: "nEqD" }, { v: { kind: "none" }, trap: "nEqD" }, { v: H(RF.div(R(1), lead)), trap: "flipRatio" });
+        if (cr && !eq(cr, lead)) p.traps.push({ v: H(cr), trap: "constRatio" });
+      } else if (end.kind === "slant") {
+        p.traps.push({ v: { kind: "slant", m: end.m, b: ZERO }, trap: "slantB" }, { v: { kind: "none" }, trap: "slantNone" }, { v: H(lead), trap: "nMoreD" });
+        if (end.b[0]) p.traps.push({ v: { kind: "slant", m: end.m, b: negR(end.b) }, trap: "slantSign" });
+      } else p.traps.push({ v: H(ZERO), trap: "nMoreD" }, { v: H(lead), trap: "nMoreD" });
+      p.fill = () => (Math.random() < 0.5 ? H(R(pick([1, -1, 2, -2, 3]))) : H(R(pick([1, -1, 2, 3, -3]), pick([2, 3, 4]))));
+      p.key = endKey; p.tex = endTex;
+    } else if (q === "xint") {
+      p.ask = "Find the x-intercepts."; p.right = F.xints.map((x) => [x.x, ZERO]); p.kind = "xpoints";
+      if (F.holes.length) p.traps.push({ v: [...p.right, ...F.holes.map((h) => [h.x, ZERO])], trap: "holeAsXint" });
+      if (F.vas.length) p.traps.push({ v: F.vas.map((v) => [v.x, ZERO]), trap: "bottomZeros" });
+      if (p.right.length && !x0(p.right)) p.traps.push({ v: p.right.map(([x, y]) => [negR(x), y]), trap: "signFlip" });
+      if (p.right.length) p.traps.push({ v: [], trap: "missXint" });
+      p.fill = () => [...p.right, [R(pick([-5, -4, -3, -2, -1, 1, 2, 3, 4, 5])), ZERO]];
+      p.key = ptKey; p.tex = ptsTex;
+    } else if (q === "yint") {
+      p.ask = "Find the y-intercept."; p.right = F.yint ? [[ZERO, F.yint]] : []; p.kind = "ypoint";
+      const zh = F.holes.find((h) => h.x[0] === 0);
+      if (zh) p.traps.push({ v: [[ZERO, zh.y]], trap: "holeAtZero" });
+      if (F.vas.some((v) => v.x[0] === 0)) p.traps.push({ v: [[ZERO, ZERO]], trap: "vaAtZero" });
+      if (F.yint) {
+        p.traps.push({ v: [], trap: "yintExists" });
+        if (!eq(F.lead, F.yint)) p.traps.push({ v: [[ZERO, F.lead]], trap: "leadForYint" });
+        if (F.yint[0]) { p.traps.push({ v: [[ZERO, RF.div(R(1), F.yint)]], trap: "flipYint" }); p.traps.push({ v: [[F.yint, ZERO]], trap: "swapPoint" }); }
+      }
+      p.fill = () => [[ZERO, F.yint ? nudge(F.yint) : R(pick([-3, -2, -1, 1, 2, 3]), pick([1, 1, 2]))]];
+      p.key = ptKey; p.tex = ptsTex;
+    } else if (q === "valim") {
+      const v = pick(F.vas); p.v = v; p.kind = "limcard";
+      p.ask = `Describe the graph at the vertical asymptote x = ${mn(RF.rTxt(v.x))}.`;
+      p.right = [v.left, v.right, v.two];
+    } else if (q === "end") {
+      p.ask = "Find the end behavior."; p.right = F.lim; p.kind = "pair";
+      const I = (a, b) => [{ inf: a }, { inf: b }], V = (y) => [{ v: y }, { v: y }];
+      if (F.n > F.d) {
+        const odd = (F.n - F.d) % 2 === 1;
+        for (const a of [-1, 1]) for (const b of [-1, 1]) p.traps.push({ v: I(a, b), trap: (a === b) === odd ? (odd ? "oddEnds" : "evenEnds") : "endSign" });
+        p.traps.push({ v: V(F.lead), trap: "nMoreD" });
+      } else {
+        const y = F.lim[0].v;
+        p.traps.push({ v: I(-1, 1), trap: "endInf" }, { v: I(1, 1), trap: "endInf" });
+        if (F.n < F.d) p.traps.push({ v: V(F.lead), trap: "nLessD" }); else { p.traps.push({ v: V(ZERO), trap: "nEqD" }, { v: V(RF.div(R(1), F.lead)), trap: "flipRatio" }); }
+        if (y[0]) p.traps.push({ v: V(negR(y)), trap: null });
+      }
+      p.fill = () => { const y = R(pick([1, -1, 2, -2, 3])); return [{ v: y }, { v: y }]; };
+      p.key = pairKey;
+    } else if (q === "match") {
+      p.ask = "Which graph is f?"; p.kind = "graphs";
+      p.win = winFor(F, o.slant);
+      const sig = (FF) => { const pts = []; for (let i = 0; i <= 16; i++) { const x = p.win.x0 + 0.37 + (i * (p.win.x1 - p.win.x0 - 0.74)) / 16; const y = RF.fnum(FF, x); pts.push(Number.isFinite(y) ? Math.max(-50, Math.min(50, y)).toFixed(2) : "u"); } return pts.join(",") + "|" + FF.holes.map((h) => RF.rTxt(h.x)).join(","); };
+      const seen = new Set([sig(F)]), opts = [{ F, right: true }];
+      const cands = shuffle(RF.variants(S));
+      // prefer one of each kind of mistake
+      const order = [...cands.filter((c, i) => cands.findIndex((d) => d.trap === c.trap) === i), ...cands];
+      for (const c of order) {
+        if (opts.length >= 4) break;
+        const FF = RF.facts(c.S); if (!FF.topS.length && !FF.botS.length) continue;
+        const k = sig(FF); if (seen.has(k)) continue; seen.add(k); opts.push({ F: FF, trap: c.trap });
+      }
+      for (const kk of [2, 3, -2, 4]) { if (opts.length >= 4) break; const V = { ...S, kt: S.kt * kk }; const FF = RF.facts(V); const k = sig(FF); if (seen.has(k)) continue; seen.add(k); opts.push({ F: FF, trap: "scale" }); }
+      p.options = shuffle(opts);
+    }
+    if (p.key) p.choices = chooser(p.right, p.traps, p.fill, p.key);
+    return p;
+  }
+  const x0 = (pts) => pts.some(([x]) => x[0] === 0);
+
+  // =========================================================
+  // Drawing the problem
+  // =========================================================
+  function drawGiven() {
+    const p = current, T = RF.texForms(p.S);
+    let h = '<div class="forms">';
+    if (p.form === 1 && !T.same) h += `<div class="expr">${M_(`f(x) = ${T.orig}`)}</div><div class="expr">${M_(`= ${T.fact}`)}</div>`;
+    else if (p.form === 2) h += `<div class="expr">${M_(`f(x) = ${T.fact}`)}</div>`;
+    else h += `<div class="expr">${M_(`f(x) = ${T.orig}`)}</div>`;
+    h += "</div>";
+    $("given").innerHTML = h;
+    $("graphBox").innerHTML = p.q === "match" ? "" : '<p class="waiting">The graph shows up here after you answer.</p>';
+  }
+
+  function draw() {
+    const p = current;
+    $("answerArea").innerHTML = "";
+    $("checkBtn").hidden = true;
+    $("nextBtn").textContent = "Skip and show answer";
+    $("prompt").textContent = p.ask;
+    if (p.kind === "limcard") return drawLimCard();
+    if (p.kind === "graphs") return drawGraphChoices();
+    if (p.mode === "pick") return drawChoices();
+    return drawTyping();
+  }
+  function choiceLabel(p, v) {
+    if (p.kind === "pair") return `<span class="stack">${pairTex(v).map((t) => M_(t)).join("")}</span>`;
+    return M_(p.tex(v));
+  }
+  function drawChoices() {
+    const p = current;
+    $("instructions").textContent = "Choose the answer.";
+    const box = document.createElement("div");
+    box.className = "choices" + (p.kind === "pair" || p.kind === "points" || p.kind === "xpoints" ? " wide" : "");
+    p.choices.forEach((c, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice"; b.dataset.right = String(!!c.right);
+      b.innerHTML = `<span class="key" aria-hidden="true">${i + 1}</span>${choiceLabel(p, c.v)}`;
+      b.addEventListener("click", () => { if (answered) return; markChoices(box, b); finish(!!c.right, false, c.right ? "" : NOTES[c.trap] || ""); });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+  function markChoices(box, chosen) {
+    box.querySelectorAll(".choice").forEach((x) => {
+      x.disabled = true;
+      if (x.dataset.right === "true") x.classList.add("is-right");
+      else if (x === chosen) x.classList.add("is-wrong");
+      else x.classList.add("is-dim");
+    });
+  }
+
+  // ----- typing -----
+  const HELP = {
+    points: "Type each hole as a point, like <code>(2, 1/3)</code>. Separate them with commas. Type <code>none</code> if there aren't any.",
+    xs: "Type the x-values, like <code>3, -1/2</code> (or <code>x = 3, x = -1/2</code>). Type <code>none</code> if there aren't any.",
+    xpoints: "Type each as a point, like <code>(3, 0), (-1/2, 0)</code>, or just the x-values. Type <code>none</code> if there aren't any.",
+    ypoint: "Type the point, like <code>(0, -3/4)</code>, or <code>none</code>.",
+  };
+  function drawTyping() {
+    const p = current;
+    $("instructions").textContent = "Type the answer. Fractions or three decimal places both work.";
+    if (p.kind === "pair") {
+      $("answerArea").innerHTML = `<div class="pair-in">${[-1, 1].map((s, i) => `<label class="type-lead">${M_(endLimTex(s) + " =")}<input class="type-input" id="typeIn${i}" autocomplete="off" spellcheck="false" aria-label="Limit as x goes to ${s < 0 ? "negative " : ""}infinity"></label>`).join("")}</div><p class="type-help">A number like <code>2/3</code>, or <code>inf</code> and <code>-inf</code> for ∞ and −∞.</p>`;
+    } else {
+      const lead = p.kind === "line" ? M_("y =") : p.kind === "xs" ? "" : "";
+      const help = p.kind === "line" ? `Type a number like <code>3/2</code>${p.slant ? ", a line like <code>2x - 1</code> for a slant asymptote," : ""} or <code>none</code>.` : HELP[p.kind];
+      $("answerArea").innerHTML = `<div class="type-lead">${lead}<input class="type-input" id="typeIn0" autocomplete="off" spellcheck="false" aria-label="Your answer"></div><p class="type-help">${help}</p>`;
+    }
+    $("checkBtn").hidden = false;
+    $("answerArea").querySelectorAll("input").forEach((el) => el.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); checkTyped(); } }));
+    setTimeout(() => { const el = $("typeIn0"); if (el && window.matchMedia("(min-width: 901px)").matches) el.focus({ preventScroll: true }); }, 0);
+  }
+  // judge one typed answer against a value of this problem's kind
+  function judgeTyped(p, raw, v) {
+    if (p.kind === "points" || p.kind === "ypoint" || p.kind === "xpoints") {
+      let pts = RF.readPoints(raw);
+      if (pts === null && p.kind === "ypoint") { const r = RF.readNum(raw); if (r && r.inf === undefined) pts = [[{ exact: ZERO }, r]]; }
+      if (pts === null && p.kind === "xpoints") { const xs = RF.readList(raw); if (xs) pts = xs.map((x) => [x, { exact: ZERO }]); }
+      if (pts === null && p.kind === "points") { const xs = RF.readList(raw); if (xs && RF.judgeSet(xs, v.map(([x]) => x)) === "right" && v.length) return "xonly"; }
+      return RF.judgePts(pts, v);
+    }
+    if (p.kind === "xs") return RF.judgeSet(RF.readList(raw), v);
+    if (p.kind === "line") {
+      const r = RF.readLine(raw); if (!r) return "unreadable";
+      if (r.kind !== v.kind) return "wrong";
+      if (v.kind === "none") return "right";
+      const js = v.kind === "ha" ? [RF.judgeNum(r.y, v.y)] : [RF.judgeNum(r.m, v.m), RF.judgeNum(r.b, v.b)];
+      return js.every((j) => j === "right") ? "right" : js.some((j) => j === "wrong") ? "wrong" : "short";
+    }
+    if (p.kind === "pair") {
+      const js = raw.map((s, i) => { const r = RF.readNum(s); if (!r) return "unreadable"; const L = v[i]; if (L.inf !== undefined) return r.inf === L.inf ? "right" : "wrong"; return r.inf !== undefined ? "wrong" : RF.judgeNum(r, L.v); });
+      if (js.includes("unreadable")) return "unreadable";
+      return js.every((j) => j === "right") ? "right" : js.includes("wrong") ? "wrong" : "short";
+    }
+    return "unreadable";
+  }
+  function checkTyped() {
+    if (answered) return;
+    const p = current;
+    const raw = p.kind === "pair" ? [$("typeIn0").value, $("typeIn1").value] : $("typeIn0").value;
+    if ((Array.isArray(raw) ? raw : [raw]).some((s) => !s.trim())) { showFeedback(false, "Type an answer first (or none)."); return; }
+    const J = judgeTyped(p, raw, p.right);
+    if (J === "unreadable") { showFeedback(false, "I can't read that. Check the examples under the box."); return; }
+    if (J === "xonly") { showFeedback(false, "Close: give each hole as a whole point (x, y). This try doesn't count."); return; }
+    if (J === "short") { showFeedback(false, "Close: give three decimal places (or the exact fraction). This try doesn't count."); return; }
+    const ok = J === "right";
+    let note = "";
+    if (!ok) { const t = p.traps.find((t) => t.trap && judgeTyped(p, raw, t.v) === "right"); if (t) note = NOTES[t.trap]; }
+    $("answerArea").querySelectorAll("input").forEach((el) => { el.disabled = true; });
+    finish(ok, false, note);
+  }
+
+  // ----- limits at a vertical asymptote: three rows -----
+  function drawLimCard() {
+    const p = current, c = p.v.x;
+    $("instructions").textContent = "Choose ∞ or −∞ for each side, then the two-sided limit. Then press Check.";
+    const rows = [["−", "From the left"], ["+", "From the right"], ["", "Two-sided"]];
+    p.sel = [null, null, null];
+    const box = document.createElement("div"); box.className = "limcard";
+    rows.forEach(([side, name], i) => {
+      const row = document.createElement("div"); row.className = "limrow";
+      row.innerHTML = `<span class="lim-q" aria-label="${name}">${M_(vaLimTex(c, side === "−" ? "-" : side) + " =")}</span><span class="opts"></span>`;
+      const opts = i < 2 ? [[1, "∞"], [-1, "−∞"]] : [[1, "∞"], [-1, "−∞"], [0, "DNE"]];
+      opts.forEach(([v, t]) => {
+        const b = document.createElement("button"); b.type = "button"; b.className = "chip small"; b.textContent = t; b.setAttribute("aria-pressed", "false"); b.dataset.v = v;
+        b.addEventListener("click", () => { if (answered) return; p.sel[i] = v; row.querySelectorAll(".chip").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
+        row.querySelector(".opts").appendChild(b);
+      });
+      box.appendChild(row);
+    });
+    $("answerArea").appendChild(box);
+    $("checkBtn").hidden = false;
+  }
+  function checkLimCard() {
+    const p = current, s = p.sel;
+    if (s.some((x) => x === null)) { showFeedback(false, "Choose an answer in every row first."); return; }
+    const rows = $("answerArea").querySelectorAll(".limrow");
+    const ok = s.every((x, i) => x === p.right[i]);
+    rows.forEach((row, i) => {
+      row.classList.add(s[i] === p.right[i] ? "ok" : "bad");
+      row.querySelectorAll(".chip").forEach((b) => { b.disabled = true; });
+      if (s[i] !== p.right[i]) { const f = document.createElement("p"); f.className = "fix"; f.innerHTML = `Answer: ${limWord(p.right[i])}`; row.appendChild(f); }
+    });
+    let note = "";
+    if (!ok) {
+      const twoOwn = s[0] === s[1] ? s[0] : 0;
+      if (s[0] === p.right[0] && s[1] === p.right[1]) note = NOTES.twoSided;
+      else if (p.v.m % 2 === 0 && s[0] !== s[1]) note = NOTES.evenPower;
+      else if (p.v.m % 2 === 1 && s[0] === s[1]) note = NOTES.oddPower;
+      else note = NOTES.flipSides;
+      if (s[2] !== twoOwn && note !== NOTES.twoSided) note += " " + NOTES.twoSided;
+    }
+    finish(ok, false, note);
+  }
+  const limWord = (v) => (v === 1 ? "∞" : v === -1 ? "−∞" : "does not exist");
+
+  // ----- match the graph -----
+  function drawGraphChoices() {
+    const p = current;
+    $("instructions").textContent = "Choose the graph of f. Dashed lines are asymptotes; open circles are holes.";
+    const box = document.createElement("div"); box.className = "choices graphs";
+    p.options.forEach((o, i) => {
+      const b = document.createElement("button");
+      b.type = "button"; b.className = "choice graph"; b.dataset.right = String(!!o.right);
+      b.innerHTML = `<span class="key">Graph ${"ABCD"[i]}</span>${graphSVG(o.F, p.win, { small: true, slant: p.slant, label: `Graph ${"ABCD"[i]}` })}`;
+      b.addEventListener("click", () => { if (answered) return; markChoices(box, b); finish(!!o.right, false, o.right ? "" : NOTES[o.trap] || ""); });
+      box.appendChild(b);
+    });
+    $("answerArea").appendChild(box);
+  }
+
+  // =========================================================
+  // Graphs
+  // =========================================================
+  function winFor(F, slantOn) {
+    const xs = [0, ...F.holes.map((h) => val(h.x)), ...F.vas.map((v) => val(v.x)), ...F.xints.map((x) => val(x.x))];
+    const ys = [0, ...F.holes.map((h) => val(h.y))];
+    if (F.yint) ys.push(val(F.yint));
+    if (F.end.kind === "ha") ys.push(val(F.end.y));
+    let x0 = Math.floor(Math.min(...xs)) - 3, x1 = Math.ceil(Math.max(...xs)) + 3;
+    while (x1 - x0 < 12) { x0--; if (x1 - x0 < 12) x1++; }
+    let y0 = Math.floor(Math.min(...ys)) - 4, y1 = Math.ceil(Math.max(...ys)) + 4;
+    while (y1 - y0 < 10) { y0--; if (y1 - y0 < 10) y1++; }
+    y0 = Math.max(y0, -12); y1 = Math.min(y1, 12);
+    return { x0, x1, y0, y1 };
+  }
+  let clipN = 0;
+  function graphSVG(F, w, o = {}) {
+    const W = 480, H = 360, sx = W / (w.x1 - w.x0), sy = H / (w.y1 - w.y0);
+    const X = (x) => ((x - w.x0) * sx).toFixed(1), Y = (y) => (H - (y - w.y0) * sy).toFixed(1);
+    const id = "rgclip" + ++clipN;
+    let s = `<svg class="rg${o.small ? " small" : ""}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${o.label || "Graph of f"}"><defs><clipPath id="${id}"><rect width="${W}" height="${H}"/></clipPath></defs>`;
+    const stepX = w.x1 - w.x0 > 16 ? 2 : 1, stepY = w.y1 - w.y0 > 16 ? 2 : 1;
+    for (let x = Math.ceil(w.x0 / stepX) * stepX; x <= w.x1; x += stepX) s += `<line class="g-grid" x1="${X(x)}" x2="${X(x)}" y1="0" y2="${H}"/>`;
+    for (let y = Math.ceil(w.y0 / stepY) * stepY; y <= w.y1; y += stepY) s += `<line class="g-grid" y1="${Y(y)}" y2="${Y(y)}" x1="0" x2="${W}"/>`;
+    s += `<line class="g-axis" x1="${X(0)}" x2="${X(0)}" y1="0" y2="${H}"/><line class="g-axis" y1="${Y(0)}" y2="${Y(0)}" x1="0" x2="${W}"/>`;
+    // numbers on the axes
+    const every = o.small ? 4 : 2;
+    const yLab = Math.min(Math.max(+Y(0) + 15, 14), H - 4), xLab = Math.min(Math.max(+X(0) - 6, 18), W - 4);
+    for (let x = Math.ceil(w.x0 / every) * every; x < w.x1; x += every) if (x !== 0 && x > w.x0) s += `<text class="g-num" x="${X(x)}" y="${yLab}" text-anchor="middle">${mn(x)}</text>`;
+    for (let y = Math.ceil(w.y0 / every) * every; y < w.y1; y += every) if (y !== 0 && y > w.y0) s += `<text class="g-num" x="${xLab}" y="${+Y(y) + 4}" text-anchor="end">${mn(y)}</text>`;
+    s += `<g clip-path="url(#${id})">`;
+    // asymptotes
+    F.vas.forEach((v) => { s += `<line class="g-asym" x1="${X(val(v.x))}" x2="${X(val(v.x))}" y1="0" y2="${H}"/>`; });
+    if (F.end.kind === "ha") s += `<line class="g-asym" x1="0" x2="${W}" y1="${Y(val(F.end.y))}" y2="${Y(val(F.end.y))}"/>`;
+    if (F.end.kind === "slant" && o.slant) { const mm = val(F.end.m), bb = val(F.end.b); s += `<line class="g-asym" x1="${X(w.x0)}" x2="${X(w.x1)}" y1="${Y(mm * w.x0 + bb)}" y2="${Y(mm * w.x1 + bb)}"/>`; }
+    // the curve, broken at each vertical asymptote
+    const N = 900, vx = F.vas.map((v) => val(v.x)), hi = w.y1 + 3 * (w.y1 - w.y0), lo = w.y0 - 3 * (w.y1 - w.y0);
+    let d = "", pen = false, px = null;
+    for (let i = 0; i <= N; i++) {
+      const x = w.x0 + (i * (w.x1 - w.x0)) / N;
+      if (vx.some((c) => Math.abs(x - c) < 1e-9)) { pen = false; px = x; continue; }
+      if (px !== null && vx.some((c) => (px - c) * (x - c) < 0)) pen = false;
+      const y = RF.fnum(F, x);
+      if (!Number.isFinite(y)) { pen = false; px = x; continue; }
+      const yc = Math.max(lo, Math.min(hi, y));
+      d += `${pen ? "L" : "M"}${X(x)} ${Y(yc)}`; pen = true; px = x;
+    }
+    s += `<path class="g-curve" d="${d}"/>`;
+    if (o.ints) {
+      F.xints.forEach((xi) => { s += `<circle class="g-int" cx="${X(val(xi.x))}" cy="${Y(0)}" r="5"/>`; });
+      if (F.yint) s += `<circle class="g-int" cx="${X(0)}" cy="${Y(val(F.yint))}" r="5"/>`;
+    }
+    F.holes.forEach((h) => { s += `<circle class="g-hole" cx="${X(val(h.x))}" cy="${Y(val(h.y))}" r="${o.small ? 6 : 5.5}"/>`; });
+    s += "</g></svg>";
+    return s;
+  }
+  function showGraph(p) {
+    if (p.q === "match") return;
+    const w = winFor(p.F, p.slant);
+    const leg = `<p class="g-legend"><span><svg width="22" height="10" aria-hidden="true"><line x1="0" x2="22" y1="5" y2="5" stroke="currentColor" stroke-width="2" stroke-dasharray="5 4"/></svg>asymptote</span><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="none" stroke="currentColor" stroke-width="2"/></svg>hole</span><span><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="currentColor"/></svg>intercept</span></p>`;
+    $("graphBox").innerHTML = `<div class="graph-wrap"><p class="lbl">The graph of f</p>${graphSVG(p.F, w, { ints: true, slant: p.slant })}${leg}</div>`;
+  }
+
+  // =========================================================
+  // Worked steps
+  // =========================================================
+  // a/b written as is, then simplified if that changes it
+  const fracEq = (a, b, r) => { const raw = b === 1 ? String(a) : `\\frac{${a}}{${b}}`; return raw === rTex(r) ? raw : `${raw} = ${rTex(r)}`; };
+  const blk = (t) => `<span class="wm">${M_(t)}</span>`;
+  const s_ = (n) => (n === 1 ? "" : "s");
+  function worked(p) {
+    const { S, F } = p, T = RF.texForms(S), L = [];
+    if (p.form >= 3 && !T.same) L.push(`Factor the top and bottom:${blk(`f(x) = ${T.fact}`)}`);
+    const cancelStep = () => {
+      if (F.holes.length) L.push(`Cancel the common factor${s_(F.holes.length)}, with ${m(F.holes.map((h) => `x \\ne ${rTex(h.x)}`).join(",\\ "))}:${blk(`f(x) = ${RF.cancelTex(S)} = ${RF.simpTex(S)}`)}`);
+      else L.push("Nothing cancels: no factor is on both the top and the bottom.");
+    };
+    const simp = RF.simpTex(S);
+    const leftBot = F.botS.length ? m(RF.sideTex(S.kb, F.botS)) : null;
+    const leftTop = F.topS.length ? m(RF.sideTex(S.kt, F.topS)) : null;
+    switch (p.q) {
+      case "hole":
+        cancelStep();
+        F.holes.forEach((h) => L.push(`${m(RF.fTex(h.f, false))} canceled, so there's a hole at ${m(`x = ${rTex(h.x)}`)}. Plug ${m(rTex(h.x))} into the simplified function: ${m(`y = ${rTex(h.y)}`)}. Hole: ${m(RF.ptTex(h.x, h.y))}.`));
+        break;
+      case "va":
+        cancelStep();
+        if (!F.vas.length) L.push(F.botS.some((f) => f.q !== undefined) ? `What's left on the bottom, ${leftBot}, is never 0, so there's no vertical asymptote.` : "Nothing with x is left on the bottom, so there's no vertical asymptote.");
+        else L.push(`What's left on the bottom: ${leftBot}. Set it equal to 0: ${m(F.vas.map((v) => `x = ${rTex(v.x)}`).join(",\\ "))}.`);
+        if (F.botS.some((f) => f.q !== undefined) && F.vas.length) L.push(`${m(RF.fTex(F.botS.find((f) => f.q !== undefined)))} is never 0, so it adds no asymptote.`);
+        break;
+      case "ha": {
+        L.push(`Degree of the top: ${m(`n = ${F.n}`)}. Degree of the bottom: ${m(`d = ${F.d}`)}.`);
+        const tl = F.topPoly[F.topPoly.length - 1], bl = F.botPoly[F.botPoly.length - 1];
+        if (F.n < F.d) L.push(`${m("n < d")}, so the horizontal asymptote is ${m("y = 0")}.`);
+        else if (F.n === F.d) L.push(`${m("n = d")}, so divide the leading coefficients: ${m(`y = ${fracEq(tl, bl, F.lead)}`)}.`);
+        else if (p.end.kind === "slant") L.push(`${m("n = d + 1")}, so divide (long or synthetic division) the simplified top by the bottom. The quotient is the slant asymptote: ${m(endTex(p.end))}. Throw away the remainder; it shrinks to 0.`);
+        else L.push(`${m("n > d")}, so there's no horizontal asymptote.${p.end.slantHidden ? " (Since n = d + 1, the graph follows a slant line; you'd find it by dividing.)" : ""}`);
+        break;
+      }
+      case "xint":
+        cancelStep();
+        if (!F.xints.length) L.push("Nothing with x is left on the top, so the top is never 0: no x-intercepts.");
+        else L.push(`What's left on the top: ${leftTop}. Set it equal to 0: ${m(F.xints.map((x) => `x = ${rTex(x.x)}`).join(",\\ "))}. As points: ${m(ptsTex(F.xints.map((x) => [x.x, ZERO])))}.`);
+        if (F.holes.length) L.push(`Not ${m(F.holes.map((h) => `x = ${rTex(h.x)}`).join(",\\ "))}: that factor canceled, so it's a hole.`);
+        break;
+      case "yint": {
+        const zh = F.holes.find((h) => h.x[0] === 0), zv = F.vas.find((v) => v.x[0] === 0);
+        if (zh) L.push(`${m("x = 0")} makes the original bottom 0, and that factor cancels: a hole at ${m(RF.ptTex(zh.x, zh.y))}. So there's no y-intercept.`);
+        else if (zv) L.push(`${m("x = 0")} makes the bottom 0 and doesn't cancel: a vertical asymptote. So there's no y-intercept.`);
+        else L.push(`Plug in 0: ${m(`f(0) = ${fracEq(F.topPoly[0], F.botPoly[0], F.yint)}`)}. The y-intercept is ${m(RF.ptTex(ZERO, F.yint))}.`);
+        break;
+      }
+      case "valim": {
+        const v = p.v, c = v.x, ts = sgn(RF.pAt(F.topSP, c));
+        const others = F.botS.filter((g) => !RF.same(g, v.f)), os = sgn(RF.pAt(RF.prod(S.kb, others), c));
+        cancelStep();
+        const sign = (x) => (x > 0 ? "+" : "−");
+        const near = (d) => mn(RF.rTxt(c) === "0" ? (d < 0 ? "-0.01" : "0.01") : (val(c) + d).toFixed(c[1] === 1 ? 2 : 3));
+        const bl = os * (v.m % 2 ? -1 : 1), br = os;
+        L.push(`Just left of ${m(`x = ${rTex(c)}`)} (try ${near(-0.01)}): the top is ${sign(ts)} and the bottom is a tiny ${sign(bl)} number, so f is a huge ${sign(ts * bl)} number: ${m(`${vaLimTex(c, "-")} = ${RF.infTex(v.left)}`)}.`);
+        L.push(`Just right (try ${near(0.01)}): the top is ${sign(ts)} and the bottom is a tiny ${sign(br)} number: ${m(`${vaLimTex(c, "+")} = ${RF.infTex(v.right)}`)}.`);
+        if (v.m === 2) L.push(`${m(RF.fTex(v.f))} is squared, so it's positive on both sides. That's why both sides match.`);
+        L.push(v.two ? `Both sides agree: ${m(`${vaLimTex(c, "")} = ${RF.infTex(v.two)}`)}.` : `The sides disagree, so ${m(vaLimTex(c, ""))} does not exist.`);
+        break;
+      }
+      case "end": {
+        L.push(`Degree of the top: ${m(`n = ${F.n}`)}. Degree of the bottom: ${m(`d = ${F.d}`)}.`);
+        if (F.n <= F.d) L.push(`${m(F.n < F.d ? "n < d" : "n = d")}, so the graph levels off at ${m(`y = ${rTex(F.lim[0].v)}`)} on both ends.`);
+        else {
+          const k = F.n - F.d, lt = `${val(F.lead) === 1 ? "" : val(F.lead) === -1 ? "-" : rTex(F.lead)}x${k === 1 ? "" : `^{${k}}`}`;
+          L.push(`${m("n > d")}: for huge ${m("|x|")}, f acts like its leading terms divided: ${m(lt)}.`);
+          L.push(`${m(lt)} goes to ${m(RF.infTex(F.lim[1].inf))} on the right and ${m(RF.infTex(F.lim[0].inf))} on the left.`);
+        }
+        L.push(`${m(pairTex(F.lim)[0])}`, `${m(pairTex(F.lim)[1])}`);
+        break;
+      }
+      case "match": {
+        cancelStep();
+        const parts = [];
+        parts.push(F.holes.length ? `hole${s_(F.holes.length)} at ${m(ptsTex(F.holes.map((h) => [h.x, h.y])))}` : "no holes");
+        parts.push(F.vas.length ? `vertical asymptote${s_(F.vas.length)} ${m(xsTex(F.vas.map((v) => v.x)))}` : "no vertical asymptotes");
+        parts.push(p.end.kind === "ha" ? `horizontal asymptote ${m(endTex(p.end))}` : p.end.kind === "slant" ? `slant asymptote ${m(endTex(p.end))}` : "no horizontal asymptote");
+        parts.push(F.yint ? `y-intercept ${m(RF.ptTex(ZERO, F.yint))}` : "no y-intercept");
+        L.push(`f has ${parts.join("; ")}.`);
+        L.push(`Only graph ${"ABCD"[p.options.findIndex((o) => o.right)]} has all of these.`);
+        break;
+      }
+    }
+    return `<details class="worked"><summary>Worked steps</summary><ol>${L.map((x) => `<li>${x}</li>`).join("")}</ol></details>`;
+  }
+  function answerHTML(p) {
+    switch (p.q) {
+      case "hole": case "xint": case "yint": return m(ptsTex(p.right)) + approxNote(p.right.flat());
+      case "va": return m(xsTex(p.right)) + approxNote(p.right);
+      case "ha": return m(endTex(p.right)) + (p.right.kind === "ha" ? approxNote([p.right.y]) : "");
+      case "valim": return [m(`${vaLimTex(p.v.x, "-")} = ${RF.infTex(p.v.left)}`), m(`${vaLimTex(p.v.x, "+")} = ${RF.infTex(p.v.right)}`), p.v.two ? m(`${vaLimTex(p.v.x, "")} = ${RF.infTex(p.v.two)}`) : `${m(vaLimTex(p.v.x, ""))} does not exist`].join(",&ensp;");
+      case "end": return pairTex(p.right).map((t) => m(t)).join(",&ensp;") + (p.right[0].v ? approxNote([p.right[0].v]) : "");
+      case "match": return `Graph ${"ABCD"[p.options.findIndex((o) => o.right)]}`;
+    }
+    return "";
+  }
+
+  function finish(ok, skipped = false, note = "") {
+    answered = true;
+    stats.attempted++;
+    if (ok) { stats.correct++; stats.streak++; } else stats.streak = 0;
+    updateScore();
+    const p = current;
+    const opener = ok ? "Correct!" : skipped ? "Here's the answer:" : "Not quite.";
+    let h = `${opener} <span class="answer-line">${skipped ? "" : "Answer: "}${answerHTML(p)}</span>`;
+    if (note) h += `<span class="mistake-note">${note}</span>`;
+    h += worked(p);
+    showFeedback(ok, h, true);
+    if (ok) $("feedback").querySelector(".worked").open = false; else $("feedback").querySelector(".worked").open = true;
+    $("checkBtn").hidden = true;
+    $("hintBtn").hidden = true;
+    $("nextBtn").textContent = "Next problem";
+    $("nextBtn").focus({ preventScroll: true });
+    showGraph(p);
+  }
+  function skip() {
+    const p = current;
+    const box = $("answerArea").querySelector(".choices");
+    if (box) markChoices(box, null);
+    $("answerArea").querySelectorAll("input, .chip").forEach((el) => { el.disabled = true; });
+    finish(false, true);
+  }
+  function showFeedback(good, h, isHTML) {
+    const box = $("feedback");
+    box.hidden = false;
+    box.className = "feedback " + (good ? "good" : "bad");
+    if (isHTML) box.innerHTML = h; else box.textContent = h;
+  }
+  function hideFeedback() { $("feedback").hidden = true; $("feedback").textContent = ""; }
+  function updateScore() {
+    $("sCorrect").textContent = stats.correct;
+    $("sAttempted").textContent = stats.attempted;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.attempted ? Math.round((100 * stats.correct) / stats.attempted) + "%" : "–";
+  }
+
+  // ----- reference card -----
+  $("refGrid").innerHTML = `
+    <div><h3>Start here</h3><ul>
+      <li>Factor the top and bottom completely, first.</li>
+      <li>Domain: the original bottom can't be 0.</li></ul></div>
+    <div><h3>Holes</h3><ul>
+      <li>A factor on the top and bottom cancels: hole.</li>
+      <li>Its y: plug x into the simplified function.</li></ul></div>
+    <div><h3>Vertical asymptotes</h3><ul>
+      <li>Zeros of what's left on the bottom after canceling.</li>
+      <li>Write each as ${m("x = c")}.</li></ul></div>
+    <div><h3>Horizontal asymptote</h3><ul>
+      <li>${m("n < d")}: ${m("y = 0")}</li>
+      <li>${m("n = d")}: ${m("y = \\frac{\\text{top's leading coef.}}{\\text{bottom's leading coef.}}")}</li>
+      <li>${m("n > d")}: none. If ${m("n = d + 1")}, divide: the quotient is the slant asymptote.</li></ul></div>
+    <div><h3>Intercepts</h3><ul>
+      <li>x-intercepts: what's left on the top ${m("= 0")}. Write ${m("(x, 0)")}.</li>
+      <li>y-intercept: ${m("(0, f(0))")}, if 0 is in the domain.</li></ul></div>
+    <div><h3>Limits at a vertical asymptote</h3><ul>
+      <li>Test a number 0.01 to each side. Number ÷ tiny = huge; the signs decide ${m("\\infty")} or ${m("-\\infty")}.</li>
+      <li>A squared factor: both sides go the same way.</li></ul></div>
+    <div style="grid-column: 1 / -1"><h3>Writing it with limits</h3><ul>
+      <li>${m("\\displaystyle\\lim_{x \\to 3^{-}} f(x) = -\\infty")} &emsp; ${m("\\displaystyle\\lim_{x \\to 3^{+}} f(x) = \\infty")} &emsp; ${m("\\displaystyle\\lim_{x \\to 3} f(x)")} does not exist</li>
+      <li>End behavior: ${m("\\displaystyle\\lim_{x \\to -\\infty} f(x) = 2")} and ${m("\\displaystyle\\lim_{x \\to \\infty} f(x) = 2")}</li></ul></div>`;
+
+  // ----- settings -----
+  function describeSettings() {
+    const f = +radio("form"), formName = ["", "both forms", "factored", "original, simple", "original, harder"][f];
+    const P = pool().filter((x) => x !== "match").length;
+    $("settingsNow").textContent = `· ${formName} · ${P} feature${P === 1 ? "" : "s"}${checked("qt").includes("match") ? " + graphs" : ""} · ${checked("count").join(", ")} asymptote${checked("count").length === 1 && checked("count")[0] === "1" ? "" : "s"}`;
+  }
+  function guard(box) {
+    const qt = checked("qt");
+    if (!qt.length) { box.checked = true; showFeedback(false, "Keep at least one question type checked."); return false; }
+    if (!checked("count").length) { box.checked = true; showFeedback(false, "Keep at least one asymptote count checked."); return false; }
+    if (!pool().length) { box.checked = true; showFeedback(false, "Keep at least one feature checked (or turn on Match the graph)."); return false; }
+    return true;
+  }
+  document.querySelectorAll('input[name="qt"], input[name="feat"], input[name="count"], input[name="form"], #slant').forEach((box) => box.addEventListener("change", () => { if (guard(box)) { describeSettings(); newProblem(); } }));
+  document.querySelectorAll('input[name="mode"]').forEach((box) => box.addEventListener("change", () => { if (current && !answered) { current.mode = radio("mode"); hideFeedback(); draw(); } }));
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { correct: 0, attempted: 0, streak: 0 }); updateScore(); });
+  $("checkBtn").addEventListener("click", () => { if (answered) return; if (current.kind === "limcard") checkLimCard(); else checkTyped(); });
+  $("hintBtn").addEventListener("click", () => { const q = current.q === "ha" && current.slant ? "haSlant" : current.q; $("hintBox").innerHTML = `<strong>Hint:</strong> ${HINTS[q]}`; $("hintBox").hidden = false; $("hintBtn").hidden = true; });
+  $("nextBtn").addEventListener("click", () => (answered ? newProblem() : skip()));
+  document.addEventListener("keydown", (e) => {
+    if (e.target.matches("input, textarea") || e.ctrlKey || e.metaKey || e.altKey || answered) return;
+    if (!/^[1-4]$/.test(e.key)) return;
+    const b = document.querySelectorAll("#answerArea .choices .choice:not(:disabled)")[e.key - 1];
+    if (b) b.click();
+  });
+
+  describeSettings();
+  updateScore();
+  newProblem();
+})();
+</script>
+</body>
+</html>
