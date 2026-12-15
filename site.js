@@ -115,6 +115,8 @@ const SITE = {
       { section: "Precalculus", id: "unit-circle", title: "Unit Circle Practice", about: "Exact values of sine, cosine, tangent, and the reciprocal functions, in radians or degrees." },
       { section: "Precalculus", id: "limits-graphs", title: "Limits from Graphs", about: "One-sided and two-sided limits from graphs and tables, including holes, jumps, and asymptotes." },
       { section: "Precalculus", id: "polynomial-functions", title: "Polynomial Functions Practice", about: "Zeros and multiplicity, end behavior, degree, intercepts, and turning points. Write polynomials from their zeros and match them to graphs." },
+      { section: "Precalculus", id: "synthetic-division", title: "Synthetic Division Practice", about: "Divide by (x − c) one slot at a time, predict the remainder with the Remainder Theorem, and use the result to factor." },
+      { section: "Precalculus", id: "long-division", title: "Polynomial Long Division Practice", about: "Divide by x − c, ax + b, or a quadratic one box at a time: divide, multiply, subtract, bring down. Then write the answer and factor." },
       { section: "Precalculus", id: "rational-functions", title: "Rational Functions Practice", about: "Holes, vertical and horizontal asymptotes, and intercepts, with limit notation at the asymptotes and the ends. Match equations to graphs." },
       { section: "Calculus", id: "limits-equations", title: "Limits from Equations", about: "Plug in, factor, conjugates, piecewise, limits at infinity, trig limits, and L'Hôpital's Rule, with worked steps." },
       { section: "Calculus", id: "derivatives", title: "Derivative Rules Practice", about: "Product, quotient, chain, inverse trig, and implicit differentiation, with hints and worked steps." },

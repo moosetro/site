@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Polynomial Long Division Practice | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Polynomial Long Division Practice: only what this page needs.
+   Everything else comes from ../tools.css. */
+.katex { font-size: 1.1em; }
+.given { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; padding: 0.25rem 0 0.5rem; }
+.given .expr { font-size: clamp(1.1rem, 2.2vw, 1.5rem); overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.4em 0.3em; }
+.given .expr .katex { white-space: nowrap; }
+@media (min-width: 901px) { .workspace { grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); } }
+
+/* The long division board */
+.board-wrap { overflow-x: auto; padding: 0.75rem 0.25rem 0.5rem; }
+.ld { display: grid; width: max-content; margin: 0 auto; column-gap: 0.1rem; grid-auto-rows: 2.3rem; font-family: var(--font-body); font-size: clamp(1rem, 1.45vw, 1.25rem); }
+.ld i { font-family: var(--font-body); }
+.ld sup { font-size: 0.65em; line-height: 0; vertical-align: 0.6em; }
+.ld .t { display: flex; align-items: center; justify-content: flex-end; padding: 0 0.25em; margin: 3px 0; white-space: nowrap; border-radius: 7px; transition: background-color var(--speed) ease, box-shadow var(--speed) ease; }
+.ld .t.slot { box-shadow: inset 0 0 0 1.5px var(--border); color: var(--muted); }
+.ld .t.blank { visibility: hidden; }
+.ld .t.q { color: var(--good-ink); font-weight: 700; }
+.ld .t.p { color: var(--muted); }
+.ld .t.ph { font-style: italic; }
+.ld .t.rev { color: var(--bad-ink); background: var(--bad-bg); }
+.ld .t.hl { background: var(--highlight); box-shadow: 0 0 0 2px var(--sage); }
+.ld .t.act { background: var(--highlight); box-shadow: 0 0 0 3px var(--accent); color: var(--accent); font-weight: 700; }
+.ld .t.rem { box-shadow: inset 0 0 0 2px var(--ink); }
+.ld .t.pop { animation: pop 0.45s ease; }
+@keyframes pop { from { transform: scale(1.4); opacity: 0; } to { transform: none; opacity: 1; } }
+.ld .dv { color: var(--accent); font-weight: 700; padding-right: 0.6em; margin: 3px 0; display: flex; align-items: center; justify-content: flex-end; white-space: nowrap; }
+.ld .dv .dt { border-radius: 6px; padding: 0 0.1em; transition: background-color var(--speed) ease, box-shadow var(--speed) ease; }
+.ld .dv .dt.hl { background: var(--highlight); box-shadow: 0 0 0 2px var(--sage); }
+.ld .bar { border-top: 2.5px solid var(--ink); border-left: 2.5px solid var(--ink); border-top-left-radius: 10px; align-self: start; z-index: 0; }
+.ld .rule { border-top: 2px solid var(--ink); align-self: end; opacity: 0; transition: opacity var(--speed) ease; }
+.ld .rule.on { opacity: 1; }
+.ld .t span { pointer-events: none; }
+.moves { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0.75rem 0 0; }
+.moves span { font-family: var(--font-heading); font-size: 0.82rem; font-weight: 600; padding: 0.2rem 0.75rem; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+.moves span.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* Where you are in the problem */
+.steps { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.steps li { font-family: var(--font-heading); font-size: 0.78rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+.steps li.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.steps li.done { color: var(--good-ink); background: var(--good-bg); border-color: var(--good-line); }
+
+.prompt { font-size: clamp(1.5rem, 3vw, 2rem); display: block; }
+.prompt .katex { font-size: 0.95em; }
+.instructions { color: var(--ink); line-height: 1.55; }
+.instructions .why { color: var(--muted); display: block; margin-top: 0.3rem; }
+.type-input { width: 100%; min-height: 52px; padding: 0.6rem 0.9rem; border-radius: var(--radius); border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.2rem; }
+.type-input:focus { outline: none; border-color: var(--accent); }
+.type-input.short { max-width: 8rem; }
+.type-input.shake { animation: shake 0.35s; }
+@keyframes shake { 25%, 75% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+.type-lead { display: flex; align-items: center; gap: 0.6rem; font-size: 1.2rem; flex-wrap: wrap; }
+.type-lead .type-input { flex: 1; }
+.type-lead .type-input.short { flex: 0 1 8rem; }
+.final-in { display: grid; gap: 0.6rem; }
+.preview { min-height: 2.2em; margin: 0.5rem 0 0; font-size: 1.15rem; color: var(--muted); overflow-x: auto; overflow-y: hidden; }
+.type-help { color: var(--muted); font-size: 0.92rem; margin: 0.4rem 0 0; }
+.type-help code { font-family: var(--font-body); font-weight: 700; color: var(--ink); background: var(--highlight); border-radius: 4px; padding: 0 0.3em; }
+.hint-box { margin: 1rem 0 0; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--highlight); border-left: 5px solid var(--accent); line-height: 1.55; }
+.hint-box[hidden] { display: none; }
+.eqline { display: block; margin: 0.35rem 0; overflow-x: auto; overflow-y: hidden; }
+.done-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.done-list li { padding: 0.55rem 0.8rem; border-radius: 8px; background: var(--bg); border-left: 4px solid var(--good-line); overflow-x: auto; overflow-y: hidden; }
+.done-list .q { display: block; font-size: 0.88rem; color: var(--muted); }
+
+/* Reference card */
+.ref-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1.5rem; }
+.ref-grid h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0.75rem 0 0.3rem; }
+.ref-grid ol, .ref-grid ul { margin: 0; padding-left: 1.2rem; }
+.ref-grid li { padding: 0.25rem 0; line-height: 1.55; }
+.settings .wide { grid-column: span 2; }
+
+@media (max-width: 900px) {
+  .problem-card { order: 0; }   /* the board comes first, so it stays in view while answering */
+  .ref-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) { .settings .wide { grid-column: auto; } }
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Polynomial Long Division Practice</h1>
+      <p>Divide, multiply, subtract, bring down, one box at a time. Divide by x − c, ax + b, or a quadratic.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> perfect</li>
+      <li><strong id="sAttempted">0</strong> finished</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> boxes right</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body">
+      <fieldset class="wide">
+        <legend>Divide by</legend>
+        <label><input type="checkbox" name="dv" value="lin1" checked> x − c (like x + 3)</label>
+        <label><input type="checkbox" name="dv" value="linA" checked> ax + b, with a ≠ 1 (like 2x − 1)</label>
+        <label><input type="checkbox" name="dv" value="quad1" checked> x² + bx + c (like x² + 2x − 3)</label>
+        <label><input type="checkbox" name="dv" value="quadA" checked> ax² + bx + c, with a ≠ 1 (like 2x² − x + 3)</label>
+      </fieldset>
+      <fieldset class="wide">
+        <legend>Questions after the division</legend>
+        <label><input type="checkbox" name="qs" value="final" checked> Write the final answer: q(x) + r(x)/d(x)</label>
+        <label><input type="checkbox" name="qs" value="factor" checked> Is the divisor a factor?</label>
+        <label><input type="checkbox" name="qs" value="fact" checked> Fully factored form (when the remainder is 0)</label>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <details class="settings ref" id="ref">
+    <summary>Long division reference card<span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body" style="display:block">
+      <div class="ref-grid" id="refGrid"></div>
+    </div>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="card picture-card" aria-label="Problem">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <div class="given" id="given"></div>
+      <div class="board-wrap"><div class="ld" id="board" aria-label="Long division board"></div></div>
+      <div class="moves" id="moves"><span data-p="D">÷ Divide</span><span data-p="M">× Multiply</span><span data-p="S">− Subtract</span><span data-p="B">↓ Bring down</span></div>
+    </section>
+
+    <section class="card problem-card" aria-label="Your answer">
+      <p class="eyebrow">Your answer</p>
+      <ul class="steps" id="steps"></ul>
+      <h2 class="prompt" id="prompt"></h2>
+      <p class="instructions" id="instructions"></p>
+      <div id="answerArea"></div>
+      <p class="hint-box" id="hintBox" hidden></p>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn">Check</button>
+        <button type="button" class="btn btn-outline" id="hintBtn">Hint</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Show this step</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const m = (t) => katex.renderToString(t, { throwOnError: false });
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const nz = (a, b) => { let v; do v = ri(a, b); while (!v); return v; };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+  const pn = (v) => (v < 0 ? `(${v})` : `${v}`);
+
+  // ---------- writing polynomials (coefficients high to low) ----------
+  const tTerm = (c, d) => { const a = Math.abs(c); return ((a === 1 && d > 0) ? "" : a) + (d === 0 ? "" : d === 1 ? "x" : `x^{${d}}`); };
+  const tMono = (c, d) => (c < 0 ? "-" : "") + tTerm(c, d);
+  function tPoly(a) {
+    const n = a.length - 1, ts = a.map((c, k) => [c, n - k]).filter(([c]) => c !== 0);
+    if (!ts.length) return "0";
+    return ts.map(([c, d], k) => (k === 0 ? (c < 0 ? "-" : "") : (c < 0 ? " - " : " + ")) + tTerm(c, d)).join("");
+  }
+  const tPow = (d) => (d === 0 ? "\\text{constant}" : d === 1 ? "x" : `x^{${d}}`);
+  const hx = (d) => (d === 0 ? "" : d === 1 ? "<i>x</i>" : `<i>x</i><sup>${d}</sup>`);
+  const hTerm = (c, d, first) => {
+    const a = Math.abs(c), body = (a === 1 && d > 0 ? "" : a) + hx(d);
+    return first ? (c < 0 ? "−" : "") + body : (c < 0 ? "−&nbsp;" : "+&nbsp;") + body;
+  };
+
+  // ---------- polynomial arithmetic (high to low) ----------
+  function mul(p, q) { const r = Array(p.length + q.length - 1).fill(0); p.forEach((x, i) => q.forEach((y, j) => (r[i + j] += x * y))); return r; }
+  function addP(p, q) { const n = Math.max(p.length, q.length), r = Array(n).fill(0); p.forEach((v, k) => (r[n - p.length + k] += v)); q.forEach((v, k) => (r[n - q.length + k] += v)); return r; }
+  // A x^2 + B x + C over the integers: { k, f: [[a1, b1], [a2, b2]] } or null
+  function factorQuad(A, B, C) {
+    let k = gcd(gcd(A, B), C) || 1; if (A < 0) k = -k; A /= k; B /= k; C /= k;
+    for (let a1 = 1; a1 <= A; a1++) {
+      if (A % a1) continue; const a2 = A / a1, lim = Math.max(Math.abs(C), 1);
+      for (let b1 = -lim; b1 <= lim; b1++) {
+        if (C !== 0 && (b1 === 0 || C % b1)) continue;
+        if (C === 0 && b1 !== 0) continue;
+        const b2 = C === 0 ? B / a1 : C / b1;
+        if (!Number.isInteger(b2)) continue;
+        if (a1 * b2 + a2 * b1 === B) return { k, f: [[a1, b1], [a2, b2]] };
+      }
+    }
+    return null;
+  }
+  // the long division itself: every quotient term, product, and difference
+  function divide(f, d) {
+    const n = f.length - 1, dd = d.length - 1, qn = n - dd, rem = f.slice(), rounds = [];
+    for (let i = 0; i <= qn; i++) {
+      const qc = rem[i] / d[0], prod = d.map((v) => qc * v + 0), top = rem.slice(i, i + dd + 1);
+      for (let j = 0; j <= dd; j++) rem[i + j] = rem[i + j] - prod[j] + 0;
+      rounds.push({ i, qc, prod, top, diff: rem.slice(i + 1, i + dd + 1) });
+    }
+    return { q: rounds.map((r) => r.qc), r: rem.slice(qn + 1), rounds };
+  }
+
+  // ---------- making a problem (every number stays whole) ----------
+  function genDivisor(t) {
+    for (;;) {
+      if (t === "lin1") return [1, nz(-6, 6)];
+      if (t === "linA") { const a = pick([2, 3]), b = nz(-5, 5); if (gcd(a, b) === 1) return [a, b]; }
+      if (t === "quad1") return pick([[1, ri(-4, 4), nz(-6, 6)], [1, 0, pick([1, 2, 3, 4, -4, -1])]]);
+      if (t === "quadA") { const a = pick([2, 3]), b = ri(-4, 4), c = nz(-5, 5); if (gcd(gcd(a, b), c) === 1) return [a, b, c]; }
+    }
+  }
+  function gen(types) {
+    const zero = Math.random() < 0.45, wantGap = Math.random() < 0.35;
+    for (let tries = 0; tries < 50000; tries++) {
+      const t = pick(types), d = genDivisor(t), dd = d.length - 1;
+      const n = dd === 1 ? pick([3, 3, 4]) : pick([3, 4, 4]), qd = n - dd;
+      let q, qLead = 1, qRoots = null;
+      if (zero) {
+        qLead = pick([1, 1, 1, 2, -1]); qRoots = []; q = [qLead];
+        for (let k = 0; k < qd; k++) { const r = ri(-5, 5); qRoots.push(r); q = mul(q, [1, -r]); }
+      } else { q = [nz(-3, 3)]; for (let k = 0; k < qd; k++) q.push(ri(-6, 6)); }
+      const r = zero ? Array(dd).fill(0) : Array.from({ length: dd }, () => ri(-9, 9));
+      if (!zero && r.every((v) => v === 0)) continue;
+      const f = addP(mul(d, q), r);
+      if (f[0] === 0 || f.slice(1).every((v) => v === 0)) continue;
+      const gaps = f.slice(1).filter((v) => v === 0).length;
+      if (wantGap ? gaps < 1 || gaps > 2 : gaps > 0) continue;
+      const D = divide(f, d), all = [...f, ...D.q, ...D.rounds.flatMap((x) => [...x.prod, ...x.diff])];
+      if (all.some((v) => !Number.isInteger(v) || Math.abs(v) > 120)) continue;
+      return { t, f, d, n, dd, q: D.q, r: D.r, rounds: D.rounds, zero: D.r.every((v) => v === 0), qLead, qRoots };
+    }
+  }
+
+  // fully factored form: [{ tex, poly (high to low) }], constant in front
+  function fullFactor(P) {
+    if (!P.zero) return null;
+    const parts = [];
+    if (P.dd === 1) parts.push(P.d);
+    else { const fq = factorQuad(P.d[0], P.d[1], P.d[2]); if (fq) { if (fq.k !== 1) return null; fq.f.forEach((x) => parts.push(x)); } else parts.push(P.d); }
+    P.qRoots.forEach((r) => parts.push([1, -r]));
+    const key = (p) => (p.length === 2 && p[1] === 0 ? "x" : `(${tPoly(p)})`), cnt = {}, order = [];
+    parts.forEach((p) => { const k = key(p); if (!(k in cnt)) { cnt[k] = 0; order.push(k); } cnt[k]++; });
+    order.sort((u, v) => (u.startsWith("(") ? 1 : 0) - (v.startsWith("(") ? 1 : 0));
+    const ks = P.qLead === 1 ? "" : P.qLead === -1 ? "-" : String(P.qLead);
+    return ks + order.map((k) => (cnt[k] > 1 ? `${k.startsWith("(") ? k : `(${k})`}^{${cnt[k]}}` : k)).join("");
+  }
+
+  // ---------- reading a typed polynomial: "(x+4)(x-1)" → coefficients (low to high) ----------
+  function readPoly(src) {
+    const s = src.replace(/[−–—]/g, "-").replace(/[×·∙]/g, "*").replace(/\s+/g, "").replace(/X/g, "x")
+      .replace(/²/g, "^2").replace(/³/g, "^3").replace(/⁴/g, "^4");
+    if (!s) throw "empty";
+    const toks = s.match(/\d+(\.\d+)?|x|[+\-*/^()]/g) || []; if (toks.join("") !== s) throw "chars";
+    let i = 0; const peek = () => toks[i], eat = (t) => (toks[i] === t ? (i++, true) : false);
+    const add = (p, q, sg) => { const r = Array(Math.max(p.length, q.length)).fill(0); p.forEach((v, k) => (r[k] += v)); q.forEach((v, k) => (r[k] += sg * v)); return r; };
+    const ml = (p, q) => { const r = Array(p.length + q.length - 1).fill(0); p.forEach((x, a) => q.forEach((y, b) => (r[a + b] += x * y))); return r; };
+    const deg = (p) => { for (let k = p.length - 1; k >= 0; k--) if (Math.abs(p[k]) > 1e-9) return k; return 0; };
+    function expr() {
+      let neg = false; if (peek() === "-" || peek() === "+") { neg = peek() === "-"; i++; }
+      let t = term(); if (neg) t = { p: t.p.map((v) => -v), f: [{ p: [-1], b: [-1], d: 0 }, ...t.f] };
+      let p = t.p, count = 1;
+      while (peek() === "+" || peek() === "-") { const sg = toks[i++] === "-" ? -1 : 1; p = add(p, term().p, sg); count++; }
+      return { p, f: count === 1 ? t.f : null };
+    }
+    function term() {
+      const f = [unary()]; let p = f[0].p;
+      for (;;) {
+        const t = peek();
+        if (t === "*") { i++; const g = unary(); f.push(g); p = ml(p, g.p); }
+        else if (t === "/") { i++; const g = unary(); if (deg(g.p) > 0) throw "div"; p = p.map((v) => v / g.p[0]); f.push({ p: [1 / g.p[0]], b: [1 / g.p[0]], d: 0 }); }
+        else if (t === "x" || t === "(" || (t && /^\d/.test(t) && /[x)]/.test(toks[i - 1]))) { const g = power(); f.push(g); p = ml(p, g.p); }
+        else break;
+      }
+      return { p, f };
+    }
+    function unary() { if (eat("-")) { const g = unary(); return { p: g.p.map((v) => -v), b: g.b.map((v) => -v), d: g.d, e: g.e }; } if (eat("+")) return unary(); return power(); }
+    function power() {
+      let a; const t = toks[i];
+      if (t === "x") { i++; a = { p: [0, 1], d: 1 }; }
+      else if (t && /^\d/.test(t)) { i++; a = { p: [+t], d: 0 }; }
+      else if (eat("(")) { const e = expr(); if (!eat(")")) throw "paren"; a = { p: e.p, d: deg(e.p) }; }
+      else throw "syntax";
+      a.b = a.p;
+      if (eat("^")) { const e = toks[i++]; if (!/^\d+$/.test(e || "")) throw "pow"; let r = [1]; for (let k = 0; k < +e; k++) r = ml(r, a.p); a = { p: r, b: a.b, d: a.d, e: +e }; }
+      return a;
+    }
+    const out = expr(); if (i < toks.length) throw "syntax";
+    return out;
+  }
+  function samePoly(lowHigh, highLow) {
+    const t = [...highLow].reverse(), n = Math.max(lowHigh.length, t.length);
+    for (let k = 0; k < n; k++) if (Math.abs((lowHigh[k] || 0) - (t[k] || 0)) > 1e-9) return false;
+    return true;
+  }
+  const previewTex = (s) => s.replace(/[−–—]/g, "-").replace(/\*/g, "\\cdot ").replace(/\^\s*(\d+)/g, "^{$1}");
+  const readNum = (v) => { const t = String(v).replace(/[−–—]/g, "-").replace(/\s/g, ""); return /^[+-]?\d+$/.test(t) ? +t : NaN; };
+
+  // ---------- state ----------
+  const stats = { perfect: 0, finished: 0, streak: 0, boxesRight: 0, boxes: 0 };
+  let P, steps, si, miss, clean, probCount = 0, done = [];
+  const qs = () => [...document.querySelectorAll('input[name="qs"]:checked')].map((b) => b.value);
+  let lastTypes = ["lin1", "linA", "quad1", "quadA"];
+  function types() {
+    const t = [...document.querySelectorAll('input[name="dv"]:checked')].map((b) => b.value);
+    if (t.length) lastTypes = t; return lastTypes;
+  }
+  function showStats() {
+    $("sCorrect").textContent = stats.perfect; $("sAttempted").textContent = stats.finished;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.boxes ? Math.round((100 * stats.boxesRight) / stats.boxes) + "%" : "–";
+  }
+
+  // ---------- the board and the steps, built together ----------
+  // cell: { id, r, col, deg, coef, first, pre, post, cls, slot }
+  function plan() {
+    const { f, d, n, dd, rounds } = P, S = [], cells = [], rules = [], on = qs();
+    const dvT = tPoly(d), fT = tPoly(f);
+    const id = (r, c) => `t${r}_${c}`;
+    const C = (r, col, coef, deg, o = {}) => { const x = Object.assign({ id: id(r, col), r, col, coef, deg }, o); cells.push(x); return x; };
+    const cur = {};   // column → id of the cell that holds that column's current value
+    // the dividend (missing powers are slots)
+    f.forEach((v, k) => {
+      const deg = n - k, c = C(1, k, v, deg, { first: k === 0, slot: v === 0 && k > 0, cls: v === 0 ? "ph" : "" }); cur[k] = c.id;
+      if (c.slot) S.push({ tag: "setup", kind: "box", cell: c.id, ans: 0, deg, title: `The ${m(tPow(deg))} spot`,
+        ask: `${m("f(x)")} has no ${m(tPow(deg))} term. What coefficient goes in that spot of the dividend?`,
+        hint: `Every power from ${m(tPow(n))} down to the constant needs a spot. A missing power gets a placeholder.`,
+        show: `Write ${m("0" + (deg ? tPow(deg) : ""))} to hold the place. It keeps every column lined up.` });
+    });
+    let row = 1;
+    rounds.forEach((R, i) => {
+      const lead = R.top[0], ld = n - i, qdeg = ld - dd, last = i === rounds.length - 1, leadId = cur[i];
+      // Divide
+      const qc = C(0, i + dd, R.qc, qdeg, { first: i === 0, slot: true, cls: "q" });
+      S.push({ tag: "div", kind: "box", move: "D", cell: qc.id, ans: R.qc, deg: qdeg, hl: [leadId, "dv0"], title: "Divide",
+        ask: `Divide the first term of what's left by the first term of the divisor. What goes on top?`,
+        hint: `${m(`${tMono(lead, ld)} \\div ${tMono(d[0], dd)}`)}. Divide the numbers and subtract the exponents.`,
+        show: `<span class="eqline">${m(`${tMono(lead, ld)} \\div ${tMono(d[0], dd)} = ${tMono(R.qc, qdeg)}`)}</span>`,
+        why: (v) => (d[0] !== 1 && v === lead ? `Divide the number too: ${lead} ÷ ${d[0]}.` : v === -R.qc ? "Check the sign. Same signs divide to a positive, different signs to a negative." : null) });
+      // Multiply, one term at a time
+      const pr = row + 1, pIds = [];
+      R.prod.forEach((pv, j) => {
+        const c = C(pr, i + j, pv, ld - j, { first: j === 0, slot: true, cls: "p", pre: j === 0 ? "−(" : "", post: j === dd ? ")" : "" }); pIds.push(c.id);
+        S.push({ tag: "div", kind: "box", move: "M", cell: c.id, ans: pv, deg: ld - j, hl: [qc.id, "dv" + j], title: "Multiply",
+          ask: `Multiply the new top term by ${j === 0 ? "the first" : j === dd ? "the last" : "the next"} term of the divisor${j === 0 ? "" : ""}. Write the product under its matching power.${j === 0 ? `<span class="why">The −( ) around this row is a reminder that the whole row gets subtracted.</span>` : ""}`,
+          hint: `Multiply the two highlighted terms: ${m(`${tMono(R.qc, qdeg)} \\cdot (${tMono(d[j], dd - j)})`)}. Multiply the numbers and add the exponents.`,
+          show: `<span class="eqline">${m(`${tMono(R.qc, qdeg)} \\cdot (${tMono(d[j], dd - j)}) = ${tMono(pv, ld - j)}`)}</span>`,
+          why: (v) => (v === -pv && pv !== 0 ? "Check the sign. Write the product itself here; the −( ) takes care of the subtracting." : null) });
+      });
+      rules.push({ r: pr, c0: i, c1: i + dd, at: S.length });
+      // Subtract, column by column (the first column always cancels)
+      const dr = row + 2;
+      R.diff.forEach((dv, k) => {
+        const col = i + 1 + k, deg = ld - 1 - k, top = R.top[k + 1], pv = R.prod[k + 1];
+        const c = C(dr, col, dv, deg, { first: k === 0, slot: true, cls: last ? "rem" : "" });
+        S.push({ tag: "div", kind: "box", move: "S", cell: c.id, ans: dv, deg, hl: [cur[col], pIds[k + 1]], title: last && k === R.diff.length - 1 ? "Subtract (last column)" : "Subtract",
+          ask: `${k === 0 ? `The ${m(tPow(ld))} terms cancel. That's why the top term was chosen. ` : ""}Subtract down the ${m(tPow(deg))} column.${last ? `<span class="why">This is the last subtraction, so what's left is the <strong>remainder</strong>.</span>` : ""}`,
+          hint: `${m(`${tMono(top, deg)} - (${tMono(pv, deg)})`)}. Subtracting a negative is adding.`,
+          show: `<span class="eqline">${m(`${tMono(top, deg)} - (${tMono(pv, deg)}) = ${tMono(dv, deg)}`)}</span>`,
+          why: (v) => (v === top + pv && pv !== 0 ? "Looks like you added. Subtract the whole product: change its sign, then combine." : v === pv - top && v !== dv ? "Top minus bottom, not bottom minus top." : null) });
+        cur[col] = c.id;
+      });
+      // Bring down
+      if (!last) {
+        const col = i + dd + 1, deg = n - col;
+        const c = C(dr, col, f[col], deg, { slot: true, cls: f[col] === 0 ? "ph" : "" });
+        S.push({ tag: "div", kind: "box", move: "B", cell: c.id, ans: f[col], deg, hl: [cur[col]], title: "Bring down",
+          ask: `Bring down the next term of the dividend.`,
+          hint: `Copy the ${m(tPow(deg))} term from the top row straight down.`,
+          show: `Bring down ${m(f[col] === 0 ? "0" + (deg ? tPow(deg) : "") : tMono(f[col], deg))}.` });
+        cur[col] = c.id;
+      }
+      row = dr;
+    });
+    const Q = tPoly(P.q), Rt = tPoly(P.r);
+    if (on.includes("final")) S.push({ tag: "final", kind: "final", title: "Write the final answer",
+      ask: `The quotient is on top and the remainder is the last row. Write ${m(`\\dfrac{f(x)}{d(x)} = q(x) + \\dfrac{r(x)}{d(x)}`)}.`,
+      hint: `${m("q(x)")} is the whole row on top. ${m("r(x)")} is what's left in the last row${P.dd === 2 ? " (it can have an x term, since the divisor is quadratic)" : ""}.`,
+      show: `<span class="eqline">${m(`\\dfrac{${fT}}{${dvT}} = ${Q}${P.zero ? "" : ` + \\dfrac{${Rt}}{${dvT}}`}`)}</span>` });
+    if (on.includes("factor")) S.push({ tag: "factor", kind: "yn", ans: P.zero, title: `Is ${m(dvT)} a factor?`,
+      ask: `Is ${m(dvT)} a factor of ${m("f(x)")}? Use the remainder to decide.`,
+      hint: "A factor divides in evenly. What was the remainder?",
+      show: P.zero ? `Yes. The remainder is 0, so ${m(`f(x) = (${dvT})(${Q})`)}.` : `No. The remainder is ${m(Rt)}, not 0.` });
+    P.full = fullFactor(P);
+    if (P.full && on.includes("fact")) S.push({ tag: "fact", kind: "fact", title: "Fully factored form",
+      ask: `Since the remainder is 0, ${m(`f(x) = (${dvT})(${Q})`)}. Factor everything that still factors and write ${m("f(x)")} completely factored.`,
+      ph: "(2x - 1)(x + 3)(x - 2)", help: "Write it as a product, like <code>(2x-1)(x+3)(x-2)</code>. A quadratic that won't factor stays in its own parentheses.",
+      hint: `Factor ${m(Q)}${P.dd === 2 ? ` and check whether ${m(dvT)} factors too` : ""}. Pull out any common number first.`,
+      show: `<span class="eqline">${m("f(x) = " + P.full)}</span>` });
+    S.push({ tag: "end", kind: "end" });
+    return { S, cells, rules };
+  }
+
+  function cellHTML(c, val) {
+    if (val === undefined) return `<span>${c.pre || ""}?${hx(c.deg)}${c.post || ""}</span>`;
+    return `<span>${c.pre || ""}${hTerm(val, c.deg, c.first)}${c.post || ""}</span>`;
+  }
+  function buildBoard(cells, rules) {
+    const b = $("board"), { n, d, dd } = P;
+    b.style.gridTemplateColumns = `auto repeat(${n + 1}, auto)`;
+    let h = `<div class="dv" style="grid-row:2;grid-column:1">${d.map((v, j) => `<span class="dt" id="dv${j}">${hTerm(v, dd - j, j === 0)}</span>`).join("&nbsp;")}</div>`;
+    h += `<div class="bar" style="grid-row:2;grid-column:2 / span ${n + 1}"></div>`;
+    rules.forEach((r, k) => (h += `<div class="rule" id="rule${k}" style="grid-row:${r.r + 1};grid-column:${r.c0 + 2} / span ${r.c1 - r.c0 + 1}"></div>`));
+    cells.forEach((c) => {
+      const visible = !c.slot || c.r === 1;
+      h += `<div class="t ${c.cls || ""}${c.slot ? " slot" : ""}${visible ? "" : " blank"}" id="${c.id}" style="grid-row:${c.r + 1};grid-column:${c.col + 2}">${c.slot ? cellHTML(c) : cellHTML(c, c.coef)}</div>`;
+    });
+    b.innerHTML = h;
+  }
+  function fillCell(id, wrong) {
+    const c = P.cells.find((x) => x.id === id), e = $(id);
+    e.innerHTML = cellHTML(c, c.coef); e.classList.remove("slot", "act", "blank");
+    if (wrong) e.classList.add("rev");
+    e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop");
+  }
+  function showRules() { P.rules.forEach((r, k) => $("rule" + k).classList.toggle("on", si >= r.at)); }
+
+  const TAGS = [["setup", "Placeholders"], ["div", "Divide"], ["final", "Final answer"], ["factor", "Factor?"], ["fact", "Factored form"]];
+  function drawSteps() {
+    const cur = steps[si].tag, have = new Set(steps.map((s) => s.tag));
+    if (cur !== "fact" && cur !== "end") have.delete("fact");   // don't give away the factor question early
+    const order = TAGS.filter(([t]) => have.has(t)), ci = order.findIndex(([t]) => t === cur);
+    $("steps").innerHTML = order.map(([t, l], k) => {
+      const isDone = cur === "end" || k < ci;
+      return `<li class="${t === cur ? "on" : isDone ? "done" : ""}">${isDone ? "✓ " : ""}${l}</li>`;
+    }).join("");
+  }
+
+  // ---------- running a problem ----------
+  function newProblem() {
+    P = gen(types()); const pl = plan(); steps = pl.S; P.cells = pl.cells; P.rules = pl.rules;
+    si = 0; clean = true; done = [];
+    probCount++; $("probNum").textContent = probCount;
+    $("given").innerHTML = `<div class="expr">${m(`(${tPoly(P.f)}) \\div (${tPoly(P.d)})`)}</div>`;
+    buildBoard(pl.cells, pl.rules); $("feedback").hidden = true; show();
+  }
+
+  function show() {
+    const s = steps[si]; miss = 0; drawSteps(); showRules();
+    document.querySelectorAll(".ld .hl, .ld .act").forEach((e) => e.classList.remove("hl", "act"));
+    document.querySelectorAll("#moves span").forEach((e) => e.classList.toggle("on", e.dataset.p === s.move));
+    $("hintBox").hidden = true;
+    if (s.kind === "end") return finish();
+    (s.hl || []).forEach((x) => $(x) && $(x).classList.add("hl"));
+    $("prompt").innerHTML = s.title;
+    $("instructions").innerHTML = s.ask;
+    $("checkBtn").hidden = s.kind === "yn"; $("hintBtn").hidden = false;
+    $("nextBtn").textContent = "Show this step";
+    const area = $("answerArea");
+    if (s.kind === "box") {
+      const e = $(s.cell); e.classList.add("act"); e.classList.remove("blank");
+      const w = e.closest(".board-wrap"), er = e.getBoundingClientRect(), wr = w.getBoundingClientRect();
+      if (er.right > wr.right || er.left < wr.left) w.scrollLeft += er.left - wr.left - wr.width / 2 + er.width / 2;
+      area.innerHTML = `<div class="type-lead"><label for="inp">Coefficient for the ${m("?")} box</label><span><input class="type-input short" id="inp" autocomplete="off" inputmode="text"> ${s.deg ? m(tPow(s.deg)) : ""}</span></div>`;
+    } else if (s.kind === "final") {
+      area.innerHTML = `<div class="final-in">
+        <div class="type-lead">${m("q(x) =")}<input class="type-input" id="inp" autocomplete="off" spellcheck="false" placeholder="the quotient" aria-label="Quotient"></div>
+        <div class="type-lead">${m("r(x) =")}<input class="type-input" id="inp2" autocomplete="off" spellcheck="false" placeholder="the remainder" aria-label="Remainder"></div></div>
+        <p class="preview" id="preview" aria-hidden="true"></p><p class="type-help">Type powers with <code>^</code>, like <code>2x^2 - 3x + 1</code>. A remainder of zero is <code>0</code>.</p>`;
+      const pv = () => { const a = $("inp").value.trim(), b = $("inp2").value.trim(); $("preview").innerHTML = a ? m(`${previewTex(a)}${b && b !== "0" ? ` + \\dfrac{${previewTex(b)}}{${tPoly(P.d)}}` : ""}`) : ""; };
+      $("inp").addEventListener("input", pv); $("inp2").addEventListener("input", pv);
+    } else if (s.kind === "fact") {
+      area.innerHTML = `<div class="type-lead">${m("f(x) =")}<input class="type-input" id="inp" autocomplete="off" spellcheck="false" placeholder="${s.ph}" aria-label="Your answer"></div>
+        <p class="preview" id="preview" aria-hidden="true"></p><p class="type-help">${s.help}</p>`;
+      $("inp").addEventListener("input", (e) => { const v = e.target.value.trim(); $("preview").innerHTML = v ? m(previewTex(v)) : ""; });
+    } else if (s.kind === "yn") {
+      area.innerHTML = `<div class="choices"><button type="button" class="choice" data-yn="1">Yes</button><button type="button" class="choice" data-yn="0">No</button></div>`;
+      area.querySelectorAll("[data-yn]").forEach((b) => b.addEventListener("click", () => answer(b.dataset.yn === "1")));
+    }
+    ["inp", "inp2"].forEach((k) => { const i = $(k); if (i) i.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); if (k === "inp" && $("inp2") && !$("inp2").value) $("inp2").focus(); else submit(); } }); });
+    if ($("inp")) $("inp").focus({ preventScroll: true });
+  }
+  function submit() { const s = steps[si]; if (s.kind === "final") answer([$("inp").value, $("inp2").value]); else if ($("inp")) answer($("inp").value); }
+
+  function say(cls, html) { const f = $("feedback"); f.className = "feedback " + cls; f.innerHTML = html; f.hidden = false; }
+
+  function answer(v) {
+    const s = steps[si]; let right = false, why = null;
+    if (s.kind === "box") {
+      const n = readNum(v); if (isNaN(n)) { say("bad", "Type the coefficient as a whole number, like 4 or −3. The power is already written next to the box."); return; }
+      right = n === s.ans; if (!right && s.why) why = s.why(n);
+    } else if (s.kind === "yn") {
+      right = v === s.ans;
+    } else if (s.kind === "final") {
+      let a, b;
+      try { a = readPoly(v[0]); b = v[1].trim() ? readPoly(v[1]) : { p: [0] }; }
+      catch (e) { say("bad", e === "div" ? "Type the quotient and remainder in separate boxes; no fraction needed." : "I couldn't read that. Use x, numbers, + and −, and ^ for powers, like 2x^2 - 3x + 1."); return; }
+      const okQ = samePoly(a.p, P.q), okR = samePoly(b.p, P.r);
+      right = okQ && okR;
+      if (!right) why = !okQ && okR ? "The remainder is right; check the quotient (the whole row on top)." : okQ && samePoly(b.p, P.r.map((x) => -x)) ? "The quotient is right. The remainder has the wrong sign: copy the last row as it is." : okQ ? "The quotient is right; check the remainder (the last row)." : null;
+    } else {
+      let r; try { r = readPoly(v); } catch (e) { say("bad", "I couldn't read that. Write it as a product of factors, like (2x-1)(x+3)(x-2)."); return; }
+      const eq = samePoly(r.p, P.f), fs = r.f;
+      const irreducible = (g) => { const h = [...g.b].reverse(); while (h.length && Math.abs(h[0]) < 1e-9) h.shift(); return h.length === 3 && !factorQuad(h[0], h[1], h[2]); };
+      const ok = fs && fs.every((g) => g.d <= 1 || (g.d === 2 && irreducible(g))) && (fs.length >= 2 || fs.some((g) => g.e > 1));
+      right = eq && ok;
+      if (!right && eq && !fs) why = "That equals f(x), but it's multiplied out. Write it as a product of factors.";
+      else if (!right && eq) why = "Almost. One of those factors still factors. Break each piece down as far as it goes.";
+      else if (!right) why = "If you multiply that back out, it doesn't give f(x). Check your signs.";
+    }
+    if (s.kind === "box") stats.boxes++;
+    if (right) {
+      if (s.kind === "box") { if (miss === 0) stats.boxesRight++; fillCell(s.cell); }
+      if (miss) clean = false;
+      say("good", `<strong>${miss ? "Got it." : "Correct!"}</strong> ${s.kind === "box" ? "" : s.show}`);
+      log(s, true); showStats(); si++; show(); return;
+    }
+    if (s.kind === "box") stats.boxes--;   // count a box once, when it's settled
+    miss++; clean = false;
+    const inp = $("inp"); if (inp) { inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.select(); }
+    if (s.kind === "yn" || miss >= 2) return reveal(why);
+    say("bad", `<strong>Not quite.</strong> ${why || s.hint}`);
+  }
+
+  function reveal(why) {
+    const s = steps[si]; clean = false;
+    if (s.kind === "box") { stats.boxes++; fillCell(s.cell, true); }
+    say("bad", `<strong>Here's the answer.</strong> ${why ? why + " " : ""}${s.show}`);
+    log(s, false); showStats(); si++; show();
+  }
+
+  function log(s, ok) {
+    if (s.kind === "box") return;
+    const dvT = tPoly(P.d);
+    const ans = s.kind === "final" ? m(`q(x) = ${tPoly(P.q)},\\ \\ r(x) = ${tPoly(P.r)}`) : s.kind === "yn" ? (s.ans ? "Yes" : "No") : m(`f(x) = ${P.full}`);
+    done.push(`<li${ok ? "" : ' style="border-left-color:var(--bad-line)"'}><span class="q">${s.title}</span>${ans}</li>`);
+  }
+
+  function finish() {
+    const dvT = tPoly(P.d), Q = tPoly(P.q), Rt = tPoly(P.r);
+    stats.finished++; if (clean) { stats.perfect++; stats.streak++; } else stats.streak = 0; showStats();
+    P.cells.filter((c) => c.r === 0).forEach((c) => $(c.id).classList.add("hl"));
+    $("prompt").innerHTML = clean ? "Perfect problem!" : "Problem finished";
+    $("instructions").innerHTML = `<span class="eqline">${m(`\\dfrac{${tPoly(P.f)}}{${dvT}} = ${Q}${P.zero ? "" : ` + \\dfrac{${Rt}}{${dvT}}`}`)}</span>`
+      + `<span class="eqline">${m(`f(x) = (${dvT})(${Q})${P.zero ? "" : Rt.startsWith("-") ? (P.r.filter((x) => x !== 0).length > 1 ? ` + (${Rt})` : ` - ${tPoly(P.r.map((x) => -x))}`) : ` + ${Rt}`}`)}</span>`
+      + (P.full && qs().includes("fact") ? `<span class="eqline">${m(`f(x) = ${P.full}`)}</span>` : "");
+    $("answerArea").innerHTML = done.length ? `<ul class="done-list">${done.join("")}</ul>` : "";
+    $("checkBtn").hidden = true; $("hintBtn").hidden = true;
+    $("nextBtn").textContent = "Next problem"; $("nextBtn").focus({ preventScroll: true });
+  }
+
+  // ---------- reference card ----------
+  $("refGrid").innerHTML = `
+    <div><h3>Set up</h3><ol>
+      <li>Write the dividend highest power first.</li>
+      <li>Put a 0 in for every missing power, like ${m("0x^{2}")}. It keeps the columns lined up.</li></ol></div>
+    <div><h3>Repeat until done</h3><ol>
+      <li><strong>Divide</strong> the first term of what's left by the first term of the divisor. Write it on top.</li>
+      <li><strong>Multiply</strong> that term by the whole divisor.</li>
+      <li><strong>Subtract</strong> the whole product (change every sign).</li>
+      <li><strong>Bring down</strong> the next term.</li></ol></div>
+    <div><h3>The answer</h3><ul>
+      <li>Stop when what's left has a lower power than the divisor. That's the remainder.</li>
+      <li>${m("\\dfrac{f(x)}{d(x)} = q(x) + \\dfrac{r(x)}{d(x)}")}</li>
+      <li>Remainder 0 means ${m("d(x)")} is a factor of ${m("f(x)")}.</li></ul></div>`;
+
+  // ---------- settings and buttons ----------
+  const NAMES = { lin1: "x − c", linA: "ax + b", quad1: "x² + bx + c", quadA: "ax² + bx + c" };
+  function settingsNow() { const t = types(); $("settingsNow").textContent = `· ${t.length === 4 ? "all divisors" : t.map((x) => NAMES[x]).join(", ")}`; }
+  document.querySelectorAll('input[name="dv"]').forEach((i) => i.addEventListener("change", () => {
+    if (!document.querySelector('input[name="dv"]:checked')) i.checked = true;   // keep at least one divisor type
+    settingsNow(); newProblem();
+  }));
+  document.querySelectorAll('input[name="qs"]').forEach((i) => i.addEventListener("change", newProblem));
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { perfect: 0, finished: 0, streak: 0, boxesRight: 0, boxes: 0 }); showStats(); });
+  $("checkBtn").addEventListener("click", submit);
+  $("hintBtn").addEventListener("click", () => { const s = steps[si]; if (!s.hint) return; $("hintBox").innerHTML = `<strong>Hint:</strong> ${s.hint}`; $("hintBox").hidden = false; clean = false; if (miss === 0) miss = 1; });
+  $("nextBtn").addEventListener("click", () => { if (steps[si].kind === "end") { newProblem(); return; } reveal(null); });
+  settingsNow(); showStats(); newProblem();
+})();
+</script>
+</body>
+</html>

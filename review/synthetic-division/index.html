@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synthetic Division Practice | Review Tools</title>
+<link rel="stylesheet" href="../../style.css">
+<link rel="stylesheet" href="../tools.css">
+<link rel="stylesheet" href="../katex/katex.min.css">
+<script src="../katex/katex.min.js"></script>
+<script>try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+<script src="../../site.js" defer></script>
+<style>
+/* Synthetic Division Practice: only what this page needs.
+   Everything else comes from ../tools.css. */
+.katex { font-size: 1.1em; }
+.given { display: flex; flex-direction: column; align-items: center; gap: 0.4rem; text-align: center; padding: 0.25rem 0 0.5rem; }
+.given .expr { font-size: clamp(1.2rem, 2.6vw, 1.6rem); overflow-x: auto; overflow-y: hidden; max-width: 100%; padding: 0.4em 0.3em; }
+.given .note { font-size: 0.9rem; color: var(--muted); margin: 0; }
+
+/* The synthetic division board */
+.board-wrap { overflow-x: auto; padding: 1rem 0.25rem 0.5rem; }
+.board { display: grid; width: max-content; margin: 0 auto; column-gap: 0.3rem; grid-auto-rows: 2.6rem; font-family: var(--font-body); font-size: clamp(1.25rem, 2.6vw, 1.7rem); font-variant-numeric: lining-nums tabular-nums; position: relative; }
+.cell { display: flex; align-items: center; justify-content: center; min-width: 2.7em; margin: 4px 0; border-radius: 8px; position: relative; z-index: 2; transition: background-color var(--speed) ease, box-shadow var(--speed) ease; }
+.cell.slot { box-shadow: inset 0 0 0 1.5px var(--border); }
+.cell.cv { color: var(--accent); font-weight: 700; }
+.cell.mid { color: var(--muted); }
+.cell.bot { font-weight: 700; }
+.cell.rem.filled, .cell.rem { box-shadow: inset 0 0 0 2.5px var(--ink); }
+.cell.rev { color: var(--bad-ink); background: var(--bad-bg); }
+.cell.hl { background: var(--highlight); box-shadow: 0 0 0 2px var(--sage); }
+.cell.act { background: var(--highlight); box-shadow: 0 0 0 3px var(--accent); color: var(--accent); font-weight: 700; }
+.cell.qd { background: var(--good-bg); color: var(--good-ink); }
+.cell.lab { font-family: var(--font-heading); font-size: 0.5em; font-weight: 600; color: var(--muted); }
+.cell.lab i { font-family: var(--font-body); font-size: 1.3em; }
+.cell.pop { animation: pop 0.45s ease; }
+@keyframes pop { from { transform: scale(1.5); opacity: 0; } to { transform: none; opacity: 1; } }
+.vbar { grid-column: 1; grid-row: 1 / 3; border-right: 3px solid var(--ink); z-index: 1; }
+.hbar { grid-row: 3; align-self: start; border-top: 3px solid var(--ink); z-index: 1; }
+.moves { display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; margin: 0.75rem 0 0; }
+.moves span { font-family: var(--font-heading); font-size: 0.82rem; font-weight: 600; padding: 0.2rem 0.75rem; border-radius: 999px; border: 1px solid var(--border); color: var(--muted); }
+.moves span.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+
+/* Where you are in the problem */
+.steps { display: flex; flex-wrap: wrap; gap: 0.35rem; margin: 0 0 0.75rem; padding: 0; list-style: none; }
+.steps li { font-family: var(--font-heading); font-size: 0.78rem; font-weight: 600; padding: 0.15rem 0.6rem; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+.steps li.on { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.steps li.done { color: var(--good-ink); background: var(--good-bg); border-color: var(--good-line); }
+
+.prompt { font-size: clamp(1.5rem, 3vw, 2rem); display: block; }
+.prompt .katex { font-size: 0.95em; }
+
+/* Long division walkthrough (after a problem) */
+.long { margin-top: 1.25rem; border-top: 1px solid var(--border); padding-top: 1rem; }
+.long[hidden] { display: none; }
+.long h3 { font-size: 1.05rem; margin: 0 0 0.25rem; }
+.long .sub { color: var(--muted); font-size: 0.92rem; margin: 0 0 0.5rem; }
+.ld-wrap { overflow-x: auto; padding: 0.5rem 0.25rem; }
+.ld { display: grid; width: max-content; margin: 0 auto; column-gap: 0.15rem; grid-auto-rows: 2.1rem; font-family: var(--font-body); font-size: clamp(1.05rem, 2.1vw, 1.3rem); }
+.ld i { font-family: var(--font-body); }
+.ld sup { font-size: 0.65em; line-height: 0; vertical-align: 0.6em; }
+.ld .t { display: flex; align-items: center; justify-content: flex-end; padding: 0 0.3em; white-space: nowrap; border-radius: 6px; opacity: 0; transition: opacity var(--speed) ease, background-color var(--speed) ease; }
+.ld .t.on { opacity: 1; }
+.ld .t.q { color: var(--good-ink); font-weight: 700; }
+.ld .t.p { color: var(--muted); }
+.ld .t.ph { color: var(--muted); font-style: italic; }
+.ld .t.new { background: var(--highlight); box-shadow: 0 0 0 2px var(--sage); }
+.ld .dv { justify-content: flex-end; color: var(--accent); font-weight: 700; padding-right: 0.5em; opacity: 1; }
+.ld .bar { border-top: 2.5px solid var(--ink); align-self: start; z-index: 1; }
+.ld .bar.lead { border-left: 2.5px solid var(--ink); border-top-left-radius: 10px; }
+.ld .rule { border-top: 2px solid var(--ink); align-self: end; opacity: 0; transition: opacity var(--speed) ease; }
+.ld .rule.on { opacity: 1; }
+.ld-say { background: var(--bg); border-left: 4px solid var(--accent); border-radius: 8px; padding: 0.6rem 0.9rem; margin: 0.5rem 0 0; line-height: 1.55; min-height: 3.2em; }
+.ld-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.6rem; justify-content: center; }
+.instructions { color: var(--ink); line-height: 1.55; }
+.instructions .why { color: var(--muted); display: block; margin-top: 0.3rem; }
+.type-input { width: 100%; min-height: 52px; padding: 0.6rem 0.9rem; border-radius: var(--radius); border: 2px solid var(--border-strong); background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 1.2rem; }
+.type-input:focus { outline: none; border-color: var(--accent); }
+.type-input.shake { animation: shake 0.35s; }
+@keyframes shake { 25%, 75% { transform: translateX(-6px); } 50% { transform: translateX(6px); } }
+.type-lead { display: flex; align-items: center; gap: 0.6rem; font-size: 1.2rem; }
+.type-lead .type-input { flex: 1; }
+.preview { min-height: 2.2em; margin: 0.5rem 0 0; font-size: 1.15rem; color: var(--muted); overflow-x: auto; overflow-y: hidden; }
+.type-help { color: var(--muted); font-size: 0.92rem; margin: 0.4rem 0 0; }
+.type-help code { font-family: var(--font-body); font-weight: 700; color: var(--ink); background: var(--highlight); border-radius: 4px; padding: 0 0.3em; }
+.hint-box { margin: 1rem 0 0; padding: 0.75rem 1rem; border-radius: var(--radius); background: var(--highlight); border-left: 5px solid var(--accent); line-height: 1.55; }
+.hint-box[hidden] { display: none; }
+.eqline { display: block; margin: 0.35rem 0; overflow-x: auto; overflow-y: hidden; }
+.done-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+.done-list li { padding: 0.55rem 0.8rem; border-radius: 8px; background: var(--bg); border-left: 4px solid var(--good-line); overflow-x: auto; overflow-y: hidden; }
+.done-list .q { display: block; font-size: 0.88rem; color: var(--muted); }
+
+/* Reference card */
+.ref-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem 1.5rem; }
+.ref-grid h3 { font-size: 0.8rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 0.75rem 0 0.3rem; }
+.ref-grid ol, .ref-grid ul { margin: 0; padding-left: 1.2rem; }
+.ref-grid li { padding: 0.25rem 0; line-height: 1.55; }
+.settings .note { font-size: 0.85rem; color: var(--muted); margin: 0.2rem 0 0; }
+.settings .wide { grid-column: span 2; }
+
+@media (max-width: 900px) {
+  .problem-card { order: 0; }   /* the board comes first, so it stays in view while answering */
+  .ref-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) { .settings .wide { grid-column: auto; } }
+</style>
+</head>
+<body data-page="tool">
+<a class="skip-link" href="#main">Skip to content</a>
+<div id="site-header"></div>
+<main id="main" class="container">
+
+  <div class="tool-head">
+    <div>
+      <p class="breadcrumb"><a href="../index.html">Review Tools</a></p>
+      <h1>Synthetic Division Practice</h1>
+      <p>Divide a polynomial by (x − c) one slot at a time, predict the remainder, and use the answer to factor.</p>
+    </div>
+    <ul class="scores" aria-label="Your score this visit">
+      <li><strong id="sCorrect">0</strong> perfect</li>
+      <li><strong id="sAttempted">0</strong> finished</li>
+      <li><strong id="sStreak">0</strong> in a row</li>
+      <li><strong id="sAccuracy">–</strong> slots right</li>
+    </ul>
+  </div>
+
+  <details class="settings" id="settings">
+    <summary>Practice settings <span class="now" id="settingsNow"></span><span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body">
+      <fieldset class="wide">
+        <legend>Level</legend>
+        <label><input type="radio" name="level" value="0" checked> Easy: cubics, leading coefficient 1, every power present</label>
+        <label><input type="radio" name="level" value="1"> Medium: missing powers (0 placeholders), some up to x⁴</label>
+        <label><input type="radio" name="level" value="2"> Hard: leading coefficient 2 or 3, and fourth-degree polynomials</label>
+      </fieldset>
+      <fieldset class="wide">
+        <legend>Questions besides the slots</legend>
+        <label><input type="checkbox" name="qs" value="predict" checked> Predict the remainder first (Remainder Theorem)</label>
+        <label><input type="checkbox" name="qs" value="quot" checked> Write the quotient</label>
+        <label><input type="checkbox" name="qs" value="factor" checked> Is it a factor? Is c a zero?</label>
+        <label><input type="checkbox" name="qs" value="fact" checked> Fully factored form (when the remainder is 0)</label>
+      </fieldset>
+      <div class="settings-foot"><button type="button" class="link-btn" id="resetBtn">Reset my score</button></div>
+    </div>
+  </details>
+
+  <details class="settings ref" id="ref">
+    <summary>Synthetic division reference card<span class="fold-icon" aria-hidden="true"></span></summary>
+    <div class="settings-body" style="display:block">
+      <div class="ref-grid" id="refGrid"></div>
+    </div>
+  </details>
+
+  <div class="workspace" id="workspace">
+    <section class="card picture-card" aria-label="Problem">
+      <p class="eyebrow">Problem <span id="probNum"></span></p>
+      <div class="given" id="given"></div>
+      <div class="board-wrap"><div class="board" id="board" aria-label="Synthetic division board"></div></div>
+      <div class="moves" id="moves"><span data-p="B">↓ Bring down</span><span data-p="M">× Multiply by c</span><span data-p="A">+ Add</span></div>
+      <div class="long" id="long" hidden>
+        <h3>The same problem as long division</h3>
+        <p class="sub">Same answer, more writing. Step through it and compare with the board above.</p>
+        <div class="ld-wrap"><div class="ld" id="ld"></div></div>
+        <p class="ld-say" id="ldSay" aria-live="polite"></p>
+        <div class="ld-btns">
+          <button type="button" class="btn btn-outline" id="ldBack">Back</button>
+          <button type="button" class="btn btn-primary" id="ldNext">Next step</button>
+          <button type="button" class="btn btn-outline" id="ldAll">Show it all</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card problem-card" aria-label="Your answer">
+      <p class="eyebrow">Your answer</p>
+      <ul class="steps" id="steps"></ul>
+      <h2 class="prompt" id="prompt"></h2>
+      <p class="instructions" id="instructions"></p>
+      <div id="answerArea"></div>
+      <p class="hint-box" id="hintBox" hidden></p>
+      <div class="feedback" id="feedback" role="status" hidden></div>
+      <div class="actions">
+        <button type="button" class="btn btn-primary" id="checkBtn">Check</button>
+        <button type="button" class="btn btn-outline" id="hintBtn">Hint</button>
+        <button type="button" class="btn btn-outline" id="nextBtn">Show this step</button>
+        <button type="button" class="btn btn-outline" id="longBtn" hidden>See it as long division</button>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const m = (t) => katex.renderToString(t, { throwOnError: false });
+  const ri = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const nz = (a, b) => { let v; do v = ri(a, b); while (!v); return v; };
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const gcd = (a, b) => { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; };
+  const num = (v) => (v < 0 ? "−" : "") + Math.abs(v);       // for the board (plain text)
+  const pn = (v) => (v < 0 ? `(${v})` : `${v}`);              // TeX, negatives in parentheses
+
+  // ---------- writing polynomials in TeX (coefficients high to low) ----------
+  const tTerm = (c, d) => { const a = Math.abs(c); return ((a === 1 && d > 0) ? "" : a) + (d === 0 ? "" : d === 1 ? "x" : `x^{${d}}`); };
+  function tPoly(a) {
+    const n = a.length - 1, ts = a.map((c, k) => [c, n - k]).filter(([c]) => c !== 0);
+    if (!ts.length) return "0";
+    return ts.map(([c, d], k) => (k === 0 ? (c < 0 ? "-" : "") : (c < 0 ? " - " : " + ")) + tTerm(c, d)).join("");
+  }
+  const tLin = (a, b) => (b === 0 ? tPoly([a, b]) : `(${tPoly([a, b])})`);
+  const tPow = (d) => (d === 0 ? "\\text{constant}" : d === 1 ? "x" : `x^{${d}}`);
+
+  // ---------- polynomial arithmetic ----------
+  function mul(p, q) { const r = Array(p.length + q.length - 1).fill(0); p.forEach((x, i) => q.forEach((y, j) => (r[i + j] += x * y))); return r; }
+  function synth(a, c) { const bt = [a[0]], mid = [null]; for (let k = 1; k < a.length; k++) { mid.push(bt[k - 1] * c + 0); bt.push(a[k] + mid[k] + 0); } return { bt, mid }; }
+  // A x^2 + B x + C over the integers: { k, f: [[a1, b1], [a2, b2]] } or null
+  function factorQuad(A, B, C) {
+    let k = gcd(gcd(A, B), C) || 1; if (A < 0) k = -k; A /= k; B /= k; C /= k;
+    for (let a1 = 1; a1 <= A; a1++) {
+      if (A % a1) continue; const a2 = A / a1, lim = Math.max(Math.abs(C), 1);
+      for (let b1 = -lim; b1 <= lim; b1++) {
+        if (C !== 0 && (b1 === 0 || C % b1)) continue;
+        if (C === 0 && b1 !== 0) continue;
+        const b2 = C === 0 ? B / a1 : C / b1;
+        if (!Number.isInteger(b2)) continue;
+        if (a1 * b2 + a2 * b1 === B) return { k, f: [[a1, b1], [a2, b2]] };
+      }
+    }
+    return null;
+  }
+
+  // ---------- making a problem ----------
+  function fits(a, c) { const { bt, mid } = synth(a, c); return [...a, ...bt, ...mid.slice(1)].every((v) => Math.abs(v) <= 150); }
+  function gen(L) {
+    const zero = Math.random() < 0.5;     // about half divide evenly
+    for (let tries = 0; tries < 20000; tries++) {
+      let a, c;
+      if (L === 0) {
+        c = nz(-5, 5);
+        const q = zero ? mul([1, -ri(-6, 6)], [1, -ri(-6, 6)]) : [1, ri(-8, 8), ri(-9, 9)];
+        a = mul([1, -c], q); if (!zero) a[3] += nz(-15, 15);
+        if (a.some((v) => v === 0)) continue;
+      } else if (L === 1) {
+        if (zero) {
+          c = nz(-5, 5); a = mul([1, -c], mul([1, -ri(-6, 6)], [1, -ri(-6, 6)]));
+          if (!a.slice(1).some((v) => v === 0) || a.slice(1).every((v) => v === 0)) continue;
+        } else {
+          const n = Math.random() < 0.5 ? 3 : 4; c = nz(n === 4 ? -3 : -4, n === 4 ? 3 : 4);
+          a = [1]; for (let k = 0; k < n; k++) a.push(ri(-9, 9));
+          const zs = a.slice(1).filter((v) => v === 0).length; if (zs < 1 || zs > 2) continue;
+        }
+      } else {
+        if (Math.random() < 0.5) {
+          const A = pick([2, 3]); c = nz(-4, 4); let q;
+          if (zero) { const p = nz(-5, 5); if (gcd(A, p) !== 1) continue; q = mul([A, p], [1, ri(-5, 5)]); }
+          else q = [A, ri(-9, 9), ri(-9, 9)];
+          a = mul([1, -c], q); if (!zero) a[3] += nz(-15, 15);
+        } else {
+          c = nz(-3, 3); a = [pick([1, 2])]; for (let k = 0; k < 4; k++) a.push(ri(-9, 9));
+          if (a.slice(1).filter((v) => v === 0).length > 2) continue;
+        }
+      }
+      if (!fits(a, c)) continue;
+      const { bt, mid } = synth(a, c), n = a.length - 1, R = bt[n], q = bt.slice(0, n);
+      const fact = R === 0 && n === 3 ? factorQuad(q[0], q[1], q[2]) : null;
+      return { L, a, c, n, bt, mid, R, q, fact };
+    }
+  }
+
+  // ---------- reading a typed polynomial: "(x+4)(x-1)" → coefficients ----------
+  function readPoly(src) {
+    const s = src.replace(/[−–—]/g, "-").replace(/[×·∙]/g, "*").replace(/\s+/g, "").replace(/X/g, "x")
+      .replace(/²/g, "^2").replace(/³/g, "^3").replace(/⁴/g, "^4");
+    if (!s) throw "empty";
+    const toks = s.match(/\d+(\.\d+)?|x|[+\-*/^()]/g) || []; if (toks.join("") !== s) throw "chars";
+    let i = 0; const peek = () => toks[i], eat = (t) => (toks[i] === t ? (i++, true) : false);
+    const add = (p, q, sg) => { const r = Array(Math.max(p.length, q.length)).fill(0); p.forEach((v, k) => (r[k] += v)); q.forEach((v, k) => (r[k] += sg * v)); return r; };
+    const ml = (p, q) => { const r = Array(p.length + q.length - 1).fill(0); p.forEach((x, a) => q.forEach((y, b) => (r[a + b] += x * y))); return r; };
+    const deg = (p) => { for (let k = p.length - 1; k >= 0; k--) if (Math.abs(p[k]) > 1e-9) return k; return 0; };
+    function expr() {
+      let neg = false; if (peek() === "-" || peek() === "+") { neg = peek() === "-"; i++; }
+      let t = term(); if (neg) t = { p: t.p.map((v) => -v), f: [{ p: [-1], d: 0 }, ...t.f] };
+      let p = t.p, count = 1;
+      while (peek() === "+" || peek() === "-") { const sg = toks[i++] === "-" ? -1 : 1; p = add(p, term().p, sg); count++; }
+      return { p, f: count === 1 ? t.f : null };
+    }
+    function term() {
+      const f = [unary()]; let p = f[0].p;
+      for (;;) {
+        const t = peek();
+        if (t === "*") { i++; const g = unary(); f.push(g); p = ml(p, g.p); }
+        else if (t === "/") { i++; const g = unary(); if (deg(g.p) > 0) throw "div"; p = p.map((v) => v / g.p[0]); f.push({ p: [1 / g.p[0]], d: 0 }); }
+        else if (t === "x" || t === "(" || (t && /^\d/.test(t) && /[x)]/.test(toks[i - 1]))) { const g = power(); f.push(g); p = ml(p, g.p); }
+        else break;
+      }
+      return { p, f };
+    }
+    function unary() { if (eat("-")) { const g = unary(); return { p: g.p.map((v) => -v), d: g.d, e: g.e }; } if (eat("+")) return unary(); return power(); }
+    function power() {
+      let a; const t = toks[i];
+      if (t === "x") { i++; a = { p: [0, 1], d: 1 }; }
+      else if (t && /^\d/.test(t)) { i++; a = { p: [+t], d: 0 }; }
+      else if (eat("(")) { const e = expr(); if (!eat(")")) throw "paren"; a = { p: e.p, d: deg(e.p) }; }
+      else throw "syntax";
+      if (eat("^")) { const e = toks[i++]; if (!/^\d+$/.test(e || "")) throw "pow"; let r = [1]; for (let k = 0; k < +e; k++) r = ml(r, a.p); a = { p: r, d: a.d, e: +e }; }
+      return a;
+    }
+    const out = expr(); if (i < toks.length) throw "syntax";
+    return out;
+  }
+  function samePoly(lowHigh, highLow) {
+    const t = [...highLow].reverse(), n = Math.max(lowHigh.length, t.length);
+    for (let k = 0; k < n; k++) if (Math.abs((lowHigh[k] || 0) - (t[k] || 0)) > 1e-9) return false;
+    return true;
+  }
+  // typed text → TeX, for the live preview under the box
+  const previewTex = (s) => s.replace(/[−–—]/g, "-").replace(/\*/g, "\\cdot ").replace(/\^\s*(\d+)/g, "^{$1}");
+  const readNum = (v) => { const t = String(v).replace(/[−–—]/g, "-").replace(/\s/g, ""); return /^[+-]?\d+$/.test(t) ? +t : NaN; };
+
+  // ---------- state ----------
+  const stats = { perfect: 0, finished: 0, streak: 0, slotsRight: 0, slots: 0 };
+  let P, steps, si, miss, clean, probCount = 0, done = [];
+  const qs = () => [...document.querySelectorAll('input[name="qs"]:checked')].map((b) => b.value);
+  const level = () => +document.querySelector('input[name="level"]:checked').value;
+  const cid = (r, k) => `c${r}_${k}`;
+
+  function showStats() {
+    $("sCorrect").textContent = stats.perfect; $("sAttempted").textContent = stats.finished;
+    $("sStreak").textContent = stats.streak;
+    $("sAccuracy").textContent = stats.slots ? Math.round((100 * stats.slotsRight) / stats.slots) + "%" : "–";
+  }
+
+  // ---------- the board ----------
+  function buildBoard() {
+    const b = $("board"), n = P.n; b.innerHTML = "";
+    b.style.gridTemplateColumns = `auto repeat(${n + 1}, auto)`;
+    let h = `<div class="vbar"></div><div class="hbar" style="grid-column:2 / span ${n + 1}"></div>`;
+    const cell = (id, r, col, cls) => (h += `<div class="cell ${cls}" id="${id}" style="grid-row:${r + 1};grid-column:${col + 1}"></div>`);
+    cell("cc", 0, 0, "cv slot");
+    for (let k = 0; k <= n; k++) {
+      cell(cid(0, k), 0, k + 1, "slot");
+      if (k) cell(cid(1, k), 1, k + 1, "mid slot");
+      cell(cid(2, k), 2, k + 1, "bot slot" + (k === n ? " rem" : ""));
+    }
+    for (let k = 0; k <= n; k++) cell("L" + k, 3, k + 1, "lab");
+    b.innerHTML = h;
+  }
+  function fillCell(id, v, wrong) {
+    const e = $(id); e.textContent = num(v); e.classList.remove("slot", "act");
+    if (wrong) e.classList.add("rev");
+    e.classList.remove("pop"); void e.offsetWidth; e.classList.add("pop");
+  }
+
+  // ---------- the steps for one problem ----------
+  function plan() {
+    const { a, c, n, bt, mid, R, q } = P, S = [], on = qs();
+    const dv = tPoly([1, -c]), fx = tPoly(a);
+    S.push({ tag: "c", kind: "slot", cell: "cc", ans: c, title: "Find c",
+      ask: `What number goes in the box on the left of the board?`,
+      hint: `Set the divisor equal to 0 and solve: ${m(dv + " = 0")}. Watch the sign.`,
+      show: `${m(dv + " = 0")} gives ${m("x = " + c)}, so ${m("c = " + c)}.`,
+      why: (v) => (v === -c && c !== 0 ? "That's the number in the divisor. You need the number that makes the divisor 0, so flip the sign." : null) });
+    if (on.includes("predict")) {
+      const calc = a.map((v, k) => [v, n - k]).filter(([v]) => v !== 0).map(([v, d], k) => {
+        const co = d === 0 ? Math.abs(v) : (Math.abs(v) === 1 ? "" : Math.abs(v)), t = d === 0 ? "" : `(${c})${d > 1 ? `^{${d}}` : ""}`;
+        return (k === 0 ? (v < 0 ? "-" : "") : (v < 0 ? " - " : " + ")) + co + t;
+      }).join("");
+      S.push({ tag: "predict", kind: "num", ans: R, title: "Predict the remainder",
+        ask: `Before you divide, use the <strong>Remainder Theorem</strong>: dividing by ${m(dv)} leaves ${m(`f(${c})`)}. What will the remainder be?`,
+        hint: `Plug ${m("x = " + c)} into ${m("f(x) = " + fx)}. Put negative numbers in parentheses before raising them to a power.`,
+        show: `<span class="eqline">${m(`f(${c}) = ${calc} = ${R}`)}</span>Now see if the division agrees.` });
+    }
+    a.forEach((v, k) => {
+      const d = n - k;
+      S.push({ tag: "coef", kind: "slot", cell: cid(0, k), ans: v, title: `Coefficient ${k + 1} of ${n + 1}`,
+        ask: `Write the coefficients of ${m("f(x)")} across the top, highest power first. What goes in the ${m(tPow(d))} spot?`,
+        hint: v === 0 ? `Look for an ${m(tPow(d))} term in ${m(fx)}. If there isn't one, what number holds its place?` : `What number is in front of the ${m(tPow(d))} term? Keep its sign.`,
+        show: v === 0 ? `There's no ${m(tPow(d))} term, so write a 0 to hold its place. Skip it and every column shifts.` : `The ${m(tPow(d))} term is ${m(tTerm(v, d) === "" ? String(v) : (v < 0 ? "-" : "") + tTerm(v, d))}, so write ${m(String(v))}.`,
+        why: (x) => (v === 0 && x !== 0 ? "There's no term with that power, so it needs a 0." : x === -v && v !== 0 ? "Check the sign. The sign in front of the term goes with it." : null) });
+    });
+    S.push({ tag: "div", kind: "slot", cell: cid(2, 0), ans: bt[0], move: "B", hl: [cid(0, 0)], title: "Bring down",
+      ask: `What number goes first in the bottom row?`,
+      hint: `The first coefficient drops straight down, unchanged.`,
+      show: `Bring down the first coefficient: ${m(String(bt[0]))}.` });
+    for (let k = 1; k <= n; k++) {
+      const last = k === n;
+      S.push({ tag: "div", kind: "slot", cell: cid(1, k), ans: mid[k], move: "M", hl: [cid(2, k - 1), "cc"], title: "Multiply",
+        ask: `Multiply the newest bottom number by ${m("c")}. What goes in the middle row of the next column?`,
+        hint: `Multiply the two highlighted numbers: ${m(`${pn(bt[k - 1])} \\times ${pn(c)}`)}.`,
+        show: `<span class="eqline">${m(`${pn(bt[k - 1])} \\times ${pn(c)} = ${mid[k]}`)}</span>`,
+        why: (v) => (v === -mid[k] && v !== 0 ? "The sign is off. Negative times negative is positive; negative times positive is negative." : null) });
+      S.push({ tag: "div", kind: "slot", cell: cid(2, k), ans: bt[k], move: "A", hl: [cid(0, k), cid(1, k)], title: last ? "Add (last column)" : "Add",
+        ask: `Add down the column. What goes in the bottom row?${last ? " This number is the <strong>remainder</strong>." : ""}`,
+        hint: `Add the two highlighted numbers: ${m(`${a[k]} + ${pn(mid[k])}`)}.`,
+        show: `<span class="eqline">${m(`${a[k]} + ${pn(mid[k])} = ${bt[k]}`)}</span>`,
+        why: (v) => (v === a[k] - mid[k] && mid[k] !== 0 ? "Looks like you subtracted. In synthetic division you always add. Using c already took care of the subtraction." : null) });
+    }
+    const Q = tPoly(q);
+    if (on.includes("quot")) S.push({ tag: "quot", kind: "poly", ans: q, title: "Write the quotient",
+      ask: () => `The remainder is ${m(String(R))}${P.pred === R ? ", just like you predicted." : "."} Now turn the bottom row (everything but the remainder) into a polynomial.`,
+      ph: "x^2 - 5x - 6", help: "Type powers with <code>^</code>, like <code>2x^2 - 3x + 1</code>.",
+      hint: `The bottom numbers ${q.join(", ")} are coefficients. Start <strong>one power lower</strong> than ${m("f(x)")}: the first one goes with ${m(tPow(n - 1))}.`,
+      show: `<span class="eqline">${m(`${q.join(",\\ ")} \\;\\rightarrow\\; ${Q}`)}</span>` });
+    if (on.includes("factor")) {
+      S.push({ tag: "zero", kind: "yn", ans: R === 0, title: `Is ${m(dv)} a factor?`,
+        ask: `Is ${m(dv)} a factor of ${m("f(x)")}? Use the remainder to decide.`,
+        hint: "A factor divides in evenly. What was the remainder?",
+        show: R === 0 ? `Yes. The remainder is 0, so ${m(dv)} divides in evenly. That makes it a factor.` : `No. The remainder is ${m(String(R))}, not 0, so ${m(dv)} doesn't divide in evenly.` });
+      S.push({ tag: "zero", kind: "yn", ans: R === 0, title: `Is ${m("x = " + c)} a zero?`,
+        ask: `Is ${m("x = " + c)} a zero of ${m("f(x)")}? A zero is where the graph crosses or touches the ${m("x")}-axis.`,
+        hint: `${m("c")} is a zero exactly when ${m("f(c) = 0")}, and ${m("f(c)")} is the remainder.`,
+        show: R === 0 ? `Yes. ${m(`f(${c}) = 0`)}, so the graph meets the ${m("x")}-axis at ${m("x = " + c)}.` : `No. ${m(`f(${c}) = ${R}`)}, so at ${m("x = " + c)} the graph is at height ${m(String(R))}, not on the axis.` });
+    }
+    if (P.fact && on.includes("fact")) {
+      const { k, f } = P.fact, ks = k === 1 ? "" : k === -1 ? "-" : String(k);
+      const parts = [tLin(1, -c), ...f.map(([x, y]) => tLin(x, y))], cnt = {};
+      parts.forEach((t) => (cnt[t] = (cnt[t] || 0) + 1));
+      P.full = ks + Object.entries(cnt).sort((u, v) => (u[0].startsWith("(") ? 1 : 0) - (v[0].startsWith("(") ? 1 : 0)).map(([t, e]) => (e > 1 ? `${t.startsWith("(") ? t : `(${t})`}^{${e}}` : t)).join("");
+      S.push({ tag: "fact", kind: "fact", title: "Fully factored form",
+        ask: `Since ${m(dv)} is a factor, ${m(`f(x) = ${tLin(1, -c)}(${Q})`)}. Factor the quotient and write ${m("f(x)")} completely factored.`,
+        ph: "(x + 4)(x + 1)(x - 6)", help: "Write it as a product, like <code>(x+4)(x+1)(x-6)</code> or <code>2(x-1)(3x+2)</code>.",
+        hint: `Factor ${m(Q)} first${q[0] !== 1 ? " (the leading coefficient isn't 1, so check your factor pairs carefully)" : ""}. Then put ${m(tLin(1, -c))} in front.`,
+        show: `<span class="eqline">${m("f(x) = " + P.full)}</span>` });
+    }
+    S.push({ tag: "end", kind: "end" });
+    return S;
+  }
+
+  const TAGS = [["c", "Find c"], ["predict", "Predict"], ["coef", "Coefficients"], ["div", "Divide"], ["quot", "Quotient"], ["zero", "Factor?"], ["fact", "Factored form"]];
+  function drawSteps() {
+    const cur = steps[si].tag, have = new Set(steps.map((s) => s.tag));
+    if (cur !== "fact" && cur !== "end") have.delete("fact");   // don't give away the factor question early
+    const order = TAGS.filter(([t]) => have.has(t)), ci = order.findIndex(([t]) => t === cur);
+    $("steps").innerHTML = order.map(([t, l], k) => {
+      const isDone = cur === "end" || k < ci;
+      return `<li class="${t === cur ? "on" : isDone ? "done" : ""}">${isDone ? "✓ " : ""}${l}</li>`;
+    }).join("");
+  }
+
+  // ---------- running a problem ----------
+  function newProblem() {
+    P = gen(level()); P.pred = null; steps = plan(); si = 0; clean = true; done = [];
+    probCount++; $("probNum").textContent = probCount;
+    $("given").innerHTML = `<div class="expr">${m(`(${tPoly(P.a)}) \\div (${tPoly([1, -P.c])})`)}</div>`;
+    buildBoard(); $("feedback").hidden = true; $("long").hidden = true; $("longBtn").hidden = true; show();
+  }
+
+  function show() {
+    const s = steps[si]; miss = 0; drawSteps();
+    document.querySelectorAll(".cell").forEach((e) => e.classList.remove("hl", "act"));
+    document.querySelectorAll("#moves span").forEach((e) => e.classList.toggle("on", e.dataset.p === s.move));
+    $("hintBox").hidden = true;
+    if (s.kind === "end") return finish();
+    (s.hl || []).forEach((id) => $(id).classList.add("hl"));
+    $("prompt").innerHTML = s.title;
+    $("instructions").innerHTML = typeof s.ask === "function" ? s.ask() : s.ask;
+    $("checkBtn").hidden = s.kind === "yn"; $("hintBtn").hidden = false;
+    $("nextBtn").textContent = "Show this step";
+    const area = $("answerArea");
+    if (s.kind === "slot") {
+      const e = $(s.cell); e.classList.add("act"); e.textContent = "?";
+      area.innerHTML = `<div class="type-lead"><label for="inp">Number for the ${m("?")} slot</label><input class="type-input" id="inp" autocomplete="off" inputmode="text" style="max-width:9rem"></div>`;
+    } else if (s.kind === "num") {
+      area.innerHTML = `<div class="type-lead">${m(`f(${P.c}) =`)}<input class="type-input" id="inp" autocomplete="off" style="max-width:9rem" aria-label="Remainder"></div>`;
+    } else if (s.kind === "poly" || s.kind === "fact") {
+      area.innerHTML = `<div class="type-lead">${m(s.kind === "fact" ? "f(x) =" : "q(x) =")}<input class="type-input" id="inp" autocomplete="off" spellcheck="false" placeholder="${s.ph}" aria-label="Your answer"></div>
+        <p class="preview" id="preview" aria-hidden="true"></p><p class="type-help">${s.help}</p>`;
+      $("inp").addEventListener("input", (e) => { const v = e.target.value.trim(); $("preview").innerHTML = v ? m(previewTex(v)) : ""; });
+    } else if (s.kind === "yn") {
+      area.innerHTML = `<div class="choices"><button type="button" class="choice" data-yn="1">Yes</button><button type="button" class="choice" data-yn="0">No</button></div>`;
+      area.querySelectorAll("[data-yn]").forEach((b) => b.addEventListener("click", () => answer(b.dataset.yn === "1", b)));
+    }
+    const inp = $("inp");
+    if (inp) { inp.focus({ preventScroll: true }); inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); answer(inp.value); } }); }
+  }
+
+  function say(cls, html) { const f = $("feedback"); f.className = "feedback " + cls; f.innerHTML = html; f.hidden = false; }
+
+  function answer(v, btn) {
+    const s = steps[si]; let right = false, why = null;
+    if (s.kind === "slot" || s.kind === "num") {
+      const n = readNum(v); if (isNaN(n)) { say("bad", "Type a whole number, like 7 or −3."); return; }
+      right = n === s.ans; if (!right && s.why) why = s.why(n);
+      if (s.tag === "predict") P.pred = right ? n : null;
+    } else if (s.kind === "yn") {
+      right = v === s.ans;
+    } else {
+      let r; try { r = readPoly(v); } catch (e) { say("bad", e === "div" ? "Leave off the remainder fraction. Just the polynomial part." : "I couldn't read that. Use x, numbers, + and −, parentheses, and ^ for powers, like 2x^2 - 3x + 1."); return; }
+      if (s.kind === "poly") {
+        right = samePoly(r.p, s.ans);
+        if (!right && samePoly(r.p, P.a.slice(0, -1))) why = "Those are the top-row numbers. Use the bottom row.";
+        else if (!right && samePoly(r.p, [...s.ans, 0])) why = "Right numbers, but the powers are one too high. The quotient starts one power lower than f(x).";
+      } else {
+        const eq = samePoly(r.p, P.a), fs = r.f;
+        const linear = fs && fs.every((g) => g.d <= 1) && (fs.length >= 2 || fs.some((g) => g.e > 1));
+        right = eq && linear;
+        if (!right && eq && !fs) why = "That equals f(x), but it's multiplied out. Write it as a product of factors.";
+        else if (!right && eq) why = "Almost. One of those factors still factors. Break every piece down to the form (ax + b).";
+        else if (!right) why = "If you multiply that back out, it doesn't give f(x). Check your signs.";
+      }
+    }
+    if (s.kind === "slot") stats.slots++;
+    if (right) {
+      if (s.kind === "slot") { if (miss === 0) stats.slotsRight++; fillCell(s.cell, s.ans); }
+      if (miss) clean = false;
+      say("good", `<strong>${miss ? "Got it." : "Correct!"}</strong> ${s.kind === "slot" ? "" : s.show}`);
+      log(s, true); showStats(); si++; show(); return;
+    }
+    if (s.kind === "slot") stats.slots--;   // only count a slot once, when it's settled
+    miss++; clean = false;
+    const inp = $("inp"); if (inp) { inp.classList.remove("shake"); void inp.offsetWidth; inp.classList.add("shake"); inp.select(); }
+    if (s.kind === "yn" || miss >= 2) return reveal(why);
+    say("bad", `<strong>Not quite.</strong> ${why || s.hint}`);
+  }
+
+  function reveal(why) {
+    const s = steps[si]; clean = false;
+    if (s.kind === "slot") { stats.slots++; fillCell(s.cell, s.ans, true); }
+    if (s.tag === "predict") P.pred = null;
+    say("bad", `<strong>Here's the answer.</strong> ${why ? why + " " : ""}${s.show}`);
+    log(s, false); showStats(); si++; show();
+  }
+
+  function log(s, ok) {
+    if (s.kind === "slot") return;
+    const ans = s.kind === "num" ? m(`f(${P.c}) = ${P.R}`) : s.kind === "yn" ? (s.ans ? "Yes" : "No")
+      : s.kind === "poly" ? m(`q(x) = ${tPoly(P.q)}`) : m(`f(x) = ${P.full}`);
+    done.push(`<li${ok ? "" : ' style="border-left-color:var(--bad-line)"'}><span class="q">${s.title}</span>${ans}</li>`);
+  }
+
+  function finish() {
+    const { R, c, a, q, n } = P, dv = tPoly([1, -c]), Q = tPoly(q);
+    for (let k = 0; k <= n; k++) { const d = n - 1 - k; $("L" + k).innerHTML = k === n ? "remainder" : d === 0 ? "constant" : d === 1 ? "<i>x</i>" : `<i>x</i><sup>${d}</sup>`; }
+    for (let k = 0; k < n; k++) $(cid(2, k)).classList.add("qd");
+    stats.finished++; if (clean) { stats.perfect++; stats.streak++; } else stats.streak = 0; showStats();
+    const rp = R === 0 ? "" : ` ${R < 0 ? "-" : "+"} \\frac{${Math.abs(R)}}{${dv}}`;
+    $("prompt").innerHTML = clean ? "Perfect problem!" : "Problem finished";
+    $("instructions").innerHTML = `<span class="eqline">${m(`\\dfrac{${tPoly(a)}}{${dv}} = ${Q}${rp}`)}</span>`
+      + `<span class="eqline">${m(`f(x) = (${dv})(${Q})${R === 0 ? "" : ` ${R < 0 ? "-" : "+"} ${Math.abs(R)}`}`)}</span>`
+      + (P.full && qs().includes("fact") ? `<span class="eqline">${m(`f(x) = ${P.full}`)}</span>` : "")
+      + (R === 0 && n === 4 ? `<span class="why">The quotient is a cubic. Factoring it would take another round of synthetic division.</span>` : "");
+    $("answerArea").innerHTML = done.length ? `<ul class="done-list">${done.join("")}</ul>` : "";
+    $("checkBtn").hidden = true; $("hintBtn").hidden = true;
+    $("nextBtn").textContent = "Next problem"; $("nextBtn").focus({ preventScroll: true });
+    $("longBtn").hidden = false;
+  }
+
+  // ---------- long division walkthrough ----------
+  // Divisor is always x - c, so each quotient term is just the leading coefficient of what's left.
+  const hx = (d) => (d === 0 ? "" : d === 1 ? "<i>x</i>" : `<i>x</i><sup>${d}</sup>`);
+  const hTerm = (c, d, first) => {
+    const a = Math.abs(c), body = (a === 1 && d > 0 ? "" : a) + hx(d);
+    return first ? (c < 0 ? "−" : "") + body : (c < 0 ? "−&nbsp;" : "+&nbsp;") + body;
+  };
+  const hPoly = (a) => { const n = a.length - 1; return a.map((v, k) => [v, n - k]).filter(([v]) => v !== 0).map(([v, d], k) => hTerm(v, d, k === 0)).join(" ") || "0"; };
+  let LD = null;
+  function buildLong() {
+    const { a, c, n } = P, cells = [], rules = [], say = [];
+    const T = (r, col, html, cls, at) => cells.push({ r, col, html, cls, at });
+    const dvH = hPoly([1, -c]);
+    a.forEach((v, k) => T(1, k, hTerm(v, n - k, k === 0), v === 0 ? "ph" : "", 0));
+    say.push(`Set up: ${dvH} goes outside, ${hPoly(a)} inside.${a.some((v) => v === 0) ? " Missing powers get a 0 placeholder, just like the 0s in synthetic division." : ""}`);
+    let rem = a.slice(), row = 1;
+    for (let i = 0; i < n; i++) {
+      const lead = rem[i], d = n - i, qd = d - 1, prod = [lead, lead * -c + 0], last = i === n - 1;
+      let s = say.length;
+      T(0, i + 1, hTerm(lead, qd, i === 0), "q", s);
+      say.push(`<b>Divide.</b> ${hTerm(lead, d, true)} ÷ <i>x</i> = <b>${hTerm(lead, qd, true)}</b>. Write it on top, over the ${hx(qd) || "constant"} column.`);
+      s = say.length; const pr = row + 1;
+      T(pr, i, "−(" + hTerm(prod[0], d, true), "p", s); T(pr, i + 1, hTerm(prod[1], qd, false) + ")", "p", s);
+      say.push(`<b>Multiply.</b> ${hTerm(lead, qd, true)}(${dvH}) = ${hTerm(prod[0], d, true)} ${hTerm(prod[1], qd, false)}. Write it underneath, ready to subtract.`);
+      s = say.length; const dr = row + 2; rules.push({ r: pr, c0: i, c1: i + 1, at: s });
+      const top = rem[i + 1], nv = top - prod[1] + 0; rem[i + 1] = nv;
+      T(dr, i + 1, hTerm(nv, qd, true), "", s);
+      say.push(`<b>Subtract.</b> The ${hx(d)} terms cancel, and ${hTerm(top, qd, true)} − (${hTerm(prod[1], qd, true)}) = <b>${hTerm(nv, qd, true)}</b>.${last ? ` Nothing left to bring down, so <b>${nv}</b> is the remainder.` : ""}<br><span style="color:var(--muted)">In synthetic division you added ${prod[1] === 0 ? 0 : -prod[1]} instead. Using <i>c</i> = ${num(c)} flips the sign, so subtracting becomes adding.</span>`);
+      if (!last) {
+        s = say.length; T(dr, i + 2, hTerm(a[i + 2], qd - 1, false), a[i + 2] === 0 ? "ph" : "", s);
+        say.push(`<b>Bring down</b> the next term, ${hTerm(a[i + 2], qd - 1, true)}. Now repeat with ${hTerm(nv, qd, true)} ${hTerm(a[i + 2], qd - 1, false)}.`);
+      }
+      row = dr;
+    }
+    const R = rem[n], qH = hPoly(P.q);
+    say.push(`<b>Done.</b> Quotient <b>${qH}</b>, remainder <b>${R}</b>: the same answer as the synthetic division board. The quotient on top has the same numbers as the bottom row (${P.q.map(num).join(", ")}).`);
+    const g = $("ld");
+    g.style.gridTemplateColumns = `auto repeat(${n + 1}, auto)`;
+    let h = `<div class="t dv on" style="grid-row:2;grid-column:1"><span>${dvH}</span></div><div class="bar lead" style="grid-row:2;grid-column:2 / span ${n + 1}"></div>`;
+    rules.forEach((r, k) => (h += `<div class="rule" data-at="${r.at}" style="grid-row:${r.r + 1};grid-column:${r.c0 + 2} / span ${r.c1 - r.c0 + 1}"></div>`));
+    cells.forEach((t) => (h += `<div class="t ${t.cls}" data-at="${t.at}" style="grid-row:${t.r + 1};grid-column:${t.col + 2}"><span>${t.html}</span></div>`));
+    g.innerHTML = h;
+    LD = { step: 0, say };
+    ldShow();
+  }
+  function ldShow() {
+    const k = LD.step;
+    $("ld").querySelectorAll("[data-at]").forEach((e) => { const at = +e.dataset.at; e.classList.toggle("on", at <= k); e.classList.toggle("new", at === k && k > 0 && e.classList.contains("t")); });
+    $("ldSay").innerHTML = LD.say[k];
+    $("ldNext").disabled = k >= LD.say.length - 1; $("ldBack").disabled = k === 0; $("ldAll").disabled = k >= LD.say.length - 1;
+  }
+  $("ldNext").addEventListener("click", () => { if (LD.step < LD.say.length - 1) { LD.step++; ldShow(); } });
+  $("ldBack").addEventListener("click", () => { if (LD.step > 0) { LD.step--; ldShow(); } });
+  $("ldAll").addEventListener("click", () => { LD.step = LD.say.length - 1; ldShow(); });
+  $("longBtn").addEventListener("click", () => {
+    const box = $("long"); if (box.hidden) { buildLong(); box.hidden = false; }
+    $("longBtn").hidden = true; box.scrollIntoView({ behavior: "smooth", block: "nearest" }); $("ldNext").focus({ preventScroll: true });
+  });
+
+  // ---------- reference card ----------
+  $("refGrid").innerHTML = `
+    <div><h3>The setup</h3><ol>
+      <li>Find ${m("c")}: set the divisor ${m("x - c")} equal to 0. For ${m("x + 4")}, ${m("c = -4")}.</li>
+      <li>Write the coefficients, highest power first. Use 0 for any missing power.</li></ol></div>
+    <div><h3>The moves</h3><ol>
+      <li>Bring down the first coefficient.</li>
+      <li>Multiply the newest bottom number by ${m("c")}; write it in the next column.</li>
+      <li>Add down the column. Repeat to the end.</li></ol></div>
+    <div><h3>Reading the answer</h3><ul>
+      <li>Bottom row = the quotient, one power lower than ${m("f(x)")}. Last number = remainder.</li>
+      <li>Remainder Theorem: the remainder is ${m("f(c)")}.</li>
+      <li>Factor Theorem: remainder 0 means ${m("x - c")} is a factor and ${m("c")} is a zero.</li></ul></div>`;
+
+  // ---------- settings and buttons ----------
+  const LV = ["Easy", "Medium", "Hard"];
+  function settingsNow() { const n = qs().length; $("settingsNow").textContent = `· ${LV[level()]} · ${n === 4 ? "all questions" : n === 0 ? "slots only" : n + " extra question" + (n === 1 ? "" : "s")}`; }
+  document.querySelectorAll('#settings input').forEach((i) => i.addEventListener("change", () => { settingsNow(); newProblem(); }));
+  $("resetBtn").addEventListener("click", () => { Object.assign(stats, { perfect: 0, finished: 0, streak: 0, slotsRight: 0, slots: 0 }); showStats(); });
+  $("checkBtn").addEventListener("click", () => { const i = $("inp"); if (i) answer(i.value); });
+  $("hintBtn").addEventListener("click", () => { const s = steps[si]; if (!s.hint) return; $("hintBox").innerHTML = `<strong>Hint:</strong> ${s.hint}`; $("hintBox").hidden = false; clean = false; if (miss === 0) miss = 1; });
+  $("nextBtn").addEventListener("click", () => { if (steps[si].kind === "end") { newProblem(); return; } reveal(null); });
+  settingsNow(); showStats(); newProblem();
+})();
+</script>
+</body>
+</html>
