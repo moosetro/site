@@ -45,8 +45,19 @@ const SITE = {
           { id: "6-5-rolling", num: "6.5", title: "Rolling" },
           { id: "6-6-orbiting-satellites", num: "6.6", title: "Motion of Orbiting Satellites" },
         ] },
-        { n: 7, title: "Oscillations", lessons: [] },
-        { n: 8, title: "Fluids", lessons: [] },
+        { n: 7, title: "Oscillations", lessons: [
+          { id: "7-1-defining-shm", num: "7.1", title: "Defining Simple Harmonic Motion" },
+          { id: "7-2-frequency-and-period-of-shm", num: "7.2", title: "Frequency and Period of SHM" },
+          { id: "7-3-representing-and-analyzing-shm", num: "7.3", title: "Representing and Analyzing SHM" },
+          { id: "7-4-energy-of-simple-harmonic-oscillators", num: "7.4", title: "Energy of Simple Harmonic Oscillators" },
+        ] },
+        { n: 8, title: "Fluids", lessons: [
+          { id: "8-1-internal-structure-and-density", num: "8.1", title: "Internal Structure and Density" },
+          { id: "8-2-pressure", num: "8.2", title: "Pressure" },
+          { id: "8-3-fluids-and-newtons-laws", num: "8.3", title: "Fluids and Newton’s Laws" },
+          { id: "8-4-flow-and-continuity", num: "8.4", title: "Flow Rate and Continuity" },
+          { id: "8-4-bernoulli", num: "8.4", title: "Bernoulli’s Equation" },
+        ] },
       ],
     },
     { id: "ap-calc", name: "AP Calculus AB / BC", color: "--calc", units: [
