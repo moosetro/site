@@ -17,7 +17,11 @@ const SITE = {
       id: "ap-physics-1", name: "AP Physics 1", color: "--physics",
       units: [
         { n: 1, title: "Kinematics", lessons: [] },
-        { n: 2, title: "Force and Translational Dynamics", lessons: [] },
+        { n: 2, title: "Force and Translational Dynamics", lessons: [
+          { id: "2-6-gravitational-force", num: "2.6", title: "Gravitational Force" },
+          { id: "2-9-centripetal-acceleration", num: "2.9", title: "Circular Motion: Centripetal Acceleration" },
+          { id: "2-9-circular-forces", num: "2.9", title: "Circular Motion: Forces" },
+        ] },
         { n: 3, title: "Work, Energy, and Power", lessons: [] },
         { n: 4, title: "Linear Momentum", lessons: [
           { id: "4-1-momentum", num: "4.1", title: "Linear Momentum" },
@@ -25,7 +29,14 @@ const SITE = {
           { id: "4-3-conservation", num: "4.3", title: "Conservation of Linear Momentum" },
           { id: "4-4-collisions", num: "4.4", title: "Elastic and Inelastic Collisions" },
         ] },
-        { n: 5, title: "Torque and Rotational Dynamics", lessons: [] },
+        { n: 5, title: "Torque and Rotational Dynamics", lessons: [
+          { id: "5-1-rotational-kinematics", num: "5.1", title: "Rotational Kinematics" },
+          { id: "5-2-linear-and-rotational", num: "5.2", title: "Connecting Linear and Rotational Motion" },
+          { id: "5-3-torque", num: "5.3", title: "Torque" },
+          { id: "5-4-rotational-inertia", num: "5.4", title: "Rotational Inertia" },
+          { id: "5-5-rotational-equilibrium", num: "5.5", title: "Rotational Equilibrium and Newton’s First Law in Rotational Form" },
+          { id: "5-6-newtons-second-law-rotational", num: "5.6", title: "Newton’s Second Law in Rotational Form" },
+        ] },
         { n: 6, title: "Energy and Momentum of Rotating Systems", lessons: [] },
         { n: 7, title: "Oscillations", lessons: [] },
         { n: 8, title: "Fluids", lessons: [] },
