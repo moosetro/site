@@ -875,5 +875,36 @@ addEventListener('keydown',e=>{
 addEventListener('resize',fit);
 fit(); goSlide(0,0);
 </script>
+<script>
+/* Draws every square root sign so its bar covers all of what's inside.
+   Write √x, √12, or √(x + 5); the parentheses are dropped. A <sup class="ri"> just before the sign is the index. */
+(()=>{
+const st=document.createElement('style');
+st.textContent='.sqrtbox{position:relative;display:inline-block;padding-left:.66em;line-height:1.05;white-space:nowrap;font-family:inherit}.sqrtbox>svg{position:absolute;left:0;top:0;width:.68em;height:100%;fill:currentColor}.sqrtbox>.sqrtin{display:inline-block;border-top:.055em solid currentColor;padding:.07em .08em 0 .05em}sup.ri{font-size:.68em;line-height:1;position:relative;z-index:1;margin-right:-.42em;top:-.1em;vertical-align:.62em}';
+document.head.appendChild(st);
+const SV='<svg viewBox="0 0 68 100" preserveAspectRatio="none" role="img" aria-label="square root of"><path d="M2 62L17 53L35 83L60 0H68V5.5H65L37 100H31L12 63L5 67Z"/></svg>';
+function one(t){
+  if(!t.parentElement)return false;
+  const sv=t.parentElement.closest('svg');   // labels drawn as svg text
+  if(sv&&t.parentElement.closest('text')){const m=t.data.match(/^(.*?√)(\d+)(.*)$/s);if(!m)return false;const e=document.createElementNS('http://www.w3.org/2000/svg','tspan');e.setAttribute('text-decoration','overline');e.textContent=m[2];t.data=m[1];t.after(e);e.after(m[3]);return true;}
+  const s=t.data,k=s.indexOf('√');if(k<0||t.parentElement.closest('svg,script,style,title,option'))return false;
+  const rest=s.slice(k+1),inn=document.createElement('span');inn.className='sqrtin';let tail=null,take=[],m;
+  if(rest[0]==='('){
+    let d=0,end=-1;for(let i=0;i<rest.length;i++){if(rest[i]==='(')d++;if(rest[i]===')'&&!--d){end=i;break;}}
+    if(end>0){inn.textContent=rest.slice(1,end);tail=rest.slice(end+1);}
+    else{let n=t.nextSibling,ok=false,cut=0;
+      while(n){const x=n.textContent;let hit=-1;for(let i=0;i<x.length;i++){if(x[i]==='(')d++;if(x[i]===')'&&!--d){hit=i;break;}}
+        if(hit>=0){if(n.nodeType!==3)return false;ok=true;cut=hit;break;}take.push(n);n=n.nextSibling;}
+      if(!ok)return false;inn.append(rest.slice(1),...take,n.data.slice(0,cut));n.data=n.data.slice(cut+1);tail='';}
+  }else if(m=rest.match(/^(−?\d+(\.\d+)?|[a-zπθ])/)){inn.textContent=m[0];tail=rest.slice(m[0].length);}
+  else if(rest===''&&t.nextSibling&&t.nextSibling.nodeType===1){inn.append(t.nextSibling);tail='';}
+  else return false;
+  const r=document.createElement('span');r.className='sqrtbox';r.innerHTML=SV;r.append(inn);
+  t.data=s.slice(0,k);t.after(r);const a=document.createTextNode(tail);r.after(a);one(a);inn.normalize();scan(inn);return true;}
+function scan(n){if(n.nodeType===3){one(n);return;}if(n.nodeType!==1||!n.textContent.includes('√'))return;const w=document.createTreeWalker(n,4),L=[];while(w.nextNode())if(w.currentNode.data.includes('√'))L.push(w.currentNode);L.forEach(x=>{if(x.isConnected||n.contains(x))one(x);});}
+scan(document.body);
+new MutationObserver(q=>q.forEach(r=>{if(r.type==='characterData')scan(r.target);r.addedNodes.forEach(scan);})).observe(document.body,{childList:true,characterData:true,subtree:true});
+})();
+</script>
 </body>
 </html>
