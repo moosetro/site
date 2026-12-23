@@ -573,4 +573,34 @@ scan(document.body);
 new MutationObserver(q=>q.forEach(r=>{if(r.type==='characterData')scan(r.target);r.addedNodes.forEach(scan);})).observe(document.body,{childList:true,characterData:true,subtree:true});
 })();
 </script>
+<script>
+/* Makes ( ) and [ ] as tall as the fractions inside them. Nothing to mark up: any matched pair with a fraction inside gets it. */
+(()=>{
+const st=document.createElement('style');
+st.textContent='.bp{display:inline-block;position:relative;width:.3em;vertical-align:middle;margin:0 .02em}.bp>svg{position:absolute;inset:0;width:100%;height:100%;fill:currentColor}.bp.r>svg{transform:scaleX(-1)}.bp>i{position:absolute;opacity:0;font-size:1px}';
+document.head.appendChild(st);
+const RP='<path d="M26 1C10 35 3 78 3 120s7 85 23 119l3-1C18 200 13 160 13 120S18 40 29 2Z"/>',SP='<path d="M8 1H28V7H15V233H28V239H8Z"/>',WJ='\u2060';
+const fs=e=>parseFloat(getComputedStyle(e).fontSize)||1;
+/* the paragraph, cell, or label a fraction sits in */
+function home(e){let p=e.parentElement;while(p&&p!==document.body&&/^(inline|contents)/.test(getComputedStyle(p).display))p=p.parentElement;return p;}
+function fix(b){if(!b||b.closest('svg'))return;const w=document.createTreeWalker(b,5),fr=[],open=[],hit=[];let n;
+  while(n=w.nextNode()){
+    if(n.nodeType===1){if(n.classList.contains('frac'))fr.push(n);continue;}
+    if(n.parentElement.closest('svg,script,style,.bp'))continue;
+    for(let i=0;i<n.data.length;i++){const c=n.data[i];
+      if(c==='('||c==='[')open.push([n,i,c,fr.length]);
+      else if((c===')'||c===']')&&open.length){const o=open.pop();if(fr.length>o[3]){const px=Math.max(...fr.slice(o[3]).map(fs));hit.push([o[0],o[1],o[2],px],[n,i,c,px]);}}}}
+  const by=new Map();hit.forEach(h=>{if(!by.has(h[0]))by.set(h[0],[]);by.get(h[0]).push(h);});
+  by.forEach((L,t)=>{L.sort((a,b)=>b[1]-a[1]).forEach(([,i,c,px])=>{
+    const s=document.createElement('span'),em=2.4*px/fs(t.parentElement),R=c===')'||c===']',rest=t.data.slice(i+1);
+    s.className='bp'+(R?' r':'');s.style.height=em.toFixed(2)+'em';s.innerHTML=`<svg viewBox="0 0 30 240" preserveAspectRatio="none" aria-hidden="true">${c==='('||c===')'?RP:SP}</svg><i>${c}</i>`;
+    let bf=t.data.slice(0,i);if(R||/\S$/.test(bf))bf+=WJ;
+    const a=document.createTextNode((!R||/^\S/.test(rest)?WJ:'')+rest);t.data=bf;t.after(s,a);
+    const u=a.nextSibling;if(R&&!rest&&u&&u.nodeName==='SUP'){const k=fs(u)/fs(t.parentElement);u.style.position='relative';u.style.top=(-(em/2-.75)/k).toFixed(2)+'em';}
+  });});}
+function scan(n){const e=n.nodeType===1?n:n.parentElement;if(!e||!e.isConnected||e.closest('.bp,svg'))return;const S=new Set();e.querySelectorAll('.frac').forEach(f=>S.add(home(f)));const f=e.closest('.frac');if(f)S.add(home(f));S.forEach(fix);}
+scan(document.body);
+new MutationObserver(q=>q.forEach(r=>{if(r.type==='characterData')return;r.addedNodes.forEach(scan);})).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
 </body></html>

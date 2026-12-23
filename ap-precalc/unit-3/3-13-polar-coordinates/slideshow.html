@@ -382,7 +382,7 @@ const drawOne=(els,on)=>els.forEach(e=>e.tagName==='path'&&on&&drawIn(e,1100));
 /* small markup: _x_ italic, **bold**, [[a|b]] fraction, ^{2} power, {c:..} colors, `math` */
 const COL={c:'coscol',s:'sincol',t:'tancol',p:'angcol',a:'ca',g:'goldcol'};
 const glue=s=>s.replace(/ (=|≈|≠|≤|≥|<|>|\+|−|·|÷|×)( |$)/g,(m,o,e)=>'\u00a0'+o+(e?'\u00a0':'')).replace(/([(\[][^()\[\]|, ]{1,24}), ([^()\[\]|, ]{1,24}[)\]])/g,'$1,\u00a0$2');
-function M(s){s=glue(String(s)).replace(/\[\[(.+?)\|(.+?)\]\]/g,(m,a,b)=>frac(a,b)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\^\{(.+?)\}/g,'<sup>$1</sup>').replace(/`(.+?)`/g,'<span class="mathy">$1</span>');
+function M(s){s=glue(String(s)).replace(/~\{(.+?)\}/g,'<sub>$1</sub>').replace(/\[\[(.+?)\|(.+?)\]\]/g,(m,a,b)=>frac(a,b)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\^\{(.+?)\}/g,'<sup>$1</sup>').replace(/`(.+?)`/g,'<span class="mathy">$1</span>');
   for(let k=0;k<4;k++)s=s.replace(/\{([cstpag]):([^{}]*)\}/g,(m,c,t)=>`<span class="${COL[c]}">${t}</span>`);return s;}
 /* exact tangent */
 function tanx(deg,plain){const s=Math.sin(deg*D2R),c=Math.cos(deg*D2R);if(Math.abs(c)<1e-9)return 'undefined';const v=s/c,a=Math.abs(v);
@@ -394,7 +394,7 @@ const val=(f,d,plain)=>f==='tan'?tanx(d,plain):/sec|csc|cot/.test(f)?recip(f,d,p
 const FC={sin:'sincol',cos:'coscol',tan:'tancol',sec:'ca',csc:'goldcol',cot:'angcol'};
 /* four evaluations; the reason line is worked out from the angle */
 function reason(f,d,rad){const a=((d%360)+360)%360,A=x=>rad?radn(x):x+'°',co=a!==d?`same as ${A(a)}; `:'';
-  if(/sec|csc|cot/.test(f)){const base=f==='sec'?'cos':'sin';if(recip(f,a)==='undefined')return co+`${f==='sec'?'cosine':'sine'} is 0 here, and we can’t divide by 0`;return co+(f==='cot'?`cos ÷ sin = ${exact('cos',a)} ÷ ${exact('sin',a)[0]==='−'?'('+exact('sin',a)+')':exact('sin',a)}`:`reciprocal of ${base} ${A(a)}, which is ${exact(base,a)}`);}
+  if(/sec|csc|cot/.test(f)){const base=f==='sec'?'cos':'sin';if(recip(f,a)==='undefined')return co+`${f==='sec'?'cosine':'sine'} is 0 here, and we can’t divide by 0`;return co+(f==='cot'?`cos ${A(a)} ÷ sin ${A(a)} = ${exact('cos',a)} ÷ ${exact('sin',a)[0]==='−'?'('+exact('sin',a)+')':exact('sin',a)}`:`reciprocal of ${base} ${A(a)}, which is ${exact(base,a)}`);}
   if(a%90===0)return co+`the point is (${exact('cos',a)}, ${exact('sin',a)})`+(f==='tan'&&a%180?', and we can’t divide by 0':'');
   const q=Math.floor(a/90),ref=[a,180-a,a-180,360-a][q],sg=f==='sin'?(q<2):f==='cos'?(q===0||q===3):(q%2===0);
   if(co)return co+`Quadrant ${['I','II','III','IV'][q]}`;
@@ -486,7 +486,7 @@ four('#qQuick',[['csc',135,0],['cot',300,1],['sec',240,0],['sin',330,1]]);
 (()=>{const Q=Polar('#gEx1',{w:800,h:740,R:4,spokes:15,label:'four polar points'});const A=[['A',3,PI/6,44,-26,''],['B',-2,PI/4,-40,30,'a'],['C',3,-PI/2,40,-24,''],['D',1,PI,-14,-40,'']];steps('s-ex1',A.map(([n,r,t,x,y,c],i)=>({at:i+1,els:[Q.dot(r,t,c),Q.labP(r,t,`_${n}_`,x,y)]})));})();
 function tri(id,X,Y,scale,lab,sid,at,ox){const a=Math.atan2(Y,X)/D2R,C=Circ(id,{w:800,h:680,r:scale,cx:ox||(X<0?450:350),cy:Y<0?270:410,x0:60,label:`point (${X}, ${Y})`});C.L(60,C.cy,740,C.cy,'axl');C.L(C.cx,40,C.cx,640,'axl');const t=C.tri(a),p=C.at(a);C.ray(a);C.pt(a);const e=[C.lab(p[0]+(X<0?-20:20),p[1]+(Y<0?48:-48),lab)];if(at)steps(sid,[{at,els:e}]);C.arc(0,a<0?a+360:a,.18);return C;}
 tri('#gP2r',-2,2*Math.sqrt(3),330,M('({c:−2}, {s:2√3})'),'s-p2r',4);tri('#gEx3',-3,3,330,'(−3, 3)');tri('#gEx4',-2,-5,320,'(−2, −5)');
-(()=>{const C=Circ('#gR2p',{w:780,h:680,r:250,label:'arctangent reaches quadrants one and four only'});C.axes();C.rim();C.labAt(45,.6,'I','b');C.labAt(-45,.6,'IV','b');C.labAt(135,.6,'II','b');C.labAt(225,.6,'III','b');const g=C.arc(-89,89,1,'wraparc'),h=C.arc(91,269,1,'wraparc');h.style.stroke='var(--a)';steps('s-r2p',[{at:2,els:[g,C.lab(C.cx+130,C.cy-34,'arctan','b tancol')]},{at:3,els:[h,C.lab(C.cx-130,C.cy-34,'+ π','b ca')]}]);})();
+(()=>{const C=Circ('#gR2p',{w:780,h:680,r:250,label:'arctangent reaches quadrants one and four only'});C.axes();C.rim();C.labAt(45,.6,'I','b');C.labAt(-45,.6,'IV','b');C.labAt(135,.6,'II','b');C.labAt(225,.6,'III','b');const g=C.arc(-89,89,1,'wraparc'),h=C.arc(91,269,1,'wraparc');h.style.stroke='var(--a)';steps('s-r2p',[{at:2,els:[g,C.lab(C.cx+126,C.cy-40,M('arctan(_y_/_x_)'),'b tancol')]},{at:3,els:[h,C.lab(C.cx-124,C.cy-40,M('arctan(_y_/_x_)'),'b ca'),C.lab(C.cx-124,C.cy+38,'+ π','b ca')]}]);})();
 (()=>{const C=Circ('#gCx',{w:800,h:680,r:440,cx:200,cy:520,x0:60,label:'complex plane'}),a=48,p=C.at(a);C.L(60,520,740,520,'axl');C.L(200,40,200,640,'axl');const t=C.tri(a);C.ray(a);C.pt(a);C.lab(p[0]+96,p[1]-30,'<i>a</i> + <i>b</i><i>i</i>');C.lab((C.cx+p[0])/2,C.cy+38,'<i>a</i>','coscol');C.lab(p[0]+34,(C.cy+p[1])/2,'<i>b</i>','sincol');C.lab(690,C.cy+38,'real','tk');C.lab(110,60,'imaginary','tk').style.left='312px';steps('s-cx',[{at:2,els:[C.lab((C.cx+p[0])/2-34,(C.cy+p[1])/2-26,'<i>r</i>','angcol'),C.arc(0,a,.18),C.labAt(24,.26,TH,'angcol')]}]);})();
 tri('#gEx5',-1,Math.sqrt(3),330,'−1 + <i>i</i>√3');
 
@@ -548,7 +548,7 @@ st.textContent='.sqrtbox{position:relative;display:inline-block;padding-left:.66
 document.head.appendChild(st);
 const SV='<svg viewBox="0 0 68 100" preserveAspectRatio="none" role="img" aria-label="square root of"><path d="M2 62L17 53L35 83L60 0H68V5.5H65L37 100H31L12 63L5 67Z"/></svg>';
 function one(t){
-  const s=t.data,k=s.indexOf('√');if(k<0||t.parentElement.closest('svg,script,style,title'))return false;
+  const s=t.data,k=s.indexOf('√');if(k<0||!t.parentElement||t.parentElement.closest('svg,script,style,title'))return false;
   const rest=s.slice(k+1),inn=document.createElement('span');inn.className='in';let tail=null,take=[],m;
   if(rest[0]==='('){
     let d=0,end=-1;for(let i=0;i<rest.length;i++){if(rest[i]==='(')d++;if(rest[i]===')'&&!--d){end=i;break;}}
@@ -565,6 +565,36 @@ function one(t){
 function scan(n){if(n.nodeType===3){one(n);return;}if(n.nodeType!==1||!n.textContent.includes('√'))return;const w=document.createTreeWalker(n,4),L=[];while(w.nextNode())if(w.currentNode.data.includes('√'))L.push(w.currentNode);L.forEach(x=>{if(x.isConnected||n.contains(x))one(x);});}
 scan(document.body);
 new MutationObserver(q=>q.forEach(r=>{if(r.type==='characterData')scan(r.target);r.addedNodes.forEach(scan);})).observe(document.body,{childList:true,characterData:true,subtree:true});
+})();
+</script>
+<script>
+/* Makes ( ) and [ ] as tall as the fractions inside them. Nothing to mark up: any matched pair with a fraction inside gets it. */
+(()=>{
+const st=document.createElement('style');
+st.textContent='.bp{display:inline-block;position:relative;width:.3em;vertical-align:middle;margin:0 .02em}.bp>svg{position:absolute;inset:0;width:100%;height:100%;fill:currentColor}.bp.r>svg{transform:scaleX(-1)}.bp>i{position:absolute;opacity:0;font-size:1px}';
+document.head.appendChild(st);
+const RP='<path d="M26 1C10 35 3 78 3 120s7 85 23 119l3-1C18 200 13 160 13 120S18 40 29 2Z"/>',SP='<path d="M8 1H28V7H15V233H28V239H8Z"/>',WJ='\u2060';
+const fs=e=>parseFloat(getComputedStyle(e).fontSize)||1;
+/* the paragraph, cell, or label a fraction sits in */
+function home(e){let p=e.parentElement;while(p&&p!==document.body&&/^(inline|contents)/.test(getComputedStyle(p).display))p=p.parentElement;return p;}
+function fix(b){if(!b||b.closest('svg'))return;const w=document.createTreeWalker(b,5),fr=[],open=[],hit=[];let n;
+  while(n=w.nextNode()){
+    if(n.nodeType===1){if(n.classList.contains('frac'))fr.push(n);continue;}
+    if(n.parentElement.closest('svg,script,style,.bp'))continue;
+    for(let i=0;i<n.data.length;i++){const c=n.data[i];
+      if(c==='('||c==='[')open.push([n,i,c,fr.length]);
+      else if((c===')'||c===']')&&open.length){const o=open.pop();if(fr.length>o[3]){const px=Math.max(...fr.slice(o[3]).map(fs));hit.push([o[0],o[1],o[2],px],[n,i,c,px]);}}}}
+  const by=new Map();hit.forEach(h=>{if(!by.has(h[0]))by.set(h[0],[]);by.get(h[0]).push(h);});
+  by.forEach((L,t)=>{L.sort((a,b)=>b[1]-a[1]).forEach(([,i,c,px])=>{
+    const s=document.createElement('span'),em=2.4*px/fs(t.parentElement),R=c===')'||c===']',rest=t.data.slice(i+1);
+    s.className='bp'+(R?' r':'');s.style.height=em.toFixed(2)+'em';s.innerHTML=`<svg viewBox="0 0 30 240" preserveAspectRatio="none" aria-hidden="true">${c==='('||c===')'?RP:SP}</svg><i>${c}</i>`;
+    let bf=t.data.slice(0,i);if(R||/\S$/.test(bf))bf+=WJ;
+    const a=document.createTextNode((!R||/^\S/.test(rest)?WJ:'')+rest);t.data=bf;t.after(s,a);
+    const u=a.nextSibling;if(R&&!rest&&u&&u.nodeName==='SUP'){const k=fs(u)/fs(t.parentElement);u.style.position='relative';u.style.top=(-(em/2-.75)/k).toFixed(2)+'em';}
+  });});}
+function scan(n){const e=n.nodeType===1?n:n.parentElement;if(!e||!e.isConnected||e.closest('.bp,svg'))return;const S=new Set();e.querySelectorAll('.frac').forEach(f=>S.add(home(f)));const f=e.closest('.frac');if(f)S.add(home(f));S.forEach(fix);}
+scan(document.body);
+new MutationObserver(q=>q.forEach(r=>{if(r.type==='characterData')return;r.addedNodes.forEach(scan);})).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body></html>
