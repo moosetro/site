@@ -93,11 +93,22 @@ const SITE = {
       ] },
       { n: 6, title: "Integration and Accumulation of Change", lessons: [
         { id: "6-1-accumulations-of-change", num: "6.1", title: "Exploring Accumulations of Change" },
+        { id: "6-2-riemann-sums", num: "6.2", title: "Approximating Areas with Riemann Sums" },
+        { id: "6-3-summation-notation", num: "6.3", title: "Riemann Sums, Summation Notation, and Definite Integral Notation" },
+        { id: "6-4-ftc-accumulation", num: "6.4", title: "The Fundamental Theorem of Calculus and Accumulation Functions" },
+        { id: "6-5-behavior-of-accumulation", num: "6.5", title: "Interpreting the Behavior of Accumulation Functions Involving Area" },
+        { id: "6-6-properties-of-integrals", num: "6.6", title: "Applying Properties of Definite Integrals" },
+        { id: "6-7-evaluating-definite-integrals", num: "6.7", title: "The Fundamental Theorem of Calculus and Definite Integrals" },
+        { id: "6-8-antiderivative-rules", num: "6.8", title: "Finding Antiderivatives and Indefinite Integrals: Basic Rules and Notation" },
+        { id: "6-9-substitution", num: "6.9", title: "Integrating Using Substitution" },
       ] },
       { n: 7, title: "Differential Equations", lessons: [
         { id: "7-5-eulers-method", num: "7.5", title: "Approximating Solutions Using Euler's Method (BC only)" },
         { id: "7-7-particular-solutions", num: "7.7", title: "Finding Particular Solutions Using Initial Conditions and Separation of Variables" },
         { id: "7-9-logistic-models", num: "7.9", title: "Logistic Models with Differential Equations (BC only)" },
+      ] },
+      { n: 9, title: "Parametric Equations, Polar Coordinates, and Vector-Valued Functions (BC only)", lessons: [
+        { id: "9-1-parametric-equations", num: "9.1", title: "Defining and Differentiating Parametric Equations" },
       ] },
     ] },
     { id: "ap-precalc", name: "AP Precalculus", color: "--precalc", units: [
