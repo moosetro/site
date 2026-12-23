@@ -91,6 +91,9 @@ const SITE = {
         { id: "5-11-solving-optimization", num: "5.11", title: "Solving Optimization Problems" },
         { id: "5-12-implicit-relations", num: "5.12", title: "Exploring Behaviors of Implicit Relations" },
       ] },
+      { n: 6, title: "Integration and Accumulation of Change", lessons: [
+        { id: "6-1-accumulations-of-change", num: "6.1", title: "Exploring Accumulations of Change" },
+      ] },
       { n: 7, title: "Differential Equations", lessons: [
         { id: "7-5-eulers-method", num: "7.5", title: "Approximating Solutions Using Euler's Method (BC only)" },
         { id: "7-7-particular-solutions", num: "7.7", title: "Finding Particular Solutions Using Initial Conditions and Separation of Variables" },
