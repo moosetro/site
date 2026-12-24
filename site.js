@@ -140,7 +140,7 @@ const SITE = {
         { id: "5-12-implicit-relations", num: "5.12", title: "Exploring Behaviors of Implicit Relations" },
       ] },
       { n: 6, title: "Integration and Accumulation of Change",
-        pacing: "Block pacing: about 8 blocks for AB, 10 with the BC topics. Test day separate.",
+        pacing: "Block pacing: about 8 blocks for AB, 10 with the BC topics. Test day separate.", dayCount: "8 Days (BC: 10)",
         days: [{ l: ["6.1", "6.2"] }, { l: ["6.3", "6.4"] }, { l: ["6.5", "6.6"] }, { l: ["6.7"], note: "full block" }, { l: ["6.8"] },
                { l: ["6.9"], note: "full block" }, { l: ["6.10"] }, { l: ["6.11", "6.12"], note: "BC only" }, { l: ["6.13"], note: "BC only" }, { l: ["6.14"], note: "plus review" }],
         lessons: [
@@ -160,7 +160,7 @@ const SITE = {
         { id: "6-14-selecting-techniques", num: "6.14", title: "Selecting Techniques for Antidifferentiation" },
       ] },
       { n: 7, title: "Differential Equations",
-        pacing: "Block pacing: about 4 blocks for AB, 6 with the BC topics. Test day separate.",
+        pacing: "Block pacing: about 4 blocks for AB, 6 with the BC topics. Test day separate.", dayCount: "4 Days (BC: 6)",
         days: [{ l: ["7.1", "7.2"] }, { l: ["7.3", "7.4"] }, { l: ["7.6", "7.7"] }, { l: ["7.8"], note: "AB: plus review" }, { l: ["7.5", "7.9"], note: "BC only" },
                { note: "Review (BC only)" }],
         lessons: [
@@ -230,7 +230,12 @@ const SITE = {
       ] },
     ] },
     { id: "ap-precalc", name: "AP Precalculus", color: "--precalc", units: [
-      { n: 1, title: "Polynomial and Rational Functions", lessons: [
+      { n: 1, title: "Polynomial and Rational Functions",
+        pacing: "Block pacing: about 12 blocks (5 for 1A, 7 for 1B). Test days separate.",
+        days: [{ l: ["1.1", "1.2"] }, { l: ["1.3", "1.4"] }, { l: ["1-5-complex-zeros"], note: "full block" }, { l: ["1-5-writing-polynomials", "1.6"] }, { l: ["1-6-unit-1a-review"] },
+               { l: ["1.7", "1.8"] }, { l: ["1-9-vertical-asymptotes", "1.10"] }, { l: ["1-11-division-and-slant"], note: "full block" }, { l: ["1-11-synthetic", "1-11-binomial-theorem"] }, { l: ["1.12"], note: "full block" },
+               { l: ["1.13", "1.14"] }, { l: ["1-14-unit-1b-review"] }],
+        lessons: [
         { id: "1-1-change-in-tandem", num: "1.1", title: "Change in Tandem" },
         { id: "1-2-average-and-point-rates", num: "1.2", title: "Rates of Change" },
         { id: "1-2-rates-of-change", num: "1.2", title: "Rates of Change (last year)" },
@@ -259,7 +264,12 @@ const SITE = {
         { id: "1-14-model-construction", num: "1.14", title: "Function Model Construction and Application" },
         { id: "1-14-unit-1b-review", num: "1.7–1.14", title: "Unit 1B Review: Rational Functions, Transformations, and Models" },
       ] },
-      { n: 2, title: "Exponential and Logarithmic Functions", lessons: [
+      { n: 2, title: "Exponential and Logarithmic Functions",
+        pacing: "Block pacing: about 13 blocks (6 for 2A, 7 for 2B). Test days separate.",
+        days: [{ l: ["2.1", "2.2"] }, { l: ["2.3", "2.4"] }, { l: ["2.5"], note: "full block" }, { l: ["2.6"], note: "full block" }, { l: ["2.7", "2.8"] }, { l: ["2-8-unit-2a-review"] },
+               { l: ["2.9", "2.10"] }, { l: ["2.11"], note: "full block" }, { l: ["2.12"], note: "full block" }, { l: ["2-13-exponential-equations"], note: "full block" }, { l: ["2-13-logarithmic-equations"], note: "full block" },
+               { l: ["2.14", "2.15"] }, { l: ["2-15-unit-2b-review"] }],
+        lessons: [
         { id: "2-1-sequences", num: "2.1", title: "Arithmetic and Geometric Sequences" },
         { id: "2-2-linear-and-exponential", num: "2.2", title: "Linear and Exponential Functions" },
         { id: "2-3-exponential-functions", num: "2.3", title: "Exponential Functions" },
@@ -279,7 +289,11 @@ const SITE = {
         { id: "2-15-semi-log-plots", num: "2.15", title: "Semi-log Plots" },
         { id: "2-15-unit-2b-review", num: "2.9–2.15", title: "Unit 2B Review: Logs, Equations, and Semi-log Plots" },
       ] },
-      { n: 3, title: "Trigonometric and Polar Functions", lessons: [
+      { n: 3, title: "Trigonometric and Polar Functions",
+        pacing: "Block pacing: about 17 blocks (8 for 3A, 9 for 3B). Test days separate.",
+        days: [{ l: ["3.0"] }, { l: ["3.1"] }, { l: ["3.2", "3.3"] }, { l: ["3.4"] }, { l: ["3.5"] }, { l: ["3.6"] }, { l: ["3.7"] }, { l: ["3-7-unit-3a-review"] },
+               { l: ["3.8"] }, { l: ["3.9"] }, { l: ["3.10"] }, { l: ["3.11", "3-12-pythagorean-identity"] }, { l: ["3-12-sum-double-angle"] }, { l: ["3.13"] }, { l: ["3.14"] }, { l: ["3.15"] }, { l: ["3-15-unit-3b-review"] }],
+        lessons: [
         { id: "3-0-unit-circle", num: "3.0", title: "The Unit Circle and How to Use It to Evaluate Trig Ratios" },
         { id: "3-1-periodic-phenomena", num: "3.1", title: "Periodic Phenomena" },
         { id: "3-2-sine-cosine-tangent", num: "3.2", title: "Sine, Cosine, and Tangent" },
@@ -449,7 +463,7 @@ function buildCoursePage() {
       // Block-pacing groups: lessons taught on the same day sit together under a small "Day" tag
       const used = new Set();
       body = u.days.map((d, i) => {
-        const ls = (d.l || []).map((n) => u.lessons.find((l) => l.num === n)).filter(Boolean);
+        const ls = (d.l || []).map((n) => u.lessons.find((l) => l.num === n || l.id === n)).filter(Boolean);
         ls.forEach((l) => used.add(l));
         if (!ls.length && !d.note) return "";
         const note = d.note ? `<span class="day-note">${esc(d.note)}</span>` : "";
@@ -463,12 +477,15 @@ function buildCoursePage() {
     }
     const pacing = has && u.pacing ? `<p class="unit-pacing">${esc(u.pacing)}</p>` : "";
     const node = `<span class="unit-node" aria-hidden="true">${u.n}</span>`;
-    if (!has) return `<li class="unit">${node}<h2 class="unit-title">Unit ${u.n}: ${esc(u.title)}</h2>${body}</li>`;
+    if (!has) return `<li class="unit">${node}<h2 class="unit-title"><span class="sr-only">Unit ${u.n}: </span>${esc(u.title)}</h2>${body}</li>`;
     // Units with lessons fold open and closed (closed by default unless it's the course's only unit with lessons)
-    const count = u.lessons.length + (u.lessons.length === 1 ? " lesson" : " lessons");
+    // Header: "16 Lessons · 9 Days". Unit reviews and "(last year)" decks aren't counted as lessons.
+    const n = u.lessons.filter((l) => !/\(last year\)$|^Unit \S+ Review\b/.test(l.title)).length;
+    const days = u.dayCount || (u.days ? u.days.length + (u.days.length === 1 ? " Day" : " Days") : "");
+    const count = n + (n === 1 ? " Lesson" : " Lessons") + (days ? " · " + days : "");
     const open = here.units.filter((x) => x.lessons.length).length === 1 ? " open" : "";
     return `<li class="unit has-lessons">${node}<details class="unit-fold"${open}>
-      <summary><h2 class="unit-title">Unit ${u.n}: ${esc(u.title)}</h2><span class="unit-count">${count}</span><span class="fold-icon" aria-hidden="true"></span></summary>
+      <summary><span class="unit-head"><h2 class="unit-title"><span class="sr-only">Unit ${u.n}: </span>${esc(u.title)}</h2><span class="unit-count">${count}</span></span><span class="fold-icon" aria-hidden="true"></span></summary>
       ${pacing}${body}</details></li>`;
   }).join("") + `</ol>`;
 }

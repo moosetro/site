@@ -393,6 +393,7 @@ div.hex.is-center:hover .hex-shape::after { animation: none; }
 .unit-fold > summary .unit-title { margin: 0.6rem 0 0.4rem; }
 .unit-fold > summary:hover .unit-title { color: var(--accent); }
 .unit-fold > summary:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+.unit-head { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.75rem; min-width: 0; }
 .unit-count { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
 .fold-icon { margin-left: auto; width: 0.7rem; height: 0.7rem; border-right: 2px solid var(--muted); border-bottom: 2px solid var(--muted); transform: rotate(45deg); transition: transform var(--speed) ease; flex: none; margin-right: 0.5rem; }
 .unit-fold[open] > summary .fold-icon { transform: rotate(225deg); }
