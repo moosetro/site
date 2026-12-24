@@ -101,6 +101,11 @@ const SITE = {
         { id: "6-7-evaluating-definite-integrals", num: "6.7", title: "The Fundamental Theorem of Calculus and Definite Integrals" },
         { id: "6-8-antiderivative-rules", num: "6.8", title: "Finding Antiderivatives and Indefinite Integrals: Basic Rules and Notation" },
         { id: "6-9-substitution", num: "6.9", title: "Integrating Using Substitution" },
+        { id: "6-10-long-division-completing-square", num: "6.10", title: "Integrating Functions Using Long Division and Completing the Square" },
+        { id: "6-11-integration-by-parts", num: "6.11", title: "Integrating Using Integration by Parts (BC only)" },
+        { id: "6-12-partial-fractions", num: "6.12", title: "Integrating Using Linear Partial Fractions (BC only)" },
+        { id: "6-13-improper-integrals", num: "6.13", title: "Evaluating Improper Integrals (BC only)" },
+        { id: "6-14-selecting-techniques", num: "6.14", title: "Selecting Techniques for Antidifferentiation" },
       ] },
       { n: 7, title: "Differential Equations", lessons: [
         { id: "7-5-eulers-method", num: "7.5", title: "Approximating Solutions Using Euler's Method (BC only)" },
@@ -109,6 +114,14 @@ const SITE = {
       ] },
       { n: 9, title: "Parametric Equations, Polar Coordinates, and Vector-Valued Functions (BC only)", lessons: [
         { id: "9-1-parametric-equations", num: "9.1", title: "Defining and Differentiating Parametric Equations" },
+        { id: "9-2-second-derivatives", num: "9.2", title: "Second Derivatives of Parametric Equations" },
+        { id: "9-3-arc-length", num: "9.3", title: "Finding Arc Lengths of Curves Given by Parametric Equations" },
+        { id: "9-4-vector-valued-functions", num: "9.4", title: "Defining and Differentiating Vector-Valued Functions" },
+        { id: "9-5-integrating-vector-valued-functions", num: "9.5", title: "Integrating Vector-Valued Functions" },
+        { id: "9-6-motion-in-the-plane", num: "9.6", title: "Solving Motion Problems Using Parametric and Vector-Valued Functions" },
+        { id: "9-7-polar-derivatives", num: "9.7", title: "Defining Polar Coordinates and Differentiating in Polar Form" },
+        { id: "9-8-polar-area", num: "9.8", title: "Find the Area of a Polar Region or the Area Bounded by a Single Polar Curve" },
+        { id: "9-9-area-between-polar-curves", num: "9.9", title: "Finding the Area of the Region Bounded by Two Polar Curves" },
       ] },
     ] },
     { id: "ap-precalc", name: "AP Precalculus", color: "--precalc", units: [
