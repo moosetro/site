@@ -249,6 +249,15 @@ sub{font-size:max(32px,.6em);line-height:0;vertical-align:baseline;position:rela
 .mini4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .mini4 p{margin:.4em 0 0;text-align:center}
 .pair .circ+.circ{margin-left:0}
+.ldw{display:grid;grid-template-columns:auto 1fr;gap:90px;align-items:start;margin-top:14px}
+.ld{border-collapse:collapse;font:500 46px/1.25 var(--math)}.ld td{padding:3px 9px;text-align:right;white-space:nowrap;height:62px}
+.ld td.b{border-top:4px solid var(--ink)}.ld td.b.l{border-left:4px solid var(--ink);padding-left:18px}.ld .top td:first-child{padding-right:18px}
+.ld td.u{border-bottom:3px solid var(--line)}.ld td.u span{color:var(--curve)}.ld td.p span{color:var(--accent)}.ld td.a span{color:var(--a)}
+.sd{border-collapse:collapse;font:500 56px/1.25 var(--math);margin:14px 0}.sd td{padding:8px 26px;text-align:right;min-width:120px;height:86px}.sd td.c{border:4px solid var(--accent);border-radius:8px;text-align:center;color:var(--accent)}
+.sd tr.s td:not(:first-child){border-top:4px solid var(--ink)}.sd td.rem{border-left:4px solid var(--a);color:var(--a)}
+.pas{display:grid;gap:6px;font:500 50px/1.25 var(--math);text-align:center}.pas div span{display:inline-block;width:110px}
+.circ .ncirc{fill:var(--panel);stroke:var(--ink);stroke-width:4}
+table.data td.both{background:color-mix(in srgb,var(--a) 12%,transparent);font-weight:700}
 </style>
 </head><body>
 <div id="progress"></div>
@@ -273,7 +282,7 @@ sub{font-size:max(32px,.6em);line-height:0;vertical-align:baseline;position:rela
 </div></section>
 <section class="slide" id="s-ex2" data-title="Example 2: check the domain" data-steps="5">
 <div class="wrap"><div class="kicker">Example 2 · Check the domain</div><h2><span class="mathy"><i>r</i>(<i>x</i>) = <span class="frac" style="font-size:.8em"><span><i>x</i><sup>2</sup> + <i>x</i> − 6</span><span><i>x</i><sup>2</sup> − 4</span></span></span></h2>
-<div class="exgrid"><div><p class="eq" data-step="1" style="margin:.12em 0"><i>r</i>(<i>x</i>) = <span class="frac"><span>(<i>x</i> + 3)(<i>x</i> − 2)</span><span>(<i>x</i> + 2)(<i>x</i> − 2)</span></span></p><p data-step="2">Domain: <span class="mathy"><i>x</i></span> can’t be −2 or 2</p><p data-step="3">The top is 0 at −3 and 2, but 2 isn’t in the domain.</p><p data-step="4">The only zero is <span class="mathy"><span class="angcol"><i>x</i> = −3</span></span>.</p><div class="callout x" data-step="5"><p>At <span class="mathy"><i>x</i> = 2</span>, the graph has a <b>hole</b>, not an <span class="nw"><i>x</i>-intercept</span>.</p></div></div><div class="circ" id="gEx2"></div></div>
+<div class="exgrid"><div><p class="eq" data-step="1" style="margin:.12em 0"><i>r</i>(<i>x</i>) = <span class="frac"><span>(<i>x</i> + 3)(<i>x</i> − 2)</span><span>(<i>x</i> + 2)(<i>x</i> − 2)</span></span></p><p data-step="2">Domain: <span class="mathy"><i>x</i></span> can’t be −2 or 2</p><p data-step="3">The top is 0 at −3 and 2, but 2 isn’t in the domain.</p><p data-step="4">The only zero is <span class="mathy"><span class="angcol"><i>x</i> = −3</span></span>.</p><div class="callout x" data-step="5"><p>At 2: a <b>hole</b>, not an <span class="nw"><i>x</i>-intercept</span>. <span class="mathy"><span class="frac"><span>2 + 3</span><span>2 + 2</span></span> = <span class="frac"><span>5</span><span>4</span></span></span>, so <span class="ca">(2, <span class="mathy"><span class="frac"><span>5</span><span>4</span></span></span>)</span></p></div></div><div class="circ" id="gEx2"></div></div>
 </div></section>
 <section class="slide" id="s-ex3" data-title="Example 3: multiplicity and no zeros" data-steps="2">
 <div class="wrap"><div class="kicker">Example 3 · Two more cases</div><h2>What does the top tell you?</h2>
@@ -535,6 +544,14 @@ function Vase(G,o){const T=10,N=400,cx=300,top=60,bot=o.bot||520,H0=bot-top,R0=1
   function set(s){stop();shape=s;build();put(0);}
   build();put(0);return {run,set,stop,put,ht};}
 const press=(btns,b)=>btns.forEach(x=>x.setAttribute('aria-pressed',x===b));
+/* Number line for direction and concavity, same layout as the sign charts: circled numbers above the ticks, one word row for each label.
+   o: {w,vals:[labels],rows:[[label,[words]],...]} -> {pts, rows:[[elements],...]} */
+function NumLine(sel,o){const w=o.w||1700,rh=74,h=150+rh*o.rows.length,box=$(sel);box.style.width=w+'px';box.style.height=h+'px';
+  const svg=S('svg',{viewBox:`0 0 ${w} ${h}`,width:w,height:h,role:'img','aria-label':'number line: '+o.rows.map(r=>r[0]+' '+r[1].join(', ')).join('; ')},box),n=o.vals.length,L=300,R=w-60,y=116,X=i=>L+(R-L)*(i+1)/(n+1),mid=i=>L+(R-L)*(i+.5)/(n+1);
+  const lab=(x,yy,t,c)=>{const e=document.createElement('div');e.className='pl fx '+c;e.style.left=x+'px';e.style.top=yy+'px';e.innerHTML=M(t);box.appendChild(e);return e;};
+  S('path',{d:`M${L-20} ${y}H${R+20}M${L-4} ${y-16}L${L-20} ${y}L${L-4} ${y+16}M${R+4} ${y-16}L${R+20} ${y}L${R+4} ${y+16}`,class:'axl',fill:'none'},svg);
+  const pts=o.vals.flatMap((v,i)=>[S('line',{x1:X(i),x2:X(i),y1:y-18,y2:y+18,class:'axl fx'},svg),S('circle',{cx:X(i),cy:y-62,r:36,class:'ncirc fx'},svg),lab(X(i),y-62,v,'')]);
+  return {pts,rows:o.rows.map(([t,q],k)=>{lab(140,y+60+rh*k,t,'tk');return q.map((s,i)=>lab(mid(i),y+60+rh*k,s,/^(increasing|up|concave up)$/.test(s)?'tancol':'sincol'));})};}
 
 ask4('#qQuick',[['Factor _x_^{2} − 9.','(_x_ − 3)(_x_ + 3)','difference of squares'],['Factor _x_^{2} + 2_x_ − 8.','(_x_ + 4)(_x_ − 2)','4 and −2 add to 2'],['Factor 2_x_^{2} − 6_x_.','2_x_(_x_ − 3)','take out 2_x_'],['Solve _x_^{2} + 5_x_ = 0.','0, −5','_x_(_x_ + 5) = 0']]);
 (()=>{const f=x=>(x*x-x-6)/(x+4),G=PG('#gEx1',-10,8,2,-30,16,[-20,-10,0,10]);cuts(G,f,[-4]);steps('s-ex1',[{at:2,els:[G.vl(-4,'asy')]},{at:3,els:[G.dot(3,0),G.dot(-2,0)]}]);})();

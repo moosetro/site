@@ -16,13 +16,27 @@ const SITE = {
     {
       id: "ap-physics-1", name: "AP Physics 1", color: "--physics",
       units: [
-        { n: 1, title: "Kinematics", lessons: [] },
+        { n: 1, title: "Kinematics", lessons: [
+          { id: "1-1-scalars-and-vectors", num: "1.1", title: "Scalars and Vectors in One Dimension" },
+          { id: "1-2-displacement-velocity-and-acceleration", num: "1.2", title: "Displacement, Velocity, and Acceleration" },
+          { id: "1-3-kinematic-equations", num: "1.3", title: "The Kinematic Equations" },
+          { id: "1-3-motion-graphs", num: "1.3", title: "Motion Graphs" },
+          { id: "1-4-reference-frames-and-relative-motion", num: "1.4", title: "Reference Frames and Relative Motion" },
+          { id: "1-5-vector-components", num: "1.5", title: "Vector Components" },
+          { id: "1-5-projectile-motion", num: "1.5", title: "Projectile Motion" },
+        ] },
         { n: 2, title: "Force and Translational Dynamics", lessons: [
           { id: "2-6-gravitational-force", num: "2.6", title: "Gravitational Force" },
           { id: "2-9-centripetal-acceleration", num: "2.9", title: "Circular Motion: Centripetal Acceleration" },
           { id: "2-9-circular-forces", num: "2.9", title: "Circular Motion: Forces" },
         ] },
-        { n: 3, title: "Work, Energy, and Power", lessons: [] },
+        { n: 3, title: "Work, Energy, and Power", lessons: [
+          { id: "3-1-translational-kinetic-energy", num: "3.1", title: "Translational Kinetic Energy" },
+          { id: "3-2-work", num: "3.2", title: "Work" },
+          { id: "3-3-potential-energy", num: "3.3", title: "Potential Energy" },
+          { id: "3-4-conservation-of-energy", num: "3.4", title: "Conservation of Energy" },
+          { id: "3-5-power", num: "3.5", title: "Power" },
+        ] },
         { n: 4, title: "Linear Momentum", lessons: [
           { id: "4-1-momentum", num: "4.1", title: "Linear Momentum" },
           { id: "4-2-impulse", num: "4.2", title: "Change in Momentum and Impulse" },

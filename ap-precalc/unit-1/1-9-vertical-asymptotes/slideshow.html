@@ -256,6 +256,8 @@ sub{font-size:max(32px,.6em);line-height:0;vertical-align:baseline;position:rela
 .sd{border-collapse:collapse;font:500 56px/1.25 var(--math);margin:14px 0}.sd td{padding:8px 26px;text-align:right;min-width:120px;height:86px}.sd td.c{border:4px solid var(--accent);border-radius:8px;text-align:center;color:var(--accent)}
 .sd tr.s td:not(:first-child){border-top:4px solid var(--ink)}.sd td.rem{border-left:4px solid var(--a);color:var(--a)}
 .pas{display:grid;gap:6px;font:500 50px/1.25 var(--math);text-align:center}.pas div span{display:inline-block;width:110px}
+.circ .ncirc{fill:var(--panel);stroke:var(--ink);stroke-width:4}
+table.data td.both{background:color-mix(in srgb,var(--a) 12%,transparent);font-weight:700}
 </style>
 </head><body>
 <div id="progress"></div>
@@ -276,11 +278,11 @@ sub{font-size:max(32px,.6em);line-height:0;vertical-align:baseline;position:rela
 </div></section>
 <section class="slide" id="s-find" data-title="Hole or vertical asymptote?" data-steps="3">
 <div class="wrap"><div class="kicker">Factor first</div><h2>Where are the vertical asymptotes?</h2>
-<div class="grid3"><div class="card stepcard top-x" data-step="1"><h3>1. Factor</h3><p>Factor the top and the bottom.</p></div><div class="card stepcard top-a" data-step="2"><h3>2. Cancel</h3><p>If every copy on the bottom cancels, there is a <b>hole</b>.</p></div><div class="card stepcard top-s" data-step="3"><h3>3. What’s left?</h3><p>A factor that is still on the bottom gives a <b>vertical asymptote</b>.</p></div></div>
+<div class="grid3"><div class="card stepcard top-x" data-step="1"><h3>1. Factor</h3><p>Factor the top and the bottom.</p></div><div class="card stepcard top-a" data-step="2"><h3>2. Cancel</h3><p>If every copy on the bottom cancels, there is a <b>hole</b>.</p><p>Plug <i>x</i> into what’s left to find <i>y</i>.</p></div><div class="card stepcard top-s" data-step="3"><h3>3. What’s left?</h3><p>A factor that is still on the bottom gives a <b>vertical asymptote</b>.</p></div></div>
 </div></section>
 <section class="slide" id="s-ex1" data-title="Example 1: find the vertical asymptotes" data-steps="4">
 <div class="wrap"><div class="kicker">Example 1 · Find the asymptotes</div><h2><span class="mathy"><i>f</i>(<i>x</i>) = <span class="frac" style="font-size:.8em"><span><i>x</i><sup>2</sup> + <i>x</i> − 6</span><span><i>x</i><sup>2</sup> − <i>x</i> − 2</span></span></span></h2>
-<div class="exgrid"><div><p class="eq" data-step="1" style="margin:.12em 0"><i>f</i>(<i>x</i>) = <span class="frac"><span>(<i>x</i> + 3)(<i>x</i> − 2)</span><span>(<i>x</i> − 2)(<i>x</i> + 1)</span></span></p><p class="eq" data-step="2" style="margin:.12em 0"><i>f</i>(<i>x</i>) = <span class="frac"><span><i>x</i> + 3</span><span><i>x</i> + 1</span></span>, for <i>x</i> ≠ 2</p><p data-step="3"><span class="mathy">(<i>x</i> − 2)</span> cancels. Hole: <span class="ca">(2, <span class="mathy"><span class="frac"><span>5</span><span>3</span></span></span>)</span></p><div class="callout x" data-step="4"><p><span class="mathy">(<i>x</i> + 1)</span> is still on the bottom. Vertical asymptote: <span class="mathy"><span class="sincol"><i>x</i> = −1</span></span></p></div></div><div class="circ" id="gEx1"></div></div>
+<div class="exgrid"><div><p class="eq" data-step="1" style="margin:.12em 0"><i>f</i>(<i>x</i>) = <span class="frac"><span>(<i>x</i> + 3)(<i>x</i> − 2)</span><span>(<i>x</i> − 2)(<i>x</i> + 1)</span></span></p><p class="eq" data-step="2" style="margin:.12em 0"><i>f</i>(<i>x</i>) = <span class="frac"><span><i>x</i> + 3</span><span><i>x</i> + 1</span></span>, for <i>x</i> ≠ 2</p><p data-step="3"><span class="mathy">(<i>x</i> − 2)</span> cancels. At 2: <span class="mathy"><span class="frac"><span>2 + 3</span><span>2 + 1</span></span> = <span class="frac"><span>5</span><span>3</span></span></span></p><p data-step="3">Hole: <span class="ca">(2, <span class="mathy"><span class="frac"><span>5</span><span>3</span></span></span>)</span></p><div class="callout x" data-step="4"><p><span class="mathy">(<i>x</i> + 1)</span> is still on the bottom. Vertical asymptote: <span class="mathy"><span class="sincol"><i>x</i> = −1</span></span></p></div></div><div class="circ" id="gEx1"></div></div>
 </div></section>
 <section class="slide" id="s-sign" data-title="Sign analysis" data-steps="4">
 <div class="wrap"><div class="kicker">Which way does the graph go?</div><h2>Test a number right next to the asymptote</h2>
@@ -320,11 +322,11 @@ sub{font-size:max(32px,.6em);line-height:0;vertical-align:baseline;position:rela
 </div></section>
 <section class="slide" id="s-err" data-title="Check: spot the mistake" data-steps="2">
 <div class="wrap"><div class="kicker">Check · Spot the mistake</div><h2>“The bottom of <span class="mathy"><span class="frac" style="font-size:.8em"><span><i>x</i> − 4</span><span><i>x</i><sup>2</sup> − 16</span></span></span> is 0 at 4 and −4, so there are two vertical asymptotes.”</h2>
-<p>What did the student miss?</p><div class="choices" data-pick="1"><div class="choice"><b>A</b>The top is 0 at 4</div><div class="choice"><b>B</b>There are no vertical asymptotes</div><div class="choice right"><b>C</b><span class="mathy">(<i>x</i> − 4)</span> cancels, so there is a hole at 4</div><div class="choice"><b>D</b>Nothing. The work is correct.</div></div><div class="callout " data-step="2"><p><span class="mathy"><span class="frac"><span><i>x</i> − 4</span><span>(<i>x</i> − 4)(<i>x</i> + 4)</span></span> = <span class="frac"><span>1</span><span><i>x</i> + 4</span></span></span> for <span class="mathy"><i>x</i> ≠ 4</span>. The only vertical asymptote is <span class="mathy"><i>x</i> = −4</span>.</p></div>
+<p>What did the student miss?</p><div class="choices" data-pick="1"><div class="choice"><b>A</b>The top is 0 at 4</div><div class="choice"><b>B</b>There are no vertical asymptotes</div><div class="choice right"><b>C</b><span class="mathy">(<i>x</i> − 4)</span> cancels, so there is a hole at 4</div><div class="choice"><b>D</b>Nothing. The work is correct.</div></div><div class="callout " data-step="2"><p><span class="mathy"><span class="frac"><span><i>x</i> − 4</span><span>(<i>x</i> − 4)(<i>x</i> + 4)</span></span> = <span class="frac"><span>1</span><span><i>x</i> + 4</span></span></span> for <span class="mathy"><i>x</i> ≠ 4</span>. The only vertical asymptote is <span class="mathy"><i>x</i> = −4</span>. At 4, <span class="mathy"><span class="frac"><span>1</span><span>4 + 4</span></span> = <span class="frac"><span>1</span><span>8</span></span></span>, so the hole is at <span class="mathy">(4, <span class="frac"><span>1</span><span>8</span></span>)</span>.</p></div>
 </div></section>
 <section class="slide" id="s-sum" data-title="Summary" data-steps="4">
 <div class="wrap"><div class="kicker">Summary</div><h2>What to remember</h2>
-<div class="grid2"><div class="card stepcard top-x" data-step="1"><h3>Factor first</h3><p>Every copy cancels: hole.</p><p>Still on the bottom: vertical asymptote.</p></div><div class="card stepcard top-c" data-step="2"><h3>Test a number</h3><p>Right next to the asymptote, find the sign.</p></div><div class="card stepcard top-t" data-step="3"><h3>Odd power</h3><p>The sides go opposite ways.</p></div><div class="card stepcard top-s" data-step="4"><h3>Even power</h3><p>The sides go the same way.</p></div></div>
+<div class="grid2"><div class="card stepcard top-x" data-step="1"><h3>Factor first</h3><p>Every copy cancels: hole. Find its <i>y</i>-value.</p><p>Still on the bottom: vertical asymptote.</p></div><div class="card stepcard top-c" data-step="2"><h3>Test a number</h3><p>Right next to the asymptote, find the sign.</p></div><div class="card stepcard top-t" data-step="3"><h3>Odd power</h3><p>The sides go opposite ways.</p></div><div class="card stepcard top-s" data-step="4"><h3>Even power</h3><p>The sides go the same way.</p></div></div>
 </div></section>
 </div>
 <div id="nav">
@@ -550,6 +552,14 @@ function Vase(G,o){const T=10,N=400,cx=300,top=60,bot=o.bot||520,H0=bot-top,R0=1
   function set(s){stop();shape=s;build();put(0);}
   build();put(0);return {run,set,stop,put,ht};}
 const press=(btns,b)=>btns.forEach(x=>x.setAttribute('aria-pressed',x===b));
+/* Number line for direction and concavity, same layout as the sign charts: circled numbers above the ticks, one word row for each label.
+   o: {w,vals:[labels],rows:[[label,[words]],...]} -> {pts, rows:[[elements],...]} */
+function NumLine(sel,o){const w=o.w||1700,rh=74,h=150+rh*o.rows.length,box=$(sel);box.style.width=w+'px';box.style.height=h+'px';
+  const svg=S('svg',{viewBox:`0 0 ${w} ${h}`,width:w,height:h,role:'img','aria-label':'number line: '+o.rows.map(r=>r[0]+' '+r[1].join(', ')).join('; ')},box),n=o.vals.length,L=300,R=w-60,y=116,X=i=>L+(R-L)*(i+1)/(n+1),mid=i=>L+(R-L)*(i+.5)/(n+1);
+  const lab=(x,yy,t,c)=>{const e=document.createElement('div');e.className='pl fx '+c;e.style.left=x+'px';e.style.top=yy+'px';e.innerHTML=M(t);box.appendChild(e);return e;};
+  S('path',{d:`M${L-20} ${y}H${R+20}M${L-4} ${y-16}L${L-20} ${y}L${L-4} ${y+16}M${R+4} ${y-16}L${R+20} ${y}L${R+4} ${y+16}`,class:'axl',fill:'none'},svg);
+  const pts=o.vals.flatMap((v,i)=>[S('line',{x1:X(i),x2:X(i),y1:y-18,y2:y+18,class:'axl fx'},svg),S('circle',{cx:X(i),cy:y-62,r:36,class:'ncirc fx'},svg),lab(X(i),y-62,v,'')]);
+  return {pts,rows:o.rows.map(([t,q],k)=>{lab(140,y+60+rh*k,t,'tk');return q.map((s,i)=>lab(mid(i),y+60+rh*k,s,/^(increasing|up|concave up)$/.test(s)?'tancol':'sincol'));})};}
 
 ask4('#qQuick',[['Simplify 1 ÷ 0.01.','100','1 ÷ [[1|100]]'],['the sign of 2.99 − 3','negative','2.99 is less than 3'],['Factor _x_^{2} − _x_ − 2.','(_x_ − 2)(_x_ + 1)','−2 and 1 add to −1'],['Factor _x_^{2} − 6_x_ + 9.','(_x_ − 3)^{2}','−3 twice']]);
 const va=(id,x0,x1,f,c,o={})=>{const G=PG(id,x0,x1,o.dx||1,-10,10,[-8,-4,0,4,8],o);G.vl(c,'asy');return G;},side=(G,f,a,b)=>G.curve(x=>Math.max(-60,Math.min(60,f(x))),a,b);

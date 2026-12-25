@@ -249,23 +249,45 @@ sub{font-size:max(32px,.6em);line-height:0;vertical-align:baseline;position:rela
 .mini4{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
 .mini4 p{margin:.4em 0 0;text-align:center}
 .pair .circ+.circ{margin-left:0}
+.ldw{display:grid;grid-template-columns:auto 1fr;gap:90px;align-items:start;margin-top:14px}
+.ld{border-collapse:collapse;font:500 46px/1.25 var(--math)}.ld td{padding:3px 9px;text-align:right;white-space:nowrap;height:62px}
+.ld td.b{border-top:4px solid var(--ink)}.ld td.b.l{border-left:4px solid var(--ink);padding-left:18px}.ld .top td:first-child{padding-right:18px}
+.ld td.u{border-bottom:3px solid var(--line)}.ld td.u span{color:var(--curve)}.ld td.p span{color:var(--accent)}.ld td.a span{color:var(--a)}
+.sd{border-collapse:collapse;font:500 56px/1.25 var(--math);margin:14px 0}.sd td{padding:8px 26px;text-align:right;min-width:120px;height:86px}.sd td.c{border:4px solid var(--accent);border-radius:8px;text-align:center;color:var(--accent)}
+.sd tr.s td:not(:first-child){border-top:4px solid var(--ink)}.sd td.rem{border-left:4px solid var(--a);color:var(--a)}
+.pas{display:grid;gap:6px;font:500 50px/1.25 var(--math);text-align:center}.pas div span{display:inline-block;width:110px}
+.circ .ncirc{fill:var(--panel);stroke:var(--ink);stroke-width:4}
+table.data td.both{background:color-mix(in srgb,var(--a) 12%,transparent);font-weight:700}
+
+/* gold box on what to look at, like last year's 1.11 decks */
+.hc{display:inline-block;border-radius:9px;transition:background .3s,box-shadow .3s,opacity .5s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+.hc.hl{background:color-mix(in srgb,var(--b) 26%,var(--bg));box-shadow:0 0 0 6px color-mix(in srgb,var(--b) 26%,var(--bg)),0 0 0 9px var(--b)}
+.hc.hlg{background:color-mix(in srgb,var(--tangent) 20%,var(--bg));box-shadow:0 0 0 6px color-mix(in srgb,var(--tangent) 20%,var(--bg)),0 0 0 9px var(--tangent)}
+.dvp .phases{display:flex;flex-wrap:nowrap;gap:12px;margin:0 0 22px}.dvp .phases span{font-size:34px;padding:4px 18px;border:2px solid var(--line);border-radius:999px;background:var(--panel);color:var(--muted);font-weight:600;white-space:nowrap;transition:background .35s,color .35s}
+.dvp .phases span.on{background:var(--accent);border-color:transparent;color:var(--bg)}
+.hsteps{display:grid}.hsteps>div{grid-area:1/1;visibility:hidden}.hsteps>div.on{visibility:visible}.hsteps p{margin:0 0 .15em}
+.ld td{padding:3px 14px}
+.ld td{height:70px}#s-two .ld td{height:58px}.ld td.u:has([data-step]:not(.show)){border-bottom-color:transparent}
+/* Pascal's triangle and binomials (1.11 Part 3) */
+.only{opacity:0;transition:opacity .35s}.only.on{opacity:1}
+.pasc text{font:500 50px var(--math);fill:var(--ink)}
+.tro,.tri{stroke-linejoin:round;stroke:var(--b);fill:var(--b);stroke-width:88}.tri{stroke:color-mix(in srgb,var(--b) 18%,var(--bg));fill:color-mix(in srgb,var(--b) 18%,var(--bg));stroke-width:79}
+.rowr{fill:color-mix(in srgb,var(--tangent) 14%,var(--bg));stroke:var(--tangent);stroke-width:5}
+.bin{border-collapse:collapse;font:500 52px/1.25 var(--math)}.bin td{padding:9px 26px 9px 0;white-space:nowrap}.bin td span[data-step]{display:inline-block}
+#s-p1:has(.p1r) .exgrid{grid-template-columns:970px minmax(0,1fr);gap:40px}#s-p1:has(.p1r) .circ{zoom:.86}.p1r .frow{padding-top:2px;padding-bottom:2px}.p1r .fa{font-size:40px;line-height:1.25}.p1r .fl{white-space:nowrap}
 </style>
 </head><body>
 <div id="progress"></div>
 <div id="deck">
 
 <section class="slide" id="s-title" data-title="Title"><div class="wrap hero"><div class="kicker">AP Precalculus · Unit 1A Review · Topics 1.1 to 1.6</div><h1 style="font-size:130px">Unit 1A <span class="grad">Review</span></h1><p class="lead" style="max-width:28ch">Nine problems. Try each one before the answer shows.</p><div class="agenda" style="max-width:1150px"><span>Rates of change</span><span>Extrema and inflection</span><span>Zeros</span><span>End behavior</span></div></div></section>
-<section class="slide" id="s-quick" data-title="Quick Review: four questions" data-steps="4">
-<div class="wrap"><div class="kicker">Quick Review</div><h2>Find each value</h2>
-<div class="qgrid" id="qQuick"></div>
-</div></section>
 <section class="slide" id="s-all" data-title="The whole unit on one slide" data-steps="8">
 <div class="wrap"><div class="kicker">Key ideas</div><h2>1A on one slide</h2>
 <div class="grid3"><div class="card stepcard top-x"><h3>Average rate of change</h3><p><span class="mathy"><span class="frac"><span><i>f</i>(<i>b</i>) − <i>f</i>(<i>a</i>)</span><span><i>b</i> − <i>a</i></span></span></span></p></div><div class="card stepcard top-c" data-step="1"><h3>Concave up</h3><p>Increasing rates</p></div><div class="card stepcard top-s" data-step="2"><h3>Concave down</h3><p>Decreasing rates</p></div><div class="card stepcard top-t" data-step="3"><h3>Linear</h3><p>Constant rates</p></div><div class="card stepcard top-c" data-step="4"><h3>Quadratic</h3><p>Rates change steadily</p></div><div class="card stepcard top-a" data-step="5"><h3>Point of inflection</h3><p>The concavity changes.</p></div><div class="card stepcard top-x" data-step="6"><h3>Multiplicity</h3><p>Odd crosses. Even is tangent.</p></div><div class="card stepcard top-s" data-step="7"><h3><span class="nw">Non-real</span> zeros</h3><p>Come in pairs, <span class="mathy"><i>a</i> ± <i>bi</i></span></p></div><div class="card stepcard top-t" data-step="8"><h3>End behavior</h3><p>Look at the leading term.</p></div></div>
 </div></section>
-<section class="slide" id="s-p1" data-title="Problem 1: read a graph" data-steps="5">
+<section class="slide" id="s-p1" data-title="Problem 1: read a graph" data-steps="8">
 <div class="wrap"><div class="kicker">Problem 1 · Read a graph</div><h2>Describe <span class="mathy"><i>y</i> = <i>f</i>(<i>x</i>)</span></h2>
-<div class="exgrid"><div><div class="frows" style="--fl:240px"><div class="frow" style="min-height:84px"><span class="fl">Increasing</span><span class="fa" data-step="1"><span class="mathy">(−∞, −1)</span> and <span class="mathy">(3, ∞)</span></span></div><div class="frow" style="min-height:84px"><span class="fl">Decreasing</span><span class="fa" data-step="2"><span class="mathy">(−1, 3)</span></span></div><div class="frow" style="min-height:84px"><span class="fl">Concave up</span><span class="fa" data-step="3"><span class="mathy">(1, ∞)</span></span></div><div class="frow" style="min-height:100px"><span class="fl">Local max</span><span class="fa" data-step="4">At <span class="mathy"><i>x</i> = −1</span>, there is a local max of 5.</span></div><div class="frow" style="min-height:84px"><span class="fl">Inflection</span><span class="fa" data-step="5">(1, 1)</span></div></div></div><div class="circ" id="gP1"></div></div>
+<div class="exgrid"><div><div class="p1r"><div class="frows" style="--fl:350px"><div class="frow" style="min-height:66px"><span class="fl">Increasing</span><span class="fa" data-step="1"><span class="mathy">(−∞, −1)</span> and <span class="mathy">(3, ∞)</span></span></div><div class="frow" style="min-height:66px"><span class="fl">Decreasing</span><span class="fa" data-step="2"><span class="mathy">(−1, 3)</span></span></div><div class="frow" style="min-height:66px"><span class="fl">Local max</span><span class="fa" data-step="3">At <span class="mathy"><i>x</i> = −1</span>, there is a local max of 5.</span></div><div class="frow" style="min-height:66px"><span class="fl">Local min</span><span class="fa" data-step="4">At <span class="mathy"><i>x</i> = 3</span>, there is a local min of −3.</span></div><div class="frow" style="min-height:66px"><span class="fl">Concave down</span><span class="fa" data-step="5"><span class="mathy">(−∞, 1)</span></span></div><div class="frow" style="min-height:66px"><span class="fl">Concave up</span><span class="fa" data-step="6"><span class="mathy">(1, ∞)</span></span></div><div class="frow" style="min-height:66px"><span class="fl">Point of inflection</span><span class="fa" data-step="7">(1, 1)</span></div><div class="frow" style="min-height:80px"><span class="fl">End behavior</span><span class="fa" data-step="8"><span class="limx"><span>lim</span><span class="u"><i>x</i>→−∞</span></span> <i>f</i>(<i>x</i>) = <span class="tancol">−∞</span><br><span class="limx"><span>lim</span><span class="u"><i>x</i>→∞</span></span> <i>f</i>(<i>x</i>) = <span class="tancol">∞</span></span></div></div></div></div><div class="circ" id="gP1"></div></div>
 </div></section>
 <section class="slide" id="s-p2" data-title="Problem 2: rates from a table" data-steps="3">
 <div class="wrap"><div class="kicker">Problem 2 · Rates from a table</div><h2>Linear, quadratic, or neither?</h2>
@@ -535,10 +557,17 @@ function Vase(G,o){const T=10,N=400,cx=300,top=60,bot=o.bot||520,H0=bot-top,R0=1
   function set(s){stop();shape=s;build();put(0);}
   build();put(0);return {run,set,stop,put,ht};}
 const press=(btns,b)=>btns.forEach(x=>x.setAttribute('aria-pressed',x===b));
+/* Number line for direction and concavity, same layout as the sign charts: circled numbers above the ticks, one word row for each label.
+   o: {w,vals:[labels],rows:[[label,[words]],...]} -> {pts, rows:[[elements],...]} */
+function NumLine(sel,o){const w=o.w||1700,rh=74,h=150+rh*o.rows.length,box=$(sel);box.style.width=w+'px';box.style.height=h+'px';
+  const svg=S('svg',{viewBox:`0 0 ${w} ${h}`,width:w,height:h,role:'img','aria-label':'number line: '+o.rows.map(r=>r[0]+' '+r[1].join(', ')).join('; ')},box),n=o.vals.length,L=300,R=w-60,y=116,X=i=>L+(R-L)*(i+1)/(n+1),mid=i=>L+(R-L)*(i+.5)/(n+1);
+  const lab=(x,yy,t,c)=>{const e=document.createElement('div');e.className='pl fx '+c;e.style.left=x+'px';e.style.top=yy+'px';e.innerHTML=M(t);box.appendChild(e);return e;};
+  S('path',{d:`M${L-20} ${y}H${R+20}M${L-4} ${y-16}L${L-20} ${y}L${L-4} ${y+16}M${R+4} ${y-16}L${R+20} ${y}L${R+4} ${y+16}`,class:'axl',fill:'none'},svg);
+  const pts=o.vals.flatMap((v,i)=>[S('line',{x1:X(i),x2:X(i),y1:y-18,y2:y+18,class:'axl fx'},svg),S('circle',{cx:X(i),cy:y-62,r:36,class:'ncirc fx'},svg),lab(X(i),y-62,v,'')]);
+  return {pts,rows:o.rows.map(([t,q],k)=>{lab(140,y+60+rh*k,t,'tk');return q.map((s,i)=>lab(mid(i),y+60+rh*k,s,/^(increasing|up|concave up)$/.test(s)?'tancol':'sincol'));})};}
 
-ask4('#qQuick',[['_f_(−2) for _f_(_x_) = _x_^{3} + 5','−3','−8 + 5'],['the slope from (−1, 6) to (3, −2)','−2','−8 ÷ 4'],['Factor _x_^{2} − 3_x_.','_x_(_x_ − 3)','take out _x_'],['the degree of _x_^{2}(_x_ − 7)^{3}','5','2 + 3']]);
 $$('#s-all h3').forEach(e=>e.style.fontSize='42px');
-(()=>{const f=x=>.25*(x-1)**3-3*(x-1)+1,G=PG('#gP1',-3,6,1,-6,8,[-4,-2,0,2,4,6,8]);G.curve(f,-3,6);steps('s-p1',[{at:4,els:[G.dot(-1,5,'g')]},{at:5,els:[G.dot(1,1)]}]);})();
+(()=>{const f=x=>.25*(x-1)**3-3*(x-1)+1,G=PG('#gP1',-3,6,1,-6,8,[-4,-2,0,2,4,6,8]);G.curve(f,-3,6);steps('s-p1',[{at:3,els:[G.dot(-1,5,'g')]},{at:4,els:[G.dot(3,-3,'g')]},{at:7,els:[G.dot(1,1)]}]);})();
 (()=>{const f=x=>x**3-4*x,G=PG('#gP3',-3,4,1,-10,20,[-5,0,3,10,15,20]);G.curve(f,-3,4);G.dot(-1,3);G.dot(3,15);steps('s-p3',[{at:5,els:[G.curve(x=>15+3*(x-3),-3,4,'cv p')],draw:true}]);})();
 (()=>{const f=x=>-((x+1)**2)*(x-2),G=PG('#gP4',-3,4,1,-8,8,[-4,0,2,4,8]);steps('s-p4',[{at:1,els:[G.dot(-1,0),G.dot(2,0)]},{at:2,els:[G.dot(0,2)]},{at:5,els:[G.curve(f,-3,4)],draw:true}]);})();
 (()=>{const c=SignC('#sP6',{vals:['−4','0','3'],signs:['+','+','−','+'],at:['0','0','0']});steps('s-p6',[{at:1,els:[...c.at,...c.signs]},{at:3,els:[c.shade(2)]}]);})();
@@ -546,6 +575,10 @@ $$('#s-all h3').forEach(e=>e.style.fontSize='42px');
 
 /* multiple choice: the right answer lights up at its step */
 $$('.choices').forEach(c=>{const s=c.closest('.slide').id,p=+c.dataset.pick||1,old=H[s]||{};H[s]={...old,step(n,d){if(old.step)old.step(n,d);c.classList.toggle('picked',n>=p);}};});
+
+/* boxes, move names, and notes that belong to one step ("3"), or to that step and everything after ("9+") */
+$$('.slide').forEach(S=>{const E=$$('[data-hl],[data-on],[data-lit]',S);if(!E.length)return;const old=H[S.id]||{},has=(l,n,g)=>l.split(',').some(k=>{if((k[0]==='g')!==g)return false;const v=parseInt(k.replace('g',''));return k.endsWith('+')?n>=v:n===v;});
+H[S.id]={...old,step(n,d){if(old.step)old.step(n,d);E.forEach(e=>{const D=e.dataset;if(D.hl!==undefined){e.classList.toggle('hl',has(D.hl,n,false));e.classList.toggle('hlg',has(D.hl,n,true));}else e.classList.toggle('on',has(D.on??D.lit,n,false));});}};});
 /* ---------- deck engine (same as the Topic 1.11 decks, plus click-to-advance and slide jump) ---------- */
 const slides=$$('.slide');let cur=-1,step=0;
 const maxStep=i=>+(slides[i].dataset.steps||0);
