@@ -16,7 +16,10 @@ const SITE = {
     {
       id: "ap-physics-1", name: "AP Physics 1", color: "--physics",
       units: [
-        { n: 1, title: "Kinematics", lessons: [
+        { n: 1, title: "Kinematics",
+          pacing: "Block pacing: about 6 blocks (5 teaching days and a review day). Test day separate.",
+          days: [{ l: ["1.1", "1.2"] }, { l: ["1-3-kinematic-equations"], note: "full block" }, { l: ["1-3-motion-graphs"] }, { l: ["1.4", "1-5-vector-components"] }, { l: ["1-5-projectile-motion"], note: "full block" }, { note: "Review" }],
+          lessons: [
           { id: "1-1-scalars-and-vectors", num: "1.1", title: "Scalars and Vectors in One Dimension" },
           { id: "1-2-displacement-velocity-and-acceleration", num: "1.2", title: "Displacement, Velocity, and Acceleration" },
           { id: "1-3-kinematic-equations", num: "1.3", title: "The Kinematic Equations" },
@@ -25,25 +28,45 @@ const SITE = {
           { id: "1-5-vector-components", num: "1.5", title: "Vector Components" },
           { id: "1-5-projectile-motion", num: "1.5", title: "Projectile Motion" },
         ] },
-        { n: 2, title: "Force and Translational Dynamics", lessons: [
+        { n: 2, title: "Force and Translational Dynamics",
+          pacing: "Block pacing: about 10 blocks (9 teaching days and a review day). Test day separate.",
+          days: [{ l: ["2.1"] }, { l: ["2.2", "2.3"] }, { l: ["2.4"] }, { l: ["2-5-newtons-second-law"], note: "full block" }, { l: ["2-5-connected-objects"] }, { l: ["2.6"] }, { l: ["2.7", "2.8"] }, { l: ["2-9-centripetal-acceleration"] }, { l: ["2-9-circular-forces"], note: "full block" }, { note: "Review" }],
+          lessons: [
+          { id: "2-1-systems-and-center-of-mass", num: "2.1", title: "Systems and Center of Mass" },
+          { id: "2-2-forces-and-free-body-diagrams", num: "2.2", title: "Forces and Free-Body Diagrams" },
+          { id: "2-3-newtons-third-law", num: "2.3", title: "Newton’s Third Law" },
+          { id: "2-4-newtons-first-law", num: "2.4", title: "Newton’s First Law" },
+          { id: "2-5-newtons-second-law", num: "2.5", title: "Newton’s Second Law" },
+          { id: "2-5-connected-objects", num: "2.5", title: "Connected Objects" },
           { id: "2-6-gravitational-force", num: "2.6", title: "Gravitational Force" },
+          { id: "2-7-kinetic-and-static-friction", num: "2.7", title: "Kinetic and Static Friction" },
+          { id: "2-8-spring-forces", num: "2.8", title: "Spring Forces" },
           { id: "2-9-centripetal-acceleration", num: "2.9", title: "Circular Motion: Centripetal Acceleration" },
           { id: "2-9-circular-forces", num: "2.9", title: "Circular Motion: Forces" },
         ] },
-        { n: 3, title: "Work, Energy, and Power", lessons: [
+        { n: 3, title: "Work, Energy, and Power",
+          pacing: "Block pacing: about 5 blocks (4 teaching days and a review day). Test day separate.",
+          days: [{ l: ["3.1", "3.2"] }, { l: ["3.3"] }, { l: ["3.4"], note: "full block" }, { l: ["3.5"] }, { note: "Review" }],
+          lessons: [
           { id: "3-1-translational-kinetic-energy", num: "3.1", title: "Translational Kinetic Energy" },
           { id: "3-2-work", num: "3.2", title: "Work" },
           { id: "3-3-potential-energy", num: "3.3", title: "Potential Energy" },
           { id: "3-4-conservation-of-energy", num: "3.4", title: "Conservation of Energy" },
           { id: "3-5-power", num: "3.5", title: "Power" },
         ] },
-        { n: 4, title: "Linear Momentum", lessons: [
+        { n: 4, title: "Linear Momentum",
+          pacing: "Block pacing: about 5 blocks (4 teaching days and a review day). Test day separate.",
+          days: [{ l: ["4.1"] }, { l: ["4.2"] }, { l: ["4.3"] }, { l: ["4.4"] }, { note: "Review" }],
+          lessons: [
           { id: "4-1-momentum", num: "4.1", title: "Linear Momentum" },
           { id: "4-2-impulse", num: "4.2", title: "Change in Momentum and Impulse" },
           { id: "4-3-conservation", num: "4.3", title: "Conservation of Linear Momentum" },
           { id: "4-4-collisions", num: "4.4", title: "Elastic and Inelastic Collisions" },
         ] },
-        { n: 5, title: "Torque and Rotational Dynamics", lessons: [
+        { n: 5, title: "Torque and Rotational Dynamics",
+          pacing: "Block pacing: about 7 blocks (6 teaching days and a review day). Test day separate.",
+          days: [{ l: ["5.1"] }, { l: ["5.2"] }, { l: ["5.3"] }, { l: ["5.4"] }, { l: ["5.5"] }, { l: ["5.6"] }, { note: "Review" }],
+          lessons: [
           { id: "5-1-rotational-kinematics", num: "5.1", title: "Rotational Kinematics" },
           { id: "5-2-linear-and-rotational", num: "5.2", title: "Connecting Linear and Rotational Motion" },
           { id: "5-3-torque", num: "5.3", title: "Torque" },
@@ -51,7 +74,10 @@ const SITE = {
           { id: "5-5-rotational-equilibrium", num: "5.5", title: "Rotational Equilibrium and Newton’s First Law in Rotational Form" },
           { id: "5-6-newtons-second-law-rotational", num: "5.6", title: "Newton’s Second Law in Rotational Form" },
         ] },
-        { n: 6, title: "Energy and Momentum of Rotating Systems", lessons: [
+        { n: 6, title: "Energy and Momentum of Rotating Systems",
+          pacing: "Block pacing: about 6 blocks (5 teaching days and a review day). Test day separate.",
+          days: [{ l: ["6.1", "6.2"] }, { l: ["6.3"] }, { l: ["6.4"] }, { l: ["6.5"] }, { l: ["6.6"] }, { note: "Review" }],
+          lessons: [
           { id: "6-1-rotational-kinetic-energy", num: "6.1", title: "Rotational Kinetic Energy" },
           { id: "6-2-torque-and-work", num: "6.2", title: "Torque and Work" },
           { id: "6-3-angular-momentum-and-impulse", num: "6.3", title: "Angular Momentum and Angular Impulse" },
@@ -59,13 +85,19 @@ const SITE = {
           { id: "6-5-rolling", num: "6.5", title: "Rolling" },
           { id: "6-6-orbiting-satellites", num: "6.6", title: "Motion of Orbiting Satellites" },
         ] },
-        { n: 7, title: "Oscillations", lessons: [
+        { n: 7, title: "Oscillations",
+          pacing: "Block pacing: about 4 blocks. Test day separate.",
+          days: [{ l: ["7.1"] }, { l: ["7.2"] }, { l: ["7.3"] }, { l: ["7.4"], note: "plus review" }],
+          lessons: [
           { id: "7-1-defining-shm", num: "7.1", title: "Defining Simple Harmonic Motion" },
           { id: "7-2-frequency-and-period-of-shm", num: "7.2", title: "Frequency and Period of SHM" },
           { id: "7-3-representing-and-analyzing-shm", num: "7.3", title: "Representing and Analyzing SHM" },
           { id: "7-4-energy-of-simple-harmonic-oscillators", num: "7.4", title: "Energy of Simple Harmonic Oscillators" },
         ] },
-        { n: 8, title: "Fluids", lessons: [
+        { n: 8, title: "Fluids",
+          pacing: "Block pacing: about 5 blocks. Test day separate.",
+          days: [{ l: ["8.1"] }, { l: ["8.2"] }, { l: ["8.3"] }, { l: ["8-4-flow-and-continuity"] }, { l: ["8-4-bernoulli"], note: "plus review" }],
+          lessons: [
           { id: "8-1-internal-structure-and-density", num: "8.1", title: "Internal Structure and Density" },
           { id: "8-2-pressure", num: "8.2", title: "Pressure" },
           { id: "8-3-fluids-and-newtons-laws", num: "8.3", title: "Fluids and Newton’s Laws" },
