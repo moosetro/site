@@ -253,23 +253,23 @@ sub{font-size:max(32px,.6em);line-height:0;vertical-align:baseline;position:rela
 </div></section>
 <section class="slide" id="s-feat" data-title="Features they all share" data-steps="4">
 <div class="wrap"><div class="kicker">Every <span class="mathy"><i>f</i>(<i>x</i>) = <i>a</i> log<sub><i>b</i></sub> <i>x</i></span></div><h2>Features they all share</h2>
-<div class="grid2"><div class="card stepcard top-c" data-step="1"><h3>Domain and range</h3><p>Domain: <span class="mathy">(0, ∞)</span></p><p>Range: all real numbers</p></div><div class="card stepcard top-t" data-step="2"><h3>Direction</h3><p>Always increasing, or always decreasing. No maximum or minimum on an open interval.</p></div><div class="card stepcard top-x" data-step="3"><h3>Concavity</h3><p>Always concave up, or always concave down. No point of inflection.</p></div><div class="card stepcard top-s" data-step="4"><h3>Asymptote</h3><p>The vertical line <span class="mathy"><i>x</i> = 0</span>.</p></div></div>
+<div class="grid2"><div class="card stepcard top-c" data-step="1"><h3>Domain and range</h3><p>Domain: <span class="mathy">(0, ∞)</span></p><p>Range: all real numbers</p></div><div class="card stepcard top-t" data-step="2"><h3>Direction</h3><p>Always increasing, or always decreasing. No local or global maximum or minimum on an open interval.</p></div><div class="card stepcard top-x" data-step="3"><h3>Concavity</h3><p>Always concave up, or always concave down. No point of inflection.</p></div><div class="card stepcard top-s" data-step="4"><h3>Asymptote</h3><p>The vertical line <span class="mathy"><i>x</i> = 0</span>.</p></div></div>
 </div></section>
 <section class="slide" id="s-end" data-title="End behavior" data-steps="3">
 <div class="wrap"><div class="kicker">Use limits</div><h2>End behavior</h2>
 <div class="exgrid"><div><p>Both ends go on forever.</p><p class="eq" data-step="1" style="margin:.12em 0"><span class="limx"><span>lim</span><span class="u"><i>x</i>→0⁺</span></span> log<sub>2</sub> <i>x</i> = <span class="angcol">−∞</span></p><p data-step="1">0⁺ means from the <b>right</b>. There’s no graph on the left.</p><p class="eq" data-step="2" style="margin:.12em 0"><span class="limx"><span>lim</span><span class="u"><i>x</i>→∞</span></span> log<sub>2</sub> <i>x</i> = <span class="angcol">∞</span></p><div class="callout x" data-step="3"><p>It gets very slow, but it never levels off. There’s <b>no</b> horizontal asymptote.</p></div></div><div class="circ" id="gEnd"></div></div>
 </div></section>
-<section class="slide" id="s-ex1" data-title="Example 1: a stretch" data-steps="3">
-<div class="wrap"><div class="kicker">Example 1 · A stretch</div><h2><span class="mathy"><i>f</i>(<i>x</i>) = <span class="ca">2</span> log<sub>3</sub> <i>x</i></span></h2>
+<section class="slide" id="s-ex1" data-title="Example 1: a vertical stretch" data-steps="3">
+<div class="wrap"><div class="kicker">Example 1 · A vertical stretch</div><h2><span class="mathy"><i>f</i>(<i>x</i>) = <span class="ca">2</span> log<sub>3</sub> <i>x</i></span></h2>
 <div class="exgrid"><div><p data-step="1">Let the inside be <span class="mathy"><span class="frac"><span>1</span><span>3</span></span></span>, 1, 3, and 9. Then multiply by 2.</p><table class="data"><tr><th><i>x</i></th><td><span class="frac"><span>1</span><span>3</span></span></td><td>1</td><td>3</td><td>9</td></tr><tr><th><i>f</i>(<i>x</i>)</th><td>−2</td><td>0</td><td>2</td><td>4</td></tr></table><div class="frows" style="--fl:250px"><div class="frow" style="min-height:84px"><span class="fl">Behavior</span><span class="fa" data-step="2">increasing, concave down</span></div><div class="frow" style="min-height:84px"><span class="fl">Asymptote</span><span class="fa" data-step="3"><span class="sincol"><i>x</i> = 0</span></span></div></div></div><div class="circ" id="gEx1"></div></div>
 </div></section>
-<section class="slide" id="s-ex2" data-title="Example 2: a flip" data-steps="4">
-<div class="wrap"><div class="kicker">Example 2 · A flip</div><h2><span class="mathy"><i>g</i>(<i>x</i>) = <span class="ca">−</span>log<sub>2</sub> <i>x</i></span></h2>
+<section class="slide" id="s-ex2" data-title="Example 2: a flip over the x-axis" data-steps="4">
+<div class="wrap"><div class="kicker">Example 2 · A flip over the x-axis</div><h2><span class="mathy"><i>g</i>(<i>x</i>) = <span class="ca">−</span>log<sub>2</sub> <i>x</i></span></h2>
 <div class="exgrid"><div><p data-step="1">The negative <b>flips</b> the graph over the <span class="nw"><i>x</i>-axis</span>.</p><div class="frows" style="--fl:270px"><div class="frow" style="min-height:84px"><span class="fl">Behavior</span><span class="fa" data-step="2">decreasing, concave up</span></div><div class="frow" style="min-height:84px"><span class="fl"><span class="nw"><i>x</i>-intercept</span></span><span class="fa" data-step="3">(1, 0), same as before</span></div></div><p class="eq" data-step="4" style="margin:.12em 0"><span class="limx"><span>lim</span><span class="u"><i>x</i>→0⁺</span></span> <i>g</i>(<i>x</i>) = ∞</p><p class="eq" data-step="4" style="margin:.12em 0"><span class="limx"><span>lim</span><span class="u"><i>x</i>→∞</span></span> <i>g</i>(<i>x</i>) = −∞</p></div><div class="circ" id="gEx2"></div></div>
 </div></section>
 <section class="slide" id="s-ex3" data-title="Example 3: a shift" data-steps="5">
 <div class="wrap"><div class="kicker">Example 3 · Move the asymptote</div><h2><span class="mathy"><i>h</i>(<i>x</i>) = log<sub>2</sub>(<i>x</i> <span class="sincol">+ 4</span>) <span class="tancol">− 1</span></span></h2>
-<div class="exgrid"><div><div class="frows" style="--fl:270px"><div class="frow" style="min-height:84px"><span class="fl">Asymptote</span><span class="fa" data-step="1"><span class="sincol"><i>x</i> = −4</span></span></div><div class="frow" style="min-height:84px"><span class="fl">Domain</span><span class="fa" data-step="2">(−4, ∞)</span></div><div class="frow" style="min-height:84px"><span class="fl"><span class="nw"><i>x</i>-intercept</span></span><span class="fa" data-step="3"><i>x</i> + 4 = 2, so (−2, 0)</span></div><div class="frow" style="min-height:84px"><span class="fl"><span class="nw"><i>y</i>-intercept</span></span><span class="fa" data-step="4">log<sub>2</sub> 4 − 1 = 1, so (0, 1)</span></div></div><div class="callout x" data-step="5"><p>For logs, the <b>horizontal</b> shift moves the asymptote.</p></div></div><div class="circ" id="gEx3"></div></div>
+<div class="exgrid"><div><div class="frows" style="--fl:270px"><div class="frow" style="min-height:84px"><span class="fl">Asymptote</span><span class="fa" data-step="1"><span class="sincol"><i>x</i> = −4</span></span></div><div class="frow" style="min-height:84px"><span class="fl">Domain</span><span class="fa" data-step="2">(−4, ∞)</span></div><div class="frow" style="min-height:84px"><span class="fl"><span class="nw"><i>x</i>-intercept</span></span><span class="fa" data-step="3"><i>x</i> + 4 = 2, so (−2, 0)</span></div><div class="frow" style="min-height:84px"><span class="fl"><span class="nw"><i>y</i>-intercept</span></span><span class="fa" data-step="4">log<sub>2</sub> 4 − 1 = 1, so (0, 1)</span></div></div><div class="callout x" data-step="5"><p>For logs, moving the graph <b>left or right</b> moves the asymptote.</p></div></div><div class="circ" id="gEx3"></div></div>
 </div></section>
 <section class="slide" id="s-ex4" data-title="Example 4: find the domain" data-steps="4">
 <div class="wrap"><div class="kicker">Example 4 · Find the domain</div><h2><span class="mathy"><i>f</i>(<i>x</i>) = ln(6 − 2<i>x</i>)</span></h2>
@@ -289,7 +289,7 @@ sub{font-size:max(32px,.6em);line-height:0;vertical-align:baseline;position:rela
 </div></section>
 <section class="slide" id="s-sum" data-title="Summary" data-steps="4">
 <div class="wrap"><div class="kicker">Summary</div><h2>What to remember</h2>
-<div class="grid2"><div class="card stepcard top-c" data-step="1"><h3>Domain</h3><p>The inside has to be positive.</p></div><div class="card stepcard top-s" data-step="2"><h3>Asymptote</h3><p>Vertical: <span class="mathy"><i>x</i> = 0</span>, or <span class="mathy"><i>x</i> = <i>h</i></span> after a shift.</p></div><div class="card stepcard top-t" data-step="3"><h3>Shape</h3><p>One direction and one concavity, all the way across.</p></div><div class="card stepcard top-x" data-step="4"><h3>End behavior</h3><p>Both ends are unbounded. No horizontal asymptote.</p></div></div>
+<div class="grid2"><div class="card stepcard top-c" data-step="1"><h3>Domain</h3><p>The inside has to be positive.</p></div><div class="card stepcard top-s" data-step="2"><h3>Asymptote</h3><p>Vertical: <span class="mathy"><i>x</i> = 0</span>, or <span class="mathy"><i>x</i> = <i>h</i></span> after moving left or right.</p></div><div class="card stepcard top-t" data-step="3"><h3>Shape</h3><p>One direction and one concavity, all the way across.</p></div><div class="card stepcard top-x" data-step="4"><h3>End behavior</h3><p>Both ends are unbounded. No horizontal asymptote.</p></div></div>
 </div></section>
 </div>
 <div id="nav">
@@ -386,7 +386,7 @@ const drawOne=(els,on)=>els.forEach(e=>e.tagName==='path'&&on&&drawIn(e,1100));
 /* small markup: _x_ italic, **bold**, [[a|b]] fraction, ^{2} power, {c:..} colors, `math` */
 const COL={c:'coscol',s:'sincol',t:'tancol',p:'angcol',a:'ca',g:'goldcol'};
 const glue=s=>s.replace(/ (=|≈|≠|≤|≥|<|>|\+|−|·|÷|×)( |$)/g,(m,o,e)=>'\u00a0'+o+(e?'\u00a0':'')).replace(/([(\[][^()\[\]|, ]{1,24}), ([^()\[\]|, ]{1,24}[)\]])/g,'$1,\u00a0$2');
-function M(s){s=glue(String(s)).replace(/\[\[(.+?)\|(.+?)\]\]/g,(m,a,b)=>frac(a,b)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\^\{(.+?)\}/g,'<sup>$1</sup>').replace(/`(.+?)`/g,'<span class="mathy">$1</span>').replace(/~\{(.+?)\}/g,'<sub>$1</sub>');
+function M(s){s=glue(String(s)).replace(/~\{(.+?)\}/g,'<sub>$1</sub>').replace(/\[\[(.+?)\|(.+?)\]\]/g,(m,a,b)=>frac(a,b)).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/_(.+?)_/g,'<i>$1</i>').replace(/\^\{(.+?)\}/g,'<sup>$1</sup>').replace(/`(.+?)`/g,'<span class="mathy">$1</span>').replace(/~\{(.+?)\}/g,'<sub>$1</sub>');
   for(let k=0;k<4;k++)s=s.replace(/\{([cstpag]):([^{}]*)\}/g,(m,c,t)=>`<span class="${COL[c]}">${t}</span>`);return s;}
 /* exact tangent */
 function tanx(deg,plain){const s=Math.sin(deg*D2R),c=Math.cos(deg*D2R);if(Math.abs(c)<1e-9)return 'undefined';const v=s/c,a=Math.abs(v);
@@ -553,7 +553,7 @@ st.textContent='.sqrtbox{position:relative;display:inline-block;padding-left:.66
 document.head.appendChild(st);
 const SV='<svg viewBox="0 0 68 100" preserveAspectRatio="none" role="img" aria-label="square root of"><path d="M2 62L17 53L35 83L60 0H68V5.5H65L37 100H31L12 63L5 67Z"/></svg>';
 function one(t){
-  const s=t.data,k=s.indexOf('√');if(k<0||t.parentElement.closest('svg,script,style,title'))return false;
+  const s=t.data,k=s.indexOf('√');if(k<0||!t.parentElement||t.parentElement.closest('svg,script,style,title'))return false;
   const rest=s.slice(k+1),inn=document.createElement('span');inn.className='in';let tail=null,take=[],m;
   if(rest[0]==='('){
     let d=0,end=-1;for(let i=0;i<rest.length;i++){if(rest[i]==='(')d++;if(rest[i]===')'&&!--d){end=i;break;}}
@@ -570,6 +570,36 @@ function one(t){
 function scan(n){if(n.nodeType===3){one(n);return;}if(n.nodeType!==1||!n.textContent.includes('√'))return;const w=document.createTreeWalker(n,4),L=[];while(w.nextNode())if(w.currentNode.data.includes('√'))L.push(w.currentNode);L.forEach(x=>{if(x.isConnected||n.contains(x))one(x);});}
 scan(document.body);
 new MutationObserver(q=>q.forEach(r=>{if(r.type==='characterData')scan(r.target);r.addedNodes.forEach(scan);})).observe(document.body,{childList:true,characterData:true,subtree:true});
+})();
+</script>
+<script>
+/* Makes ( ) and [ ] as tall as the fractions inside them. Nothing to mark up: any matched pair with a fraction inside gets it. */
+(()=>{
+const st=document.createElement('style');
+st.textContent='.bp{display:inline-block;position:relative;width:.3em;vertical-align:middle;margin:0 .02em}.bp>svg{position:absolute;inset:0;width:100%;height:100%;fill:currentColor}.bp.r>svg{transform:scaleX(-1)}.bp>i{position:absolute;opacity:0;font-size:1px}';
+document.head.appendChild(st);
+const RP='<path d="M26 1C10 35 3 78 3 120s7 85 23 119l3-1C18 200 13 160 13 120S18 40 29 2Z"/>',SP='<path d="M8 1H28V7H15V233H28V239H8Z"/>',WJ='\u2060';
+const fs=e=>parseFloat(getComputedStyle(e).fontSize)||1;
+/* the paragraph, cell, or label a fraction sits in */
+function home(e){let p=e.parentElement;while(p&&p!==document.body&&/^(inline|contents)/.test(getComputedStyle(p).display))p=p.parentElement;return p;}
+function fix(b){if(!b||b.closest('svg'))return;const w=document.createTreeWalker(b,5),fr=[],open=[],hit=[];let n;
+  while(n=w.nextNode()){
+    if(n.nodeType===1){if(n.classList.contains('frac'))fr.push(n);continue;}
+    if(n.parentElement.closest('svg,script,style,.bp'))continue;
+    for(let i=0;i<n.data.length;i++){const c=n.data[i];
+      if(c==='('||c==='[')open.push([n,i,c,fr.length]);
+      else if((c===')'||c===']')&&open.length){const o=open.pop();if(fr.length>o[3]){const px=Math.max(...fr.slice(o[3]).map(fs));hit.push([o[0],o[1],o[2],px],[n,i,c,px]);}}}}
+  const by=new Map();hit.forEach(h=>{if(!by.has(h[0]))by.set(h[0],[]);by.get(h[0]).push(h);});
+  by.forEach((L,t)=>{L.sort((a,b)=>b[1]-a[1]).forEach(([,i,c,px])=>{
+    const s=document.createElement('span'),em=2.4*px/fs(t.parentElement),R=c===')'||c===']',rest=t.data.slice(i+1);
+    s.className='bp'+(R?' r':'');s.style.height=em.toFixed(2)+'em';s.innerHTML=`<svg viewBox="0 0 30 240" preserveAspectRatio="none" aria-hidden="true">${c==='('||c===')'?RP:SP}</svg><i>${c}</i>`;
+    let bf=t.data.slice(0,i);if(R||/\S$/.test(bf))bf+=WJ;
+    const a=document.createTextNode((!R||/^\S/.test(rest)?WJ:'')+rest);t.data=bf;t.after(s,a);
+    const u=a.nextSibling;if(R&&!rest&&u&&u.nodeName==='SUP'){const k=fs(u)/fs(t.parentElement);u.style.position='relative';u.style.top=(-(em/2-.75)/k).toFixed(2)+'em';}
+  });});}
+function scan(n){const e=n.nodeType===1?n:n.parentElement;if(!e||!e.isConnected||e.closest('.bp,svg'))return;const S=new Set();e.querySelectorAll('.frac').forEach(f=>S.add(home(f)));const f=e.closest('.frac');if(f)S.add(home(f));S.forEach(fix);}
+scan(document.body);
+new MutationObserver(q=>q.forEach(r=>{if(r.type==='characterData')return;r.addedNodes.forEach(scan);})).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body></html>
